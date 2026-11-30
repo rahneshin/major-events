@@ -93,3 +93,15 @@ it('omits the logo for plans without branding', function () {
 
     expect(app(ReportBuilder::class)->build($event, $solo, ExportReportType::Program)->logoPath)->toBeNull();
 });
+
+it('formats task due dates as Jalali digits', function () {
+    $owner = User::factory()->organizational()->create();
+    $event = ex_event($owner);
+    $task = tk_task($event, $owner, ['title' => 'دارای موعد']);
+    $task->forceFill(['due_at' => now()->addDays(3)])->save();
+
+    $rows = ex_sections($owner, $event, ExportReportType::Tasks)[1]->rows;
+    $row = collect($rows)->first(fn (array $r) => str_contains($r[1], 'دارای موعد'));
+
+    expect($row[8])->not->toBe('—')->and($row[8])->toStartWith('۱۴');
+});

@@ -131,7 +131,7 @@ class ReportBuilder
 
     private function date(?CarbonInterface $date): string
     {
-        return $date === null ? '—' : fa_num(jalali($date));
+        return $date === null ? '—' : fa_num(\App\Support\Jalali::format($date));   
     }
 
     private function dash(?string $value): string
