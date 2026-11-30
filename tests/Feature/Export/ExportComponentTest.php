@@ -63,13 +63,15 @@ it('lets a user delete only their own export', function () {
     $member = User::factory()->organizational()->create();
     tk_join($event, $member);
 
-    $component = Livewire::actingAs($owner)->test(EventExports::class, ['event' => $event])->call('generate');
+    Livewire::actingAs($owner)->test(EventExports::class, ['event' => $event])->call('generate');
     $export = GeneratedExport::query()->first();
 
+    // عضو دیگر نمی‌تواند خروجی مالک را حذف کند
     tk_blocked(fn () => Livewire::actingAs($member)->test(EventExports::class, ['event' => $event])->call('remove', $export->uuid));
     expect(GeneratedExport::query()->count())->toBe(1);
 
-    $component->call('remove', $export->uuid);
+    // مالک (با کامپوننت تازه) می‌تواند
+    Livewire::actingAs($owner)->test(EventExports::class, ['event' => $event])->call('remove', $export->uuid);
     expect(GeneratedExport::query()->count())->toBe(0);
     Storage::disk('local')->assertMissing($export->path);
 });
