@@ -68,7 +68,7 @@
         {{-- Jalali & Phone --}}
         <x-card title="تاریخ شمسی و شماره موبایل">
             <ul class="space-y-2 text-sm">
-                <li>امروز: <strong>{{ fa_num(jalali(now())) }}</strong></li>
+                <li>امروز: <strong>{{ fa_num(fa_date(now())) }}</strong></li>
                 <li>شماره نمونه: <strong dir="ltr">{{ phone('+989123456789') }}</strong></li>
                 <li>اعداد فارسی: <strong>{{ fa_num(1234567890) }}</strong></li>
             </ul>

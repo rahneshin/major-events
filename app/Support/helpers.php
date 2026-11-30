@@ -19,8 +19,8 @@ if (! function_exists('fa_num')) {
     }
 }
 
-if (! function_exists('jalali')) {
-    function jalali(\Carbon\CarbonInterface|string|null $date, string $format = 'Y/m/d'): ?string
+if (! function_exists('fa_date')) {
+    function fa_date(\Carbon\CarbonInterface|string|null $date, string $format = 'Y/m/d'): ?string
     {
         return Jalali::format($date, $format);
     }

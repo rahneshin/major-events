@@ -5,7 +5,8 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Step 12B — مرحله‌ها، خانه‌های قرعه، سند قرعه، بازی‌ها. (گیم/سری‌ها برای 12C/12E از همین حالا ساخته می‌شوند.)
+ * Step 12B — مرحله‌ها، خانه‌های قرعه، سند قرعه، بازی‌ها و گیم‌ها.
+ * جدول‌های `heats` و `heat_results` عمداً اینجا نیستند: در migration مرحله‌ی 12E ساخته می‌شوند.
  * مدل بازی `SportMatch` روی جدول `matches` است (`Match` در PHP رزرو است).
  */
 return new class extends Migration
@@ -96,29 +97,10 @@ return new class extends Migration
 
             $table->unique(['match_id', 'game_no']);
         });
-
-        Schema::create('heats', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('stage_id')->constrained()->cascadeOnDelete();
-            $table->string('name', 120);
-            $table->unsignedInteger('position');
-            $table->dateTime('scheduled_at')->nullable();
-        });
-
-        Schema::create('heat_results', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('heat_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('competitor_id')->constrained()->cascadeOnDelete();
-            $table->decimal('value', 12, 3)->nullable();
-            $table->unsignedInteger('rank')->nullable();
-            $table->string('status', 8)->default('ok');
-        });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('heat_results');
-        Schema::dropIfExists('heats');
         Schema::dropIfExists('match_games');
         Schema::dropIfExists('matches');
         Schema::dropIfExists('draws');

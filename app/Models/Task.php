@@ -27,6 +27,7 @@ class Task extends Model
         'uuid',
         'event_id',
         'committee_id',
+        'competition_id',
         'parent_id',
         'created_by',
         'title',
@@ -86,6 +87,11 @@ class Task extends Model
     public function committee(): BelongsTo
     {
         return $this->belongsTo(Committee::class);
+    }
+
+    public function competition(): BelongsTo
+    {
+        return $this->belongsTo(Competition::class);
     }
 
     public function parent(): BelongsTo

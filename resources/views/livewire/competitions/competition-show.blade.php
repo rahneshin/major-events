@@ -414,7 +414,7 @@
                                     @if ($m->bracket === 'third_place') <span class="font-semibold text-amber-700">{{ __('competition.third_place_match') }}</span> @endif
                                     @if (! empty($m->result_meta['tiebreak'])) <span>{{ __('competition.tiebreak_winner', ['name' => $this->slotLabel($m, $m->result_meta['tiebreak']), ]) }}</span> @endif
                                     @if ($m->scheduled_at)
-                                        <span class="tabular-nums">{{ fa_num(jalali($m->scheduled_at, 'Y/m/d')) }} {{ fa_num($m->scheduled_at->format('H:i')) }}</span>
+                                        <span class="tabular-nums">{{ fa_num(fa_date($m->scheduled_at, 'Y/m/d')) }} {{ fa_num($m->scheduled_at->format('H:i')) }}</span>
                                     @endif
                                     @if ($m->court) <span>{{ $m->court }}</span> @endif
                                     @if ($m->is_manual) <span>{{ __('competition.manual_badge') }}</span> @endif
@@ -481,6 +481,12 @@
         @endif
 
     {{-- ============================ رده‌بندی ============================ --}}
+    @elseif ($section === 'bracket')
+        @livewire('competitions.bracket-board', ['competition' => $comp], key('bracket-'.$comp->id))
+    @elseif ($section === 'schedule')
+        @can('manage', $comp)
+            @livewire('competitions.auto-schedule-panel', ['competition' => $comp], key('schedule-'.$comp->id))
+        @endcan
     @elseif ($section === 'standings')
         @if ($stages->count() > 1)
             <div class="flex flex-wrap gap-2 text-xs font-semibold">

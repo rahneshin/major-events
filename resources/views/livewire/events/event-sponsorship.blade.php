@@ -102,7 +102,7 @@
                     <ul class="mt-2 space-y-1.5 text-xs text-ink-700">
                         @forelse ($alerts['overdue'] as $d)
                             <li wire:key="ao-{{ $d->id }}">{{ $d->sponsor?->name }} — {{ $d->commitment }}
-                                <span class="text-signal-600">({{ jalali($d->due_at) }})</span></li>
+                                <span class="text-signal-600">({{ fa_date($d->due_at) }})</span></li>
                         @empty
                             <li class="text-ink-400">{{ __('sponsorship.alert_none') }}</li>
                         @endforelse
@@ -113,7 +113,7 @@
                     <ul class="mt-2 space-y-1.5 text-xs text-ink-700">
                         @forelse ($alerts['due_soon'] as $d)
                             <li wire:key="ad-{{ $d->id }}">{{ $d->sponsor?->name }} — {{ $d->commitment }}
-                                <span class="text-ink-500">({{ jalali($d->due_at) }})</span></li>
+                                <span class="text-ink-500">({{ fa_date($d->due_at) }})</span></li>
                         @empty
                             <li class="text-ink-400">{{ __('sponsorship.alert_none') }}</li>
                         @endforelse
@@ -471,7 +471,7 @@
                                 <p class="mt-0.5 text-[11px] text-ink-500">
                                     {{ $d->sponsor?->name }}
                                     @if ($d->asset) · {{ $d->asset->name }} × {{ fa_num($d->quantity) }} @endif
-                                    @if ($d->due_at) · {{ __('sponsorship.fields.due_at') }}: {{ jalali($d->due_at) }} @endif
+                                    @if ($d->due_at) · {{ __('sponsorship.fields.due_at') }}: {{ fa_date($d->due_at) }} @endif
                                     @if ($d->isOverdue()) · <span class="font-bold text-signal-600">{{ __('sponsorship.overdue') }}</span> @endif
                                 </p>
                             </div>

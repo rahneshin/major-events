@@ -227,7 +227,7 @@
                                 <p class="text-sm font-bold text-ink-900">{{ $item->title }}</p>
                                 <p class="mt-0.5 text-[11px] text-ink-500">
                                     {{ $item->phase->label() }} · {{ $item->channel->label() }}
-                                    @if ($item->publish_at) · {{ jalali($item->publish_at) }} {{ fa_num($item->publish_at->format('H:i')) }} @endif
+                                    @if ($item->publish_at) · {{ fa_date($item->publish_at) }} {{ fa_num($item->publish_at->format('H:i')) }} @endif
                                     @if ($item->owner) · {{ $item->owner->name }} @endif
                                     @if ($item->isLate()) · <span class="font-bold text-signal-600">{{ __('marketing.late') }}</span> @endif
                                 </p>

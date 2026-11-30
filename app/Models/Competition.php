@@ -69,6 +69,11 @@ class Competition extends Model
         return $this->hasMany(Competitor::class);
     }
 
+    public function tasks(): HasMany
+    {
+        return $this->hasMany(Task::class);
+    }
+
     public function stages(): HasMany
     {
         return $this->hasMany(Stage::class)->orderBy('position');

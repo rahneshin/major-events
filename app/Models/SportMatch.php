@@ -6,12 +6,15 @@ namespace App\Models;
 
 use App\Enums\MatchStatus;
 use App\Enums\ResultStatus;
+use App\Observers\SportMatchObserver;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
 /** بازی (جدول `matches`)؛ نام `Match` در PHP رزرو است. */
+#[ObservedBy([SportMatchObserver::class])]
 class SportMatch extends Model
 {
     protected $table = 'matches';

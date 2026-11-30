@@ -407,6 +407,18 @@ class MatchService
         $stage = $competition->firstStage();
         $policy = (string) ($stage?->config('withdrawal_policy', 'keep_played') ?? 'keep_played');
 
+        if ($stage?->format === StageFormat::DoubleElim) {
+            DB::transaction(function () use ($competitor, $stage): void {
+                $competitor->update(['status' => CompetitorStatus::Withdrawn->value]);
+                app(DoubleEliminationService::class)->resolveWithdrawal($competitor, $stage);
+            });
+
+            self::logActivity('competitor.withdrawn', $competitor, $competition->event_id, ['name' => $competitor->name, 'policy' => 'bracket']);
+            $this->refreshState($competition);
+
+            return $competitor->refresh();
+        }
+
         DB::transaction(function () use ($competitor, $competition, $actor, $policy): void {
             $competitor->update(['status' => CompetitorStatus::Withdrawn->value]);
 
@@ -768,6 +780,10 @@ class MatchService
 
             if ($this->brackets->isKnockout($stage)) {
                 $ranks = $this->brackets->finalRanks($stage);
+            } elseif ($stage->format === StageFormat::DoubleElim) {
+                foreach (app(FinalRankingService::class)->forStage($stage) ?? [] as $competitorId => $row) {
+                    $ranks[(int) $competitorId] = $row['rank'];
+                }
             } else {
                 foreach ($this->standings->forStage($stage) as $row) {
                     $ranks[(int) $row['competitor_id']] = (int) $row['rank'];

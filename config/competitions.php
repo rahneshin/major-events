@@ -18,6 +18,9 @@ return [
     // مدت پیش‌فرض یک بازی برای کنترل تداخل زمان‌بندی (دقیقه)
     'match_minutes' => 60,
 
+    // زمان‌بندی خودکار (Step 12F): شبکه‌ی ساعت شروع (دقیقه) و افق جست‌وجو (روز)
+    'schedule' => ['step_minutes' => 15, 'max_days' => 60],
+
     'templates' => [
         'school_league' => [
             'name_fa' => 'لیگ دوره‌ای تک‌دور (مدرسه / بین‌کلاسی)',
@@ -118,6 +121,24 @@ return [
                     'format' => 'round_robin',
                     'is_final' => true,
                     'config' => ['legs' => 1, 'fixture_mode' => 'auto', 'withdrawal_policy' => 'keep_played'],
+                ],
+            ],
+        ],
+        'double_knockout' => [
+            'name_fa' => 'حذفی دوشکست (با بازی دوم فینال)',
+            'participant_type' => 'team',
+            'result_type' => 'match',
+            'scoring_config' => [
+                'unit' => 'goals',
+                'table_points' => ['win' => 3, 'draw' => 0, 'loss' => 0],
+                'tiebreakers' => ['points', 'draw_lots'],
+            ],
+            'stages' => [
+                [
+                    'name' => 'حذفی دوشکست',
+                    'format' => 'double_elim',
+                    'is_final' => true,
+                    'config' => ['grand_final_reset' => true, 'fixture_mode' => 'auto', 'withdrawal_policy' => 'keep_played'],
                 ],
             ],
         ],

@@ -40,7 +40,7 @@ class TaskDueReminder extends AppNotification
     public function toArray(object $notifiable): array
     {
         $event = $this->task->event;
-        $date = (string) jalali($this->task->due_at);
+        $date = (string) fa_date($this->task->due_at);
 
         return [
             'type' => 'task.'.$this->kind,

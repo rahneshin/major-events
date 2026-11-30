@@ -12,6 +12,7 @@ use App\Enums\TaskSource;
 use App\Enums\TaskStatus;
 use App\Exceptions\LimitExceededException;
 use App\Models\Committee;
+use App\Models\Competition;
 use App\Models\Event;
 use App\Models\Task;
 use App\Models\TaskAttachment;
@@ -80,11 +81,16 @@ class TaskService
             array_key_exists('committee_id', $data) ? $data['committee_id'] : $parent?->committee_id,
         );
         $assignee = $this->resolveAssignee($event, $data['assignee_id'] ?? null);
+        $competition = $this->resolveCompetition(
+            $event,
+            array_key_exists('competition_id', $data) ? $data['competition_id'] : $parent?->competition_id,
+        );
         [$startAt, $dueAt] = $this->resolveDates($data['start_at'] ?? null, $data['due_at'] ?? null);
 
-        return DB::transaction(function () use ($event, $actor, $data, $title, $parent, $committee, $assignee, $startAt, $dueAt) {
+        return DB::transaction(function () use ($event, $actor, $data, $title, $parent, $committee, $competition, $assignee, $startAt, $dueAt) {
             $task = $event->tasks()->create([
                 'committee_id' => $committee?->id,
+                'competition_id' => $competition?->id,
                 'parent_id' => $parent?->id,
                 'created_by' => $actor->id,
                 'title' => $title,
@@ -137,6 +143,9 @@ class TaskService
 
         if (array_key_exists('committee_id', $data)) {
             $payload['committee_id'] = $this->resolveCommittee($event, $data['committee_id'])?->id;
+        }
+        if (array_key_exists('competition_id', $data)) {
+            $payload['competition_id'] = $this->resolveCompetition($event, $data['competition_id'])?->id;
         }
         if (array_key_exists('assignee_id', $data)) {
             $payload['assignee_id'] = $this->resolveAssignee($event, $data['assignee_id'])?->id;
@@ -672,6 +681,21 @@ class TaskService
         }
 
         return $parent;
+    }
+
+    private function resolveCompetition(Event $event, mixed $id): ?Competition
+    {
+        if ($id === null || $id === '') {
+            return null;
+        }
+
+        $competition = Competition::query()->where('event_id', $event->id)->whereKey($id)->first();
+
+        if ($competition === null) {
+            throw new InvalidArgumentException(__('bracket.errors.task_competition_invalid'));
+        }
+
+        return $competition;
     }
 
     private function resolveCommittee(Event $event, mixed $id): ?Committee

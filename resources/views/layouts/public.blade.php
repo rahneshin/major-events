@@ -102,7 +102,7 @@
             </div>
         </div>
         <div class="border-t border-white/10">
-            <p class="mx-auto max-w-6xl px-4 py-5 text-xs text-pool-300 sm:px-6">© {{ fa_num(jalali(now(), 'Y')) }} {{ config('app.name') }}</p>
+            <p class="mx-auto max-w-6xl px-4 py-5 text-xs text-pool-300 sm:px-6">© {{ fa_num(fa_date(now(), 'Y')) }} {{ config('app.name') }}</p>
         </div>
     </footer>
 

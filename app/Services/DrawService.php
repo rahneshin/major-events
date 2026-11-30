@@ -193,6 +193,7 @@ class DrawService
         $count = DB::transaction(fn (): int => match ($stage->format) {
             StageFormat::Groups => $this->generateGroups($stage, $entries),
             StageFormat::SingleElim => $this->generateSingleElim($stage, $entries),
+            StageFormat::DoubleElim => app(DoubleEliminationService::class)->generate($stage, $actor),
             default => $this->generateRoundRobin($stage, $entries),
         });
 

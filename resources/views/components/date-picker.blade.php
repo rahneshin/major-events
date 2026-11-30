@@ -8,7 +8,7 @@
 ])
 
 @php
-    $displayValue = $value ? jalali($value) : old($name);
+    $displayValue = $value ? fa_date($value) : old($name);
 @endphp
 
 <div class="space-y-1.5">

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ExportDownloadController;
 use App\Http\Controllers\TaskAttachmentController;
 use App\Livewire\Account\AccountPage;
 use App\Livewire\Admin\Dashboard as AdminDashboard;
@@ -103,6 +104,11 @@ Route::middleware('auth')->group(function () {
         Route::get('/events/{event}/tasks/{task}/attachments/{attachment}', TaskAttachmentController::class)
             ->scopeBindings()
             ->name('tasks.attachments.download');
+
+        // دانلود خصوصی خروجی (Step 14): لینک امضاشده‌ی موقت + Policy `GeneratedExportPolicy@download`
+        Route::get('/exports/{export}/download', ExportDownloadController::class)
+            ->middleware('signed')
+            ->name('exports.download');
 
         // ادمین سیستم: Gate `access-admin` (غیرادمین ← ۴۰۳)
         Route::middleware('can:access-admin')->group(function () {

@@ -16,7 +16,7 @@
         </main>
 
         <footer class="py-4 text-center text-sm text-ink-500">
-            {{ fa_num(jalali(now(), 'Y')) }} — {{ config('app.name') }}
+            {{ fa_num(fa_date(now(), 'Y')) }} — {{ config('app.name') }}
         </footer>
     </div>
 

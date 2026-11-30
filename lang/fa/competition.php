@@ -62,6 +62,8 @@ return [
         'competitors' => 'ثبت‌نام',
         'draw' => 'قرعه‌کشی',
         'fixtures' => 'برنامه‌ی بازی‌ها',
+        'bracket' => 'جدول حذفی',
+        'schedule' => 'زمان‌بندی خودکار',
         'standings' => 'رده‌بندی',
         'settings' => 'تنظیمات',
     ],

@@ -899,7 +899,7 @@ class CompetitionShow extends Component
      */
     private function sections(): array
     {
-        return ['competitors', 'draw', 'fixtures', 'standings', 'settings'];
+        return ['competitors', 'draw', 'fixtures', 'bracket', 'schedule', 'standings', 'settings'];
     }
 
     private function normalizeSection(string $section): string

@@ -17,9 +17,9 @@
 | مخزن Git | https://github.com/rahneshin/major-events |
 | شاخه‌ی کاری فعلی | `step/11-sponsorship` (روی سر `fix/panel-review`؛ قبلاً `step/10-final-calender`) (از سر `feat/hr-invite` @ `e775e53`؛ شامل 01 تا 07 + UI-2 + 06B + 08a + 09 + 08b/08c + منابع انسانی + 10) |
 | شاخه‌ی اصلی | `main` — هنوز فقط Step 00؛ **مرج نشده** (مشکل ۴) |
-| آخرین مرحله‌ی DONE | **13** (داشبورد و اعلان‌ها؛ کد و تست نوشته شد، **اجرا توسط امیر**)، **11** (اسپانسرینگ و بازاریابی)، **10** (ریسک)، **منابع انسانی** (`feat/hr-invite`)، **08b + 08c**، 09، 08a، 06B، 07، UI-2 |
-| مرحله‌ی بعدی | **12** (مسابقات 12A–12F)، سپس **14** (خروجی) |
-| تاریخ آخرین به‌روزرسانی | ۱۴۰۵/۰۹/۰۴ (10-fix: بازبینی پنل‌ها) |
+| آخرین مرحله‌ی DONE | **14** (خروجی PDF/Word/Excel؛ کد و تست نوشته شد، **اجرا توسط امیر**)، **12** (مسابقات 12A–12F؛ همه نوشته و اعمال شد، تست‌ها اجرا نشده)، **13** (داشبورد و اعلان‌ها؛ کد و تست نوشته شد، **اجرا توسط امیر**)، **11** (اسپانسرینگ و بازاریابی)، **10** (ریسک)، **منابع انسانی** (`feat/hr-invite`)، **08b + 08c**، 09، 08a، 06B، 07، UI-2 |
+| مرحله‌ی بعدی | **15** (پایگاه دانش: آپلود، شناسنامه، استخراج، کنترل کیفیت) — بعد از اجرا و سبز شدن 12 و 14 روی سیستم امیر و مرج به `main` |
+| تاریخ آخرین به‌روزرسانی | ۱۴۰۵/۰۹/۰۹ (Step 14: خروجی؛ هم‌زمان Step 12 کامل ثبت شد) |
 
 ### توپولوژی شاخه‌ها (بررسی‌شده با `git merge-base --is-ancestor`)
 
@@ -60,9 +60,9 @@
 | 09 | بودجه و درآمد | ✅ (کد و تست نوشته شد؛ اجرای تست‌ها و migration با امیر) | step/09-budget | Pest نوشته شد | خطوط، تراکنش، رسید، نسخه‌ی مصوب/قفل، هشدار اضافه‌هزینه، سربه‌سر؛ تب «بودجه» در هاب رویداد |
 | 10 | ریسک و حادثه | ✅ (کد و تست نوشته شد؛ اجرای تست‌ها و migration با امیر) | step/10-risk | Pest نوشته شد | ثبت ریسک با امتیاز احتمال×اثر، ماتریس ۵×۵ (سازمانی)، چک‌لیست‌های پیشنهادی (پزشکی/آب‌وهوا/جمعیت/تخلیه)، وظیفه‌ی کنترلی، ثبت حادثه؛ تب «ریسک» در هاب رویداد |
 | 11 | اسپانسرینگ و بازاریابی | ✅ (کد و تست نوشته شد؛ اجرای تست‌ها و migration با امیر) | step/11-sponsorship | Pest نوشته شد | اسپانسر با وضعیت‌های جذب→قرارداد→تحویل، دارایی با موجودی، بسته‌ی اسپانسری، پیگیری تعهد با هشدار موعد و مدرک، پیوند به وظیفه‌ی روز رویداد؛ برنامه‌ی بازاریابی، تقویم محتوا (قبل/حین/بعد) و KPI؛ تب‌های «اسپانسرینگ» و «بازاریابی»؛ فقط حساب سازمانی |
-| 12 | مسابقات (12A–12F) | ⬜ | | | `competition_id` روی tasks در 12F اضافه می‌شود |
+| 12 | مسابقات (12A–12F) | ✅ (کد نوشته و اعمال شد؛ اجرای migration و تست‌ها با امیر) | step/12de-combined (+ پچ 12F اعمال‌شده روی سیستم امیر؛ فیکس تداخل Jalali را امیر خودش انجام داد) | Pest نوشته شد | قالب‌ها و ثبت‌نام، قرعه (تصادفی/سید)، لیگ و رده‌بندی، ثبت/تأیید نتیجه، حذفی تک‌شکست و گروهی←حذفی، ورزش رتبه‌ای (heats) و جدول مدال، صفحه‌ی عمومی `/c/{token}`، حذفی دوشکست، زمان‌بندی خودکار زمین/ساعت، رتبه‌ی نهایی چندمرحله‌ای، `tasks.competition_id`؛ تب «مسابقات» |
 | 13 | داشبورد و اعلان | ✅ (کد و تست نوشته شد؛ اجرا با امیر) | step/13-dashboard-notifications | Pest نوشته شد | داشبورد رویداد (تب)، داشبورد خانه (وظایف من + دعوت‌ها)، اعلان‌ها (database + sms)، ترجیحات، سقف پیامک، Job صف‌شده با retry/backoff، زنگوله، مرکز کنترل روز رویداد |
-| 14 | خروجی گرفتن | ⬜ | | | |
+| 14 | خروجی گرفتن | ✅ (کد و تست نوشته شد؛ نصب بسته‌ها، migration و تست‌ها با امیر) | step/14-export | Pest نوشته شد | گزارش «برنامه‌ی رویداد / وظایف / بودجه / رجیستر ریسک» به PDF فارسی (mPDF + Vazirmatn)، Excel (PhpSpreadsheet) و Word (PhpWord)؛ تولید در Job (در local هم‌زمان)؛ دانلود با لینک امضاشده‌ی موقت + Policy؛ حساب عادی فقط PDF بدون لوگو؛ تب «خروجی»؛ `exports:prune` روزانه |
 | 15 | پایگاه دانش: آپلود/استخراج | ⬜ | | | |
 | 16 | Chunk/Embedding/جست‌وجو | ⬜ | | | |
 | 17 | Prompt Composer و AI Planner | ⬜ | | | |
@@ -185,11 +185,19 @@
 | ۱۴۰۵/۰۹/۰۵ | «کمیته‌ی عقب‌افتاده» = کمیته‌ای که حداقل یک وظیفه‌ی باز با موعد گذشته دارد (blocked هم باز است)؛ مرتب بر اساس تعداد تأخیر | سند تعریف نداشت؛ فرض ماست (⚠️ امیر تأیید کند) | درصد پیشرفت زیر آستانه | 13 |
 | ۱۴۰۵/۰۹/۰۵ | مرکز کنترل: فقط وظایف فاز `during` (برگ‌ها)، حوادث بازِ حل‌نشده، اطلاعیه‌ی سریع؛ دیدن = `view`، ارسال اطلاعیه = `update` و فقط رویداد فعال؛ اطلاعیه‌ها در `event_announcements` ذخیره و برای اعضا (جز فرستنده) اعلان می‌شوند | نسخه‌ی اولیه‌ی سند | کانال زنده/WebSocket | 13 |
 | ۱۴۰۵/۰۹/۰۵ | دعوت‌های pending در داشبورد خانه با تطبیق شماره‌ی خود کاربر دیده و با `HumanResourceService::accept` پذیرفته می‌شوند (بدون نیاز به توکن خام) | مشکل ۱۴ | ساخت لینک از توکن هش‌شده (ممکن نیست) | 13 |
+| ۱۴۰۵/۰۹/۰۹ | کتابخانه‌ها: **mPDF** برای PDF (شکل‌دهی عربی/فارسی و RTL داخلی؛ فونت TTF تعبیه‌شده)، **phpoffice/phpspreadsheet** مستقیم برای Excel، **phpoffice/phpword** برای Word | «انتخاب کتابخانه با امیر تأیید شود»؛ امیر ساخت را خواست | Browsershot (نیاز Node/Chrome روی سرور)؛ `maatwebsite/excel` (لایه‌ی اضافه روی همان PhpSpreadsheet و وابسته به نسخه‌ی Laravel) | 14 |
+| ۱۴۰۵/۰۹/۰۹ | یک «مدل خنثی‌ی گزارش» (`Report` + `ReportSection`) از `ReportBuilder` ساخته می‌شود و هر سه رندر فقط همان را می‌خوانند؛ مبلغ‌ها سلول `{v,f}` (Excel عدد واقعی، PDF/Word متن فارسی) | یک بار منطق گزارش، سه قالب | سه builder جدا | 14 |
+| ۱۴۰۵/۰۹/۰۹ | مجوز هر گزارش = Policy همان تب: برنامه `view`، وظایف `TaskPolicy@viewAny`، بودجه `viewSummary` (ریز خطوط/تراکنش فقط `manage`)، ریسک `viewRegister` (حادثه‌ها فقط طرح کامل). مجوز در درخواست، در اجرای Job و در دانلود دوباره سنجیده می‌شود | عضو حذف‌شده یا نقش کاهش‌یافته نباید فایل بگیرد | فقط سنجش هنگام درخواست | 14 |
+| ۱۴۰۵/۰۹/۰۹ | Entitlement: `export_pdf` (همه)، `export_excel` / `export_word` (فقط `*` سازمانی)، `export_branding` = لوگوی سازمان (فقط `*`) ← «کاربر عادی فقط PDF ساده». `config/plans.php` تغییر نکرد | قاعده‌ی MASTER | کلید جدید برای هر قالب در plans | 14 |
+| ۱۴۰۵/۰۹/۰۹ | فایل روی دیسک خصوصی `local` (`exports/{event_uuid}/{export_uuid}.ext`)؛ دانلود فقط با `temporarySignedRoute` (۱۰ دقیقه) + ورود + `GeneratedExportPolicy@download`؛ ماندگاری فایل ۲۴ ساعت؛ `exports:prune` روزانه ۰۳:۳۰ | قانون «پیوست/فایل هرگز public نیست» | `public` disk؛ لینک دائمی | 14 |
+| ۱۴۰۵/۰۹/۰۹ | تولید در Job `GenerateExport` (بدون retry؛ خطا ← `failed` با پیام عمومی و جزئیات فقط در لاگ). `EXPORT_RUN_INLINE` پیش‌فرض فقط در `APP_ENV=local` درست است تا بدون `queue:work` هم کار کند | `QUEUE_CONNECTION=database` | همیشه صف | 14 |
+| ۱۴۰۵/۰۹/۰۹ | سقف: ۲۰ درخواست در ساعت برای هر کاربر؛ ۵۰۰۰ ردیف در هر بخش (با یادداشت «بریده شد»)؛ فقط کلیدهای شناخته‌شده‌ی گزینه‌ها ذخیره می‌شود | فشار CPU/حافظه و ورودی غیرمطمئن | بدون سقف | 14 |
 
 ### تصمیم‌های باز
 - [ ] سرویس پیامک ایرانی (Step 02/13)
 - [ ] RAG داخل Laravel یا FastAPI (Step 15)
-- [ ] کتابخانه PDF فارسی (Step 14)
+- [x] **14:** کتابخانه PDF فارسی — mPDF + Vazirmatn TTF (در Decision Log)
+- [ ] **14:** مرور بصری PDF/Word فارسی (راست‌به‌چپ، ارقام، شکستن ردیف‌ها) روی نمونه‌ی واقعی؛ آپلود لوگوی سازمان هنوز UI ندارد (`organizations.logo_path` فقط اگر پر شود در خروجی می‌آید)
 - [x] **06B:** `/system` — cherry-pick + Gate (انجام شد)
 - [x] **06B:** ناسازگاری PHP — قفل `platform.php=8.3.0` (انجام شد؛ بعد از اعمال پچ باید `composer update` اجرا و `composer.lock` کامیت شود)
 - [x] **08c:** Kanban — بدون پکیج (drag بومی + منوی وضعیت)؛ اگر UX لمسی کافی نبود، SortableJS بعداً اضافه شود
@@ -300,6 +308,24 @@
 - Config/Lang: `config/notifications.php`، `lang/fa/{notification,dashboard,control}.php`
 - Tests: `tests/Feature/Notifications/{NotificationPreferenceTest,TaskNotificationTest,AnnouncementTest,NotificationCenterTest}.php`، `tests/Feature/Dashboard/DashboardTest.php`؛ `notifications.index` به `RouteAccessTest` اضافه شد
 
+### Competitions (12)
+- Migrations: `2026_11_28_000060_create_competitions_tables`، `2026_11_28_000061_create_stage_and_match_tables`، `2026_11_28_000070` (`tasks.competition_id` با FK)، `2026_12_02_000140_create_heats_tables`
+- موتورهای خالص `app/Services/Competitions/Engine/*` (قرعه، لیگ، رده‌بندی، حذفی، دوحذفی، زمان‌بند، رتبه‌ی نهایی، heats)؛ سرویس‌ها: `CompetitionService`، `RegistrationService`، `DrawService`، `StandingsService`، `MatchService`، `KnockoutService`، `DoubleEliminationService`، `MatchScheduleService`، `FinalRankingService`، `HeatService`، `MedalTableService`، `PublicLinkService`، `PublicCompetitionService`
+- Livewire: `Events\EventCompetitions` (تب)، `Competitions\CompetitionShow`، `Competitions\RankedShow`؛ کنترلر عمومی `PublicCompetitionController`
+- Seeders: `CompetitionTemplateSeeder`، `RankedTemplateSeeder`؛ جزئیات هر زیرمرحله: `docs/ai/progress-blocks/step-12*.md`
+
+### Export (14)
+- Migration: `2026_12_03_000150_create_generated_exports_table`
+- Enums: `ExportFormat` (pdf/xlsx/docx + feature + mime)، `ExportReportType` (program/tasks/budget/risks)، `ExportStatus`
+- Model/Policy: `GeneratedExport` (کلید مسیر `uuid`)، `GeneratedExportPolicy` (کشف خودکار با نام)؛ استثنا `ExportNotAllowedException`
+- Services: `ExportService` (مجوز، طرح، درخواست، `generate`، لینک امضاشده، `prune`)، `Export\ReportBuilder` (مدل خنثی)، `Export\Renderers\{PdfRenderer, XlsxRenderer, DocxRenderer, ReportRenderer}`؛ Support: `Export\Report`، `Export\ReportSection`
+- Job/Command: `Jobs\GenerateExport`، `exports:prune` (زمان‌بندی روزانه ۰۳:۳۰ در `routes/console.php`)
+- Controller: `ExportDownloadController`؛ Livewire: `Events\EventExports` + view `livewire/events/event-exports.blade.php`؛ تب `exports` در `EventShow`/`event-show.blade.php`
+- Views (PDF): `resources/views/exports/{pdf-style,pdf-header,pdf-section}.blade.php`
+- Config/Lang/Fonts: `config/exports.php`، `lang/fa/export.php`، `resources/fonts/vazirmatn/ttf/Vazirmatn-{Regular,Bold}.ttf` (OFL؛ mPDF با woff2 کار نمی‌کند)
+- Tests: `tests/Feature/Export/{ReportBuilderTest,ExportServiceTest,ExportAccessTest,ExportComponentTest}.php`
+- Packages جدید: `mpdf/mpdf`، `phpoffice/phpspreadsheet`، `phpoffice/phpword`
+
 ### UI (UI و UI-2)
 - layouts: public, app, admin, guest (**public و app = قالب جدید UI-2**؛ admin/guest قدیمی)
 - Blade components: button, input, textarea, select, card, badge, modal, toast, empty-state, pagination, confirm-dialog, page-header, date-picker + **UI-2:** brand-mark, lane-rope, lanes, event-row
@@ -312,6 +338,7 @@
 - **08b/08c:** Tasks/EventTasksComponentTest, Tasks/MyTasksTest, Tasks/RemindTasksTest, JS: tests/js/jalali.test.mjs؛ `Security/RouteAccessTest` ← `tasks.mine`
 - **08a:** Tasks/* (5 فایل) + Unit/DependencyGraphTest؛ تست `CommitteeTest` («حذف کمیته‌ی دارای وظیفه») با جدول واقعی بازنویسی شد
 - **06B:** Security/RouteAccessTest, Security/TenantIsolationTest, Security/MakeAdminCommandTest, Security/InviteRateLimitTest, Events/EventCoreTest, Events/EventMemberTest
+- **14:** Export/ReportBuilderTest, ExportServiceTest (فایل واقعی PDF/XLSX/DOCX، prune، سقف)، ExportAccessTest (ماتریس مجوز/طرح/دانلود امضاشده)، ExportComponentTest (Livewire)؛ `exports.download` به رفتار `signed` وابسته است
 - Unit: JalaliTest, PhoneNumberTest, ExampleTest
 - نتیجه‌ی اجرای تست‌های 06B هنوز ثبت نشده — امیر ثبت کند.
 
@@ -348,6 +375,10 @@
 | `/events/{event}?tab=tasks[&task=uuid]` | events.show (تب) | " | `view` برای ورود؛ داخل `EventTasks`: هر اکشن با `TaskPolicy`/`MilestonePolicy` | ✅ 08b |
 | `/events/{event}?tab=risk` | events.show (تب) | " | `view` برای ورود؛ داخل `EventRisk`: `viewRegister` / `manage` / `reportIncident` از `RiskPolicy`؛ هر اکشن Livewire جداگانه authorize و شناسه‌ها فقط داخل همین رویداد؛ ماتریس/چک‌لیست/حادثه فقط طرح سازمانی | ✅ 10 |
 | `/events/{event}/tasks/{task}/attachments/{attachment}` | tasks.attachments.download | auth, account.type (+ scoped bindings) | `TaskPolicy@view` (۴۰۳ بیرونی‌ها؛ ۴۰۴ ترکیب نادرست رویداد/وظیفه/پیوست) | ✅ 08a |
+| `/events/{event}?tab=competitions` و `/events/{event}/competitions/{competition}` (+ `/ranked`) | events.show (تب)، competitions.show، competitions.ranked | auth, account.type | `view` برای ورود؛ اکشن‌ها با `CompetitionPolicy`/`MatchPolicy`؛ فقط حساب سازمانی | ✅ 12 |
+| `/c/{token}` | competitions.public | `throttle:60,1` (بدون auth) | توکن ۴۰ نویسه؛ ۴۰۴ یکسان برای نامعتبر/غیرفعال؛ فقط داده‌ی لیست‌سفید؛ noindex | ✅ 12E |
+| `/events/{event}?tab=exports` | events.show (تب) | auth, account.type | `view` برای ورود؛ هر گزارش با Policy تب خودش (برنامه `view`، وظایف `viewAny`، بودجه `viewSummary`، ریسک `viewRegister`)؛ قالب با Entitlement | ✅ 14 |
+| `/exports/{export}/download` (uuid) | exports.download | auth, account.type, `signed` | `GeneratedExportPolicy@download` (فقط درخواست‌دهنده‌ی دارای دسترسی)؛ لینک امضاشده‌ی ۱۰ دقیقه‌ای؛ منقضی ← ۴۰۴ | ✅ 14 |
 | `/admin` | admin.dashboard | auth, account.type, `can:access-admin` | Gate `access-admin` (+ `authorize` در mount) | ✅ 06B |
 | `/system` | system.dashboard | auth, account.type, `can:access-admin` | Gate `access-admin` (+ `authorize` در mount) | ✅ 06B |
 
@@ -376,6 +407,32 @@
 ---
 
 ## ۷. Changelog
+
+## UPDATE — Step 14 — خروجی PDF / Excel / Word — ۱۴۰۵/۰۹/۰۹
+
+Status: DONE (کد و تست نوشته شد؛ **هیچ تست/آرتیسان/مایگریشن/PHP/composer در محیط نویسنده اجرا نشد**)
+Branch: step/14-export (روی سر `step/12de-combined` + پچ 12F + فیکس Jalali‌ی امیر)
+Commit: feat(export): pdf, excel and word exports
+Files created: [Migration 000150؛ ۳ enum؛ GeneratedExport، GeneratedExportPolicy، ExportNotAllowedException؛ ExportService، Export/ReportBuilder، ۴ فایل Renderers؛ Support/Export/{Report,ReportSection}؛ Jobs/GenerateExport؛ Console/PruneExports؛ ExportDownloadController؛ Livewire EventExports + view؛ ۳ view پی‌دی‌اف؛ config/exports.php؛ lang/fa/export.php؛ فونت‌های Vazirmatn TTF؛ ۴ فایل تست]
+Files modified: [routes/web.php (use + مسیر دانلود)، routes/console.php (prune)، EventShow و event-show.blade (تب exports)، این فایل]
+Migrations: [2026_12_03_000150_create_generated_exports_table — اجرا نشده؛ توسط امیر]
+New env keys: [اختیاری: EXPORT_RUN_INLINE، EXPORT_DISK، EXPORT_TTL_HOURS، EXPORT_URL_MINUTES، EXPORT_REQUESTS_PER_HOUR، EXPORT_MAX_ROWS]
+New packages: [mpdf/mpdf، phpoffice/phpspreadsheet، phpoffice/phpword — با `composer require` نصب شود؛ `composer.json`/`composer.lock` در این پچ نیست]
+Routes added: [exports.download — `/exports/{export}/download`؛ تب `exports` در events.show]
+Decisions: [ردیف‌های 14 در Decision Log]
+Tests: نوشته شد، اجرا نشد (طبق دستور امیر)
+Known issues / TODO: [امیر: `composer require mpdf/mpdf phpoffice/phpspreadsheet phpoffice/phpword` سپس `php artisan migrate && php artisan test --filter=Export && ./vendor/bin/pint --test && ./vendor/bin/phpstan analyse`؛ مرور بصری PDF و Word فارسی (راست‌به‌چپ، ارقام، فونت)؛ در production برای Job باید `queue:work` اجرا و `storage/app` قابل‌نوشتن باشد (پوشه‌ی موقت mPDF: `storage/app/mpdf`)؛ لوگوی سازمان فقط اگر `logo_path` پر باشد (آپلود لوگو هنوز UI ندارد)؛ خروجی‌های ریسک/وظایف/بودجه فقط داده‌ی همین رویداد را می‌خوانند؛ خروجی بازی‌ها فقط بازی‌های زمان‌بندی‌شده را می‌آورد؛ اگر پچ روی شاخه‌ای با تغییرات محلی در `routes/web.php`/`event-show.blade.php` تداخل داد از `git apply --3way` استفاده شود]
+Next suggested step: 15 (پایگاه دانش) — بعد از سبز شدن 12 و 14 و مرج به `main`
+
+## UPDATE — Step 12 — مسابقات (۱۲A تا ۱۲F، جمع‌بندی) — ۱۴۰۵/۰۹/۰۹
+
+Status: DONE (کد نوشته و اعمال شد؛ **تست/migration توسط امیر هنوز تأیید نشده**)
+Branch: step/12de-combined (12A–12E) + پچ `step-12f-on-12de.patch` اعمال‌شده روی سیستم امیر؛ تداخل هلپر Jalali را امیر حل کرد (`fix/jalali-helper-clash`)
+Files created/modified: [فهرست کامل در Manifest «Competitions (12)» و بلوک‌های `docs/ai/progress-blocks/step-12a-12b.md` … `step-12f.md`]
+Migrations: [000060، 000061، 000070 (`tasks.competition_id`)، 000140 (heats) — اجرا نشده؛ توسط امیر]
+Decisions: [در بلوک‌های 12a–12f؛ مواردی با ⚠️ (امتیازدهی `squash_league`، قوانین انصراف/قفل ویرایش) نیازمند تأیید امیرند]
+Known issues / TODO: [`php artisan migrate && php artisan db:seed --class=CompetitionTemplateSeeder` (و `RankedTemplateSeeder`) و `php artisan test --filter=Competitions`؛ فرم وظیفه هنوز انتخاب ورزش ندارد (فقط لایه‌ی سرویس/مدل)؛ نمای جدول حذفی فقط‌خواندنی؛ `docs/reference/competition-engines/` هنوز در مخزن نیست؛ بلوک‌های progress-blocks بعد از سبز شدن تست‌ها حذف یا آرشیو شوند]
+Next suggested step: 14 (انجام شد) ← 15
 
 ## UPDATE — Step 11 — اسپانسرینگ و بازاریابی — ۱۴۰۵/۰۹/۰۵
 

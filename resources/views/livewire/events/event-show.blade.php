@@ -44,6 +44,7 @@
             'sponsorship' => __('event.tab_sponsorship'),
             'marketing' => __('event.tab_marketing'),
             'competitions' => __('competition.tab'),
+            'exports' => __('export.tab'),
             'control' => __('event.tab_control'),
         ] as $key => $label)
             <button type="button" wire:click="setTab('{{ $key }}')"
@@ -166,6 +167,9 @@
     @elseif ($tab === 'competitions')
         <livewire:events.event-competitions :event="$event" :key="'competitions-'.$event->id" />
             
+    @elseif ($tab === 'exports')
+        <livewire:events.event-exports :event="$event" :key="'exports-'.$event->id" />
+
     @elseif ($tab === 'committees')
         <livewire:events.event-committees :event="$event" :key="'committees-'.$event->id" />
 

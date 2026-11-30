@@ -10,3 +10,4 @@ Artisan::command('inspire', function () {
 
 Schedule::command('otp:prune')->hourly();
 Schedule::command('tasks:remind')->dailyAt('08:00')->withoutOverlapping();
+Schedule::command('exports:prune')->dailyAt('03:30')->withoutOverlapping();
