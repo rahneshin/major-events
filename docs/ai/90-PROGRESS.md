@@ -408,6 +408,28 @@
 
 ## ۷. Changelog
 
+## UPDATE — UI-3 — لندینگ «Game Day» (جایگزین استادیوم) — ۱۴۰۵/۰۹/۰۹
+Status: DONE (بصری؛ اجرا و مرور توسط امیر)
+Branch: landing-redesign (روی سر `step/14-export` @ 1905d9d)
+Commit: feat(landing): game-day landing page, scroll storytelling, remove stadium scene
+Files created: [resources/css/landing.css, resources/js/landing.js, resources/views/public/landing/mock.blade.php, public/images/landing/README.md]
+Files modified: [resources/views/public/home.blade.php (بازنویسی کامل), resources/views/layouts/public.blade.php (ناوبری/فوتر/theme-color), resources/css/app.css (import landing), resources/js/app.js (import landing)]
+Files removed: [resources/css/stadium.css, resources/js/stadium.js, resources/views/components/stadium.blade.php]
+Migrations: []
+New env keys: []
+New packages: [] (بدون وابستگی جدید؛ فقط Alpine موجود + CSS)
+Routes added: []
+Decisions: [
+  - صحنه‌ی استادیوم حذف شد (سنگین روی موبایل، ۵۶۰vh اسکرول). جایگزین: هیرو + ticker + «هرج‌ومرج→نظم» (وابسته به اسکرول) + «مسیر کار» (تنها بخش pin‌شده، ۵ فصل با مدل رابط) + bento + نوع حساب (از config/plans.php) + FAQ + CTA.
+  - پالت «Lane lines» حفظ شد تا با پنل‌ها یکدست بماند؛ زرد `flag` رنگ انرژی/CTA است.
+  - حرکت‌ها فقط بهبودند: بدون JS یا با reduced-motion همه‌چیز در حالت نهایی و خوانا است؛ بخش pin‌شده فقط در عرض ≥۱۰۲۴px و بدون reduced-motion فعال است و در غیر این صورت به لیست عمودی تبدیل می‌شود.
+  - عکس اختیاری است: public/images/landing/hero.* و finale.*؛ نبودنشان صفحه را نمی‌شکند.
+  - فقط ویژگی‌های واقعاً ساخته‌شده «فعال» برچسب خورده‌اند (تا Step 14 شامل خروجی)؛ فقط پایگاه دانش/برنامه‌ریز هوشمند «به‌زودی» است. هیچ آمار یا نظر مشتری ساختگی نیست؛ داده‌ی کارت‌ها «نمونه» است.
+]
+Known issues / TODO: [عکس‌های واقعی هنوز اضافه نشده. با پایان Step 15 برچسب «پایگاه دانش» را به «فعال» تغییر بده.]
+Tests: [فقط ExampleTest موجود (`GET /` → 200)؛ تست جدید لازم نبود]
+Next suggested step: 15
+
 ## UPDATE — Step 14 — خروجی PDF / Excel / Word — ۱۴۰۵/۰۹/۰۹
 
 Status: DONE (کد و تست نوشته شد؛ **هیچ تست/آرتیسان/مایگریشن/PHP/composer در محیط نویسنده اجرا نشد**)

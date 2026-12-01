@@ -10,7 +10,7 @@
  */
 
 import { registerJalali } from './jalali.js';
-import './stadium.js';
+import './landing.js';
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const FA_DIGITS = '۰۱۲۳۴۵۶۷۸۹';

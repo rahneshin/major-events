@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="theme-color" content="#0a4ba0">
+    <meta name="theme-color" content="#0a101c">
     <title>@yield('title', config('app.name'))</title>
     <meta name="description" content="@yield('meta_description', 'پلتفرم برنامه‌ریزی و مدیریت رویدادهای ورزشی')">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -30,7 +30,7 @@
             </a>
 
             <nav class="hidden items-center gap-1 text-sm font-medium md:flex" aria-label="بخش‌های صفحه">
-                @foreach ([['features', 'امکانات'], ['plans', 'نوع حساب']] as [$id, $label])
+                @foreach ([['journey', 'مسیر کار'], ['modules', 'امکانات'], ['plans', 'نوع حساب'], ['faq', 'سؤالات']] as [$id, $label])
                     <a href="#{{ $id }}"
                        class="relative rounded-lg px-3 py-2 opacity-80 transition hover:opacity-100"
                        :class="active === '{{ $id }}' && 'opacity-100'">
@@ -60,8 +60,10 @@
 
         <div x-show="navOpen" x-cloak x-transition class="border-t border-ink-100 bg-white px-4 py-4 text-ink-800 md:hidden" @click.outside="navOpen = false">
             <div class="flex flex-col gap-1 text-sm font-medium">
-                <a href="#features" @click="navOpen = false" class="rounded-lg px-3 py-2.5 hover:bg-ink-50">امکانات</a>
+                <a href="#journey" @click="navOpen = false" class="rounded-lg px-3 py-2.5 hover:bg-ink-50">مسیر کار</a>
+                <a href="#modules" @click="navOpen = false" class="rounded-lg px-3 py-2.5 hover:bg-ink-50">امکانات</a>
                 <a href="#plans" @click="navOpen = false" class="rounded-lg px-3 py-2.5 hover:bg-ink-50">نوع حساب</a>
+                <a href="#faq" @click="navOpen = false" class="rounded-lg px-3 py-2.5 hover:bg-ink-50">سؤالات</a>
                 <hr class="my-2 border-ink-100">
                 @auth
                     <a href="{{ route('app.dashboard') }}" class="btn-primary w-full">ورود به پنل</a>
@@ -77,7 +79,7 @@
         @yield('content')
     </main>
 
-    <footer class="bg-pool-950 text-pool-200">
+    <footer class="bg-pool-950 pb-20 text-pool-200 md:pb-0">
         <div class="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-3">
             <div>
                 <div class="flex items-center gap-2.5 text-white">
@@ -91,8 +93,10 @@
             <nav class="text-sm" aria-label="پیوندهای فوتر">
                 <p class="font-semibold text-white">در سایت</p>
                 <ul class="mt-4 space-y-2.5">
-                    <li><a href="#features" class="transition hover:text-white">امکانات</a></li>
+                    <li><a href="#journey" class="transition hover:text-white">مسیر کار</a></li>
+                    <li><a href="#modules" class="transition hover:text-white">امکانات</a></li>
                     <li><a href="#plans" class="transition hover:text-white">نوع حساب</a></li>
+                    <li><a href="#faq" class="transition hover:text-white">سؤالات</a></li>
                 </ul>
             </nav>
             <div class="text-sm">
