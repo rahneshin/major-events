@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "5003d303dd644648c773748e556adc49",
+    "content-hash": "ff1387cbd95033d778d54b5a359199b7",
     "packages": [
         {
             "name": "brick/math",
@@ -1676,17 +1676,16 @@
         {
             "name": "laravel/tinker",
             "version": "v3.2.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/laravel/tinker.git",
+                "reference": "0630f3d4dc64d7800e7f5dded22ea3362ed52adb"
+            },
             "dist": {
                 "type": "zip",
-                "url": "https://mirror.abrha.net/repository/fcomposer/laravel/tinker/v3.2.0/laravel-tinker-v3.2.0.zip",
+                "url": "https://api.github.com/repos/laravel/tinker/zipball/0630f3d4dc64d7800e7f5dded22ea3362ed52adb",
                 "reference": "0630f3d4dc64d7800e7f5dded22ea3362ed52adb",
-                "shasum": "",
-                "mirrors": [
-                    {
-                        "url": "https://mirror.abrha.net/repository/composer/mirror/packagist/zipball/%package%/%version%/ref%reference%.%type%",
-                        "preferred": true
-                    }
-                ]
+                "shasum": ""
             },
             "require": {
                 "illuminate/console": "^12.0|^13.0",
@@ -1719,6 +1718,7 @@
                     "Laravel\\Tinker\\": "src/"
                 }
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
@@ -2304,17 +2304,16 @@
         {
             "name": "livewire/livewire",
             "version": "v4.4.8",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/livewire/livewire.git",
+                "reference": "8d7f8fc6138274a2f3384c9db354ca012215a259"
+            },
             "dist": {
                 "type": "zip",
-                "url": "https://mirror.abrha.net/repository/fcomposer/livewire/livewire/v4.4.8/livewire-livewire-v4.4.8.zip",
+                "url": "https://api.github.com/repos/livewire/livewire/zipball/8d7f8fc6138274a2f3384c9db354ca012215a259",
                 "reference": "8d7f8fc6138274a2f3384c9db354ca012215a259",
-                "shasum": "",
-                "mirrors": [
-                    {
-                        "url": "https://mirror.abrha.net/repository/composer/mirror/packagist/zipball/%package%/%version%/ref%reference%.%type%",
-                        "preferred": true
-                    }
-                ]
+                "shasum": ""
             },
             "require": {
                 "illuminate/database": "^10.0|^11.0|^12.0|^13.0",
@@ -2355,6 +2354,7 @@
                     "Livewire\\": "src/"
                 }
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
@@ -4174,17 +4174,16 @@
         {
             "name": "psy/psysh",
             "version": "v0.12.24",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/bobthecow/psysh.git",
+                "reference": "ca0fdcf8a7617afa3adfdf1b5fef573dffb69ca1"
+            },
             "dist": {
                 "type": "zip",
-                "url": "https://mirror.abrha.net/repository/fcomposer/psy/psysh/v0.12.24/psy-psysh-v0.12.24.zip",
+                "url": "https://api.github.com/repos/bobthecow/psysh/zipball/ca0fdcf8a7617afa3adfdf1b5fef573dffb69ca1",
                 "reference": "ca0fdcf8a7617afa3adfdf1b5fef573dffb69ca1",
-                "shasum": "",
-                "mirrors": [
-                    {
-                        "url": "https://mirror.abrha.net/repository/composer/mirror/packagist/zipball/%package%/%version%/ref%reference%.%type%",
-                        "preferred": true
-                    }
-                ]
+                "shasum": ""
             },
             "require": {
                 "ext-json": "*",
@@ -4227,6 +4226,7 @@
                     "Psy\\": "src/"
                 }
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
@@ -7399,17 +7399,16 @@
         {
             "name": "brianium/paratest",
             "version": "v7.29.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/paratestphp/paratest.git",
+                "reference": "2e4bbc8340be877d4f1a82f993a387e2c8c76272"
+            },
             "dist": {
                 "type": "zip",
-                "url": "https://mirror.abrha.net/repository/fcomposer/brianium/paratest/v7.29.0/brianium-paratest-v7.29.0.zip",
+                "url": "https://api.github.com/repos/paratestphp/paratest/zipball/2e4bbc8340be877d4f1a82f993a387e2c8c76272",
                 "reference": "2e4bbc8340be877d4f1a82f993a387e2c8c76272",
-                "shasum": "",
-                "mirrors": [
-                    {
-                        "url": "https://mirror.abrha.net/repository/composer/mirror/packagist/zipball/%package%/%version%/ref%reference%.%type%",
-                        "preferred": true
-                    }
-                ]
+                "shasum": ""
             },
             "require": {
                 "ext-dom": "*",
@@ -7450,6 +7449,7 @@
                     ]
                 }
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
@@ -7540,17 +7540,16 @@
         {
             "name": "fakerphp/faker",
             "version": "v1.24.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/FakerPHP/Faker.git",
+                "reference": "e0ee18eb1e6dc3cda3ce9fd97e5a0689a88a64b5"
+            },
             "dist": {
                 "type": "zip",
-                "url": "https://mirror.abrha.net/repository/fcomposer/fakerphp/faker/v1.24.1/fakerphp-faker-v1.24.1.zip",
+                "url": "https://api.github.com/repos/FakerPHP/Faker/zipball/e0ee18eb1e6dc3cda3ce9fd97e5a0689a88a64b5",
                 "reference": "e0ee18eb1e6dc3cda3ce9fd97e5a0689a88a64b5",
-                "shasum": "",
-                "mirrors": [
-                    {
-                        "url": "https://mirror.abrha.net/repository/composer/mirror/packagist/zipball/%package%/%version%/ref%reference%.%type%",
-                        "preferred": true
-                    }
-                ]
+                "shasum": ""
             },
             "require": {
                 "php": "^7.4 || ^8.0",
@@ -7580,6 +7579,7 @@
                     "Faker\\": "src/Faker/"
                 }
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
@@ -7603,17 +7603,16 @@
         {
             "name": "fidry/cpu-core-counter",
             "version": "1.4.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/theofidry/cpu-core-counter.git",
+                "reference": "d384a7d0d6e67aa497327260ca95023e92dc2032"
+            },
             "dist": {
                 "type": "zip",
-                "url": "https://mirror.abrha.net/repository/fcomposer/fidry/cpu-core-counter/1.4.1/fidry-cpu-core-counter-1.4.1.zip",
+                "url": "https://api.github.com/repos/theofidry/cpu-core-counter/zipball/d384a7d0d6e67aa497327260ca95023e92dc2032",
                 "reference": "d384a7d0d6e67aa497327260ca95023e92dc2032",
-                "shasum": "",
-                "mirrors": [
-                    {
-                        "url": "https://mirror.abrha.net/repository/composer/mirror/packagist/zipball/%package%/%version%/ref%reference%.%type%",
-                        "preferred": true
-                    }
-                ]
+                "shasum": ""
             },
             "require": {
                 "php": "^7.2 || ^8.0"
@@ -7636,6 +7635,7 @@
                     "Fidry\\CpuCoreCounter\\": "src/"
                 }
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
@@ -7665,17 +7665,16 @@
         {
             "name": "filp/whoops",
             "version": "2.19.3",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/filp/whoops.git",
+                "reference": "d5480d53f10069dc4620a39f87e38e8945d47322"
+            },
             "dist": {
                 "type": "zip",
-                "url": "https://mirror.abrha.net/repository/fcomposer/filp/whoops/2.19.3/filp-whoops-2.19.3.zip",
+                "url": "https://api.github.com/repos/filp/whoops/zipball/d5480d53f10069dc4620a39f87e38e8945d47322",
                 "reference": "d5480d53f10069dc4620a39f87e38e8945d47322",
-                "shasum": "",
-                "mirrors": [
-                    {
-                        "url": "https://mirror.abrha.net/repository/composer/mirror/packagist/zipball/%package%/%version%/ref%reference%.%type%",
-                        "preferred": true
-                    }
-                ]
+                "shasum": ""
             },
             "require": {
                 "php": "^7.1 || ^8.0",
@@ -7701,6 +7700,7 @@
                     "Whoops\\": "src/Whoops/"
                 }
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
@@ -7736,17 +7736,16 @@
         {
             "name": "hamcrest/hamcrest-php",
             "version": "v3.0.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/hamcrest/hamcrest-php.git",
+                "reference": "b61cd040da1a4925bc90a51c074f5297e7c0fa52"
+            },
             "dist": {
                 "type": "zip",
-                "url": "https://mirror.abrha.net/repository/fcomposer/hamcrest/hamcrest-php/v3.0.0/hamcrest-hamcrest-php-v3.0.0.zip",
+                "url": "https://api.github.com/repos/hamcrest/hamcrest-php/zipball/b61cd040da1a4925bc90a51c074f5297e7c0fa52",
                 "reference": "b61cd040da1a4925bc90a51c074f5297e7c0fa52",
-                "shasum": "",
-                "mirrors": [
-                    {
-                        "url": "https://mirror.abrha.net/repository/composer/mirror/packagist/zipball/%package%/%version%/ref%reference%.%type%",
-                        "preferred": true
-                    }
-                ]
+                "shasum": ""
             },
             "require": {
                 "ext-ctype": "*",
@@ -7775,6 +7774,7 @@
                     "hamcrest"
                 ]
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "BSD-3-Clause"
             ],
@@ -7791,17 +7791,16 @@
         {
             "name": "iamcal/sql-parser",
             "version": "v0.7",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/iamcal/SQLParser.git",
+                "reference": "610392f38de49a44dab08dc1659960a29874c4b8"
+            },
             "dist": {
                 "type": "zip",
-                "url": "https://mirror.abrha.net/repository/fcomposer/iamcal/sql-parser/v0.7/iamcal-sql-parser-v0.7.zip",
+                "url": "https://api.github.com/repos/iamcal/SQLParser/zipball/610392f38de49a44dab08dc1659960a29874c4b8",
                 "reference": "610392f38de49a44dab08dc1659960a29874c4b8",
-                "shasum": "",
-                "mirrors": [
-                    {
-                        "url": "https://mirror.abrha.net/repository/composer/mirror/packagist/zipball/%package%/%version%/ref%reference%.%type%",
-                        "preferred": true
-                    }
-                ]
+                "shasum": ""
             },
             "require-dev": {
                 "php-coveralls/php-coveralls": "^1.0",
@@ -7813,6 +7812,7 @@
                     "iamcal\\": "src"
                 }
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
@@ -7832,17 +7832,16 @@
         {
             "name": "jean85/pretty-package-versions",
             "version": "2.1.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/Jean85/pretty-package-versions.git",
+                "reference": "4d7aa5dab42e2a76d99559706022885de0e18e1a"
+            },
             "dist": {
                 "type": "zip",
-                "url": "https://mirror.abrha.net/repository/fcomposer/jean85/pretty-package-versions/2.1.1/jean85-pretty-package-versions-2.1.1.zip",
+                "url": "https://api.github.com/repos/Jean85/pretty-package-versions/zipball/4d7aa5dab42e2a76d99559706022885de0e18e1a",
                 "reference": "4d7aa5dab42e2a76d99559706022885de0e18e1a",
-                "shasum": "",
-                "mirrors": [
-                    {
-                        "url": "https://mirror.abrha.net/repository/composer/mirror/packagist/zipball/%package%/%version%/ref%reference%.%type%",
-                        "preferred": true
-                    }
-                ]
+                "shasum": ""
             },
             "require": {
                 "composer-runtime-api": "^2.1.0",
@@ -7867,6 +7866,7 @@
                     "Jean85\\": "src/"
                 }
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
@@ -7892,17 +7892,16 @@
         {
             "name": "larastan/larastan",
             "version": "v3.15.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/larastan/larastan.git",
+                "reference": "ffb29680700b7e56000183ddacd68fab991f690b"
+            },
             "dist": {
                 "type": "zip",
-                "url": "https://mirror.abrha.net/repository/fcomposer/larastan/larastan/v3.15.0/larastan-larastan-v3.15.0.zip",
+                "url": "https://api.github.com/repos/larastan/larastan/zipball/ffb29680700b7e56000183ddacd68fab991f690b",
                 "reference": "ffb29680700b7e56000183ddacd68fab991f690b",
-                "shasum": "",
-                "mirrors": [
-                    {
-                        "url": "https://mirror.abrha.net/repository/composer/mirror/packagist/zipball/%package%/%version%/ref%reference%.%type%",
-                        "preferred": true
-                    }
-                ]
+                "shasum": ""
             },
             "require": {
                 "iamcal/sql-parser": "^0.7.0",
@@ -7946,6 +7945,7 @@
                     "Larastan\\Larastan\\": "src/"
                 }
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
@@ -7981,17 +7981,16 @@
         {
             "name": "laravel/agent-detector",
             "version": "v2.0.5",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/laravel/agent-detector.git",
+                "reference": "9e0d78ab6848d34f3ce5a438ca99ae082afd910a"
+            },
             "dist": {
                 "type": "zip",
-                "url": "https://mirror.abrha.net/repository/fcomposer/laravel/agent-detector/v2.0.5/laravel-agent-detector-v2.0.5.zip",
+                "url": "https://api.github.com/repos/laravel/agent-detector/zipball/9e0d78ab6848d34f3ce5a438ca99ae082afd910a",
                 "reference": "9e0d78ab6848d34f3ce5a438ca99ae082afd910a",
-                "shasum": "",
-                "mirrors": [
-                    {
-                        "url": "https://mirror.abrha.net/repository/composer/mirror/packagist/zipball/%package%/%version%/ref%reference%.%type%",
-                        "preferred": true
-                    }
-                ]
+                "shasum": ""
             },
             "require": {
                 "php": "^8.2.0"
@@ -8013,6 +8012,7 @@
                     "Laravel\\AgentDetector\\": "src/"
                 }
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
@@ -8043,17 +8043,16 @@
         {
             "name": "laravel/pail",
             "version": "v1.3.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/laravel/pail.git",
+                "reference": "72d615ff1104717c1317c6d5d7eab679e43a0408"
+            },
             "dist": {
                 "type": "zip",
-                "url": "https://mirror.abrha.net/repository/fcomposer/laravel/pail/v1.3.0/laravel-pail-v1.3.0.zip",
+                "url": "https://api.github.com/repos/laravel/pail/zipball/72d615ff1104717c1317c6d5d7eab679e43a0408",
                 "reference": "72d615ff1104717c1317c6d5d7eab679e43a0408",
-                "shasum": "",
-                "mirrors": [
-                    {
-                        "url": "https://mirror.abrha.net/repository/composer/mirror/packagist/zipball/%package%/%version%/ref%reference%.%type%",
-                        "preferred": true
-                    }
-                ]
+                "shasum": ""
             },
             "require": {
                 "ext-mbstring": "*",
@@ -8092,6 +8091,7 @@
                     "Laravel\\Pail\\": "src/"
                 }
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
@@ -8123,17 +8123,16 @@
         {
             "name": "laravel/pao",
             "version": "v1.1.5",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/laravel/pao.git",
+                "reference": "620424f1ce744d96937fb6be60a94793e79b67ad"
+            },
             "dist": {
                 "type": "zip",
-                "url": "https://mirror.abrha.net/repository/fcomposer/laravel/pao/v1.1.5/laravel-pao-v1.1.5.zip",
+                "url": "https://api.github.com/repos/laravel/pao/zipball/620424f1ce744d96937fb6be60a94793e79b67ad",
                 "reference": "620424f1ce744d96937fb6be60a94793e79b67ad",
-                "shasum": "",
-                "mirrors": [
-                    {
-                        "url": "https://mirror.abrha.net/repository/composer/mirror/packagist/zipball/%package%/%version%/ref%reference%.%type%",
-                        "preferred": true
-                    }
-                ]
+                "shasum": ""
             },
             "require": {
                 "laravel/agent-detector": "^2.0.2",
@@ -8177,6 +8176,7 @@
                     "Laravel\\Pao\\": "src/"
                 }
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
@@ -8208,17 +8208,16 @@
         {
             "name": "laravel/pint",
             "version": "v1.32.3",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/laravel/pint.git",
+                "reference": "1cf8e0320bed4b3c6e51df92039a5636c3887728"
+            },
             "dist": {
                 "type": "zip",
-                "url": "https://mirror.abrha.net/repository/fcomposer/laravel/pint/v1.32.3/laravel-pint-v1.32.3.zip",
+                "url": "https://api.github.com/repos/laravel/pint/zipball/1cf8e0320bed4b3c6e51df92039a5636c3887728",
                 "reference": "1cf8e0320bed4b3c6e51df92039a5636c3887728",
-                "shasum": "",
-                "mirrors": [
-                    {
-                        "url": "https://mirror.abrha.net/repository/composer/mirror/packagist/zipball/%package%/%version%/ref%reference%.%type%",
-                        "preferred": true
-                    }
-                ]
+                "shasum": ""
             },
             "require": {
                 "ext-json": "*",
@@ -8250,6 +8249,7 @@
                     "Database\\Factories\\": "database/factories/"
                 }
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
@@ -8278,17 +8278,16 @@
         {
             "name": "mockery/mockery",
             "version": "1.6.15",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/mockery/mockery.git",
+                "reference": "967a801bd188989a5669bd280f252d51c0fdc9ee"
+            },
             "dist": {
                 "type": "zip",
-                "url": "https://mirror.abrha.net/repository/fcomposer/mockery/mockery/1.6.15/mockery-mockery-1.6.15.zip",
+                "url": "https://api.github.com/repos/mockery/mockery/zipball/967a801bd188989a5669bd280f252d51c0fdc9ee",
                 "reference": "967a801bd188989a5669bd280f252d51c0fdc9ee",
-                "shasum": "",
-                "mirrors": [
-                    {
-                        "url": "https://mirror.abrha.net/repository/composer/mirror/packagist/zipball/%package%/%version%/ref%reference%.%type%",
-                        "preferred": true
-                    }
-                ]
+                "shasum": ""
             },
             "require": {
                 "hamcrest/hamcrest-php": "^2.0 || ^3.0",
@@ -8311,6 +8310,7 @@
                     "Mockery\\": "library/Mockery"
                 }
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "BSD-3-Clause"
             ],
@@ -8360,17 +8360,16 @@
         {
             "name": "nunomaduro/collision",
             "version": "v8.9.6",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/nunomaduro/collision.git",
+                "reference": "68806f9257968f23775bee62970cb90925b79d51"
+            },
             "dist": {
                 "type": "zip",
-                "url": "https://mirror.abrha.net/repository/fcomposer/nunomaduro/collision/v8.9.6/nunomaduro-collision-v8.9.6.zip",
+                "url": "https://api.github.com/repos/nunomaduro/collision/zipball/68806f9257968f23775bee62970cb90925b79d51",
                 "reference": "68806f9257968f23775bee62970cb90925b79d51",
-                "shasum": "",
-                "mirrors": [
-                    {
-                        "url": "https://mirror.abrha.net/repository/composer/mirror/packagist/zipball/%package%/%version%/ref%reference%.%type%",
-                        "preferred": true
-                    }
-                ]
+                "shasum": ""
             },
             "require": {
                 "filp/whoops": "^2.19.3",
@@ -8410,6 +8409,7 @@
                     "NunoMaduro\\Collision\\": "src/"
                 }
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
@@ -8456,17 +8456,16 @@
         {
             "name": "pestphp/pest",
             "version": "v5.3.7",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/pestphp/pest.git",
+                "reference": "ff1292102caee679da7294b239b434e93db5cf42"
+            },
             "dist": {
                 "type": "zip",
-                "url": "https://mirror.abrha.net/repository/fcomposer/pestphp/pest/v5.3.7/pestphp-pest-v5.3.7.zip",
+                "url": "https://api.github.com/repos/pestphp/pest/zipball/ff1292102caee679da7294b239b434e93db5cf42",
                 "reference": "ff1292102caee679da7294b239b434e93db5cf42",
-                "shasum": "",
-                "mirrors": [
-                    {
-                        "url": "https://mirror.abrha.net/repository/composer/mirror/packagist/zipball/%package%/%version%/ref%reference%.%type%",
-                        "preferred": true
-                    }
-                ]
+                "shasum": ""
             },
             "require": {
                 "brianium/paratest": "^7.29.0",
@@ -8540,6 +8539,7 @@
                     "Pest\\": "src/"
                 }
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
@@ -8577,17 +8577,16 @@
         {
             "name": "pestphp/pest-plugin",
             "version": "v5.0.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/pestphp/pest-plugin.git",
+                "reference": "87283f41aafa2561b7618be53eab00f2d06f4140"
+            },
             "dist": {
                 "type": "zip",
-                "url": "https://mirror.abrha.net/repository/fcomposer/pestphp/pest-plugin/v5.0.0/pestphp-pest-plugin-v5.0.0.zip",
+                "url": "https://api.github.com/repos/pestphp/pest-plugin/zipball/87283f41aafa2561b7618be53eab00f2d06f4140",
                 "reference": "87283f41aafa2561b7618be53eab00f2d06f4140",
-                "shasum": "",
-                "mirrors": [
-                    {
-                        "url": "https://mirror.abrha.net/repository/composer/mirror/packagist/zipball/%package%/%version%/ref%reference%.%type%",
-                        "preferred": true
-                    }
-                ]
+                "shasum": ""
             },
             "require": {
                 "composer-plugin-api": "^2.0.0",
@@ -8611,6 +8610,7 @@
                     "Pest\\Plugin\\": "src/"
                 }
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
@@ -8647,17 +8647,16 @@
         {
             "name": "pestphp/pest-plugin-arch",
             "version": "v5.0.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/pestphp/pest-plugin-arch.git",
+                "reference": "244465d5dc9ea9fb5ac5c9badb7eb47d1594e4c1"
+            },
             "dist": {
                 "type": "zip",
-                "url": "https://mirror.abrha.net/repository/fcomposer/pestphp/pest-plugin-arch/v5.0.0/pestphp-pest-plugin-arch-v5.0.0.zip",
+                "url": "https://api.github.com/repos/pestphp/pest-plugin-arch/zipball/244465d5dc9ea9fb5ac5c9badb7eb47d1594e4c1",
                 "reference": "244465d5dc9ea9fb5ac5c9badb7eb47d1594e4c1",
-                "shasum": "",
-                "mirrors": [
-                    {
-                        "url": "https://mirror.abrha.net/repository/composer/mirror/packagist/zipball/%package%/%version%/ref%reference%.%type%",
-                        "preferred": true
-                    }
-                ]
+                "shasum": ""
             },
             "require": {
                 "pestphp/pest-plugin": "^5.0.0",
@@ -8687,6 +8686,7 @@
                     "Pest\\Arch\\": "src/"
                 }
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
@@ -8720,17 +8720,16 @@
         {
             "name": "pestphp/pest-plugin-laravel",
             "version": "v5.0.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/pestphp/pest-plugin-laravel.git",
+                "reference": "d1564646e3198f1b607e64a36501d6edff7d104e"
+            },
             "dist": {
                 "type": "zip",
-                "url": "https://mirror.abrha.net/repository/fcomposer/pestphp/pest-plugin-laravel/v5.0.1/pestphp-pest-plugin-laravel-v5.0.1.zip",
+                "url": "https://api.github.com/repos/pestphp/pest-plugin-laravel/zipball/d1564646e3198f1b607e64a36501d6edff7d104e",
                 "reference": "d1564646e3198f1b607e64a36501d6edff7d104e",
-                "shasum": "",
-                "mirrors": [
-                    {
-                        "url": "https://mirror.abrha.net/repository/composer/mirror/packagist/zipball/%package%/%version%/ref%reference%.%type%",
-                        "preferred": true
-                    }
-                ]
+                "shasum": ""
             },
             "require": {
                 "laravel/framework": "^13.23.0",
@@ -8766,6 +8765,7 @@
                     "Pest\\Laravel\\": "src/"
                 }
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
@@ -8797,17 +8797,16 @@
         {
             "name": "pestphp/pest-plugin-mutate",
             "version": "v5.0.2",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/pestphp/pest-plugin-mutate.git",
+                "reference": "d0c87110416b699413cc073b8dcc92e440d81931"
+            },
             "dist": {
                 "type": "zip",
-                "url": "https://mirror.abrha.net/repository/fcomposer/pestphp/pest-plugin-mutate/v5.0.2/pestphp-pest-plugin-mutate-v5.0.2.zip",
+                "url": "https://api.github.com/repos/pestphp/pest-plugin-mutate/zipball/d0c87110416b699413cc073b8dcc92e440d81931",
                 "reference": "d0c87110416b699413cc073b8dcc92e440d81931",
-                "shasum": "",
-                "mirrors": [
-                    {
-                        "url": "https://mirror.abrha.net/repository/composer/mirror/packagist/zipball/%package%/%version%/ref%reference%.%type%",
-                        "preferred": true
-                    }
-                ]
+                "shasum": ""
             },
             "require": {
                 "nikic/php-parser": "^5.8.0",
@@ -8830,6 +8829,7 @@
                     "Pest\\Mutate\\": "src/"
                 }
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
@@ -8877,17 +8877,16 @@
         {
             "name": "pestphp/pest-plugin-profanity",
             "version": "v5.0.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/pestphp/pest-plugin-profanity.git",
+                "reference": "2b5fc73ce561b835ba5bf9596c97a84333af2eb8"
+            },
             "dist": {
                 "type": "zip",
-                "url": "https://mirror.abrha.net/repository/fcomposer/pestphp/pest-plugin-profanity/v5.0.1/pestphp-pest-plugin-profanity-v5.0.1.zip",
+                "url": "https://api.github.com/repos/pestphp/pest-plugin-profanity/zipball/2b5fc73ce561b835ba5bf9596c97a84333af2eb8",
                 "reference": "2b5fc73ce561b835ba5bf9596c97a84333af2eb8",
-                "shasum": "",
-                "mirrors": [
-                    {
-                        "url": "https://mirror.abrha.net/repository/composer/mirror/packagist/zipball/%package%/%version%/ref%reference%.%type%",
-                        "preferred": true
-                    }
-                ]
+                "shasum": ""
             },
             "require": {
                 "pestphp/pest-plugin": "^5.0.0",
@@ -8915,6 +8914,7 @@
                     "Pest\\Profanity\\": "src/"
                 }
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
@@ -8937,17 +8937,16 @@
         {
             "name": "phar-io/manifest",
             "version": "2.0.4",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/phar-io/manifest.git",
+                "reference": "54750ef60c58e43759730615a392c31c80e23176"
+            },
             "dist": {
                 "type": "zip",
-                "url": "https://mirror.abrha.net/repository/fcomposer/phar-io/manifest/2.0.4/phar-io-manifest-2.0.4.zip",
+                "url": "https://api.github.com/repos/phar-io/manifest/zipball/54750ef60c58e43759730615a392c31c80e23176",
                 "reference": "54750ef60c58e43759730615a392c31c80e23176",
-                "shasum": "",
-                "mirrors": [
-                    {
-                        "url": "https://mirror.abrha.net/repository/composer/mirror/packagist/zipball/%package%/%version%/ref%reference%.%type%",
-                        "preferred": true
-                    }
-                ]
+                "shasum": ""
             },
             "require": {
                 "ext-dom": "*",
@@ -8968,6 +8967,7 @@
                     "src/"
                 ]
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "BSD-3-Clause"
             ],
@@ -9004,17 +9004,16 @@
         {
             "name": "phar-io/version",
             "version": "3.2.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/phar-io/version.git",
+                "reference": "4f7fd7836c6f332bb2933569e566a0d6c4cbed74"
+            },
             "dist": {
                 "type": "zip",
-                "url": "https://mirror.abrha.net/repository/fcomposer/phar-io/version/3.2.1/phar-io-version-3.2.1.zip",
+                "url": "https://api.github.com/repos/phar-io/version/zipball/4f7fd7836c6f332bb2933569e566a0d6c4cbed74",
                 "reference": "4f7fd7836c6f332bb2933569e566a0d6c4cbed74",
-                "shasum": "",
-                "mirrors": [
-                    {
-                        "url": "https://mirror.abrha.net/repository/composer/mirror/packagist/zipball/%package%/%version%/ref%reference%.%type%",
-                        "preferred": true
-                    }
-                ]
+                "shasum": ""
             },
             "require": {
                 "php": "^7.2 || ^8.0"
@@ -9025,6 +9024,7 @@
                     "src/"
                 ]
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "BSD-3-Clause"
             ],
@@ -9285,15 +9285,9 @@
             "version": "2.3.7",
             "dist": {
                 "type": "zip",
-                "url": "https://mirror.abrha.net/repository/fcomposer/phpstan/phpstan/2.3.7/phpstan-phpstan-2.3.7.zip",
+                "url": "https://api.github.com/repos/phpstan/phpstan/zipball/90c91c2498849ab8cc4e873864bbf1cb2bf6ea12",
                 "reference": "90c91c2498849ab8cc4e873864bbf1cb2bf6ea12",
-                "shasum": "",
-                "mirrors": [
-                    {
-                        "url": "https://mirror.abrha.net/repository/composer/mirror/packagist/zipball/%package%/%version%/ref%reference%.%type%",
-                        "preferred": true
-                    }
-                ]
+                "shasum": ""
             },
             "require": {
                 "php": "^7.4|^8.0"
@@ -9311,6 +9305,7 @@
                     "bootstrap.php"
                 ]
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
@@ -9352,17 +9347,16 @@
         {
             "name": "phpunit/php-code-coverage",
             "version": "14.5.2",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/sebastianbergmann/php-code-coverage.git",
+                "reference": "2f122b9b48af71ad9b4448368febc26af86534c9"
+            },
             "dist": {
                 "type": "zip",
-                "url": "https://mirror.abrha.net/repository/fcomposer/phpunit/php-code-coverage/14.5.2/phpunit-php-code-coverage-14.5.2.zip",
+                "url": "https://api.github.com/repos/sebastianbergmann/php-code-coverage/zipball/2f122b9b48af71ad9b4448368febc26af86534c9",
                 "reference": "2f122b9b48af71ad9b4448368febc26af86534c9",
-                "shasum": "",
-                "mirrors": [
-                    {
-                        "url": "https://mirror.abrha.net/repository/composer/mirror/packagist/zipball/%package%/%version%/ref%reference%.%type%",
-                        "preferred": true
-                    }
-                ]
+                "shasum": ""
             },
             "require": {
                 "ext-dom": "*",
@@ -9396,6 +9390,7 @@
                     "src/"
                 ]
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "BSD-3-Clause"
             ],
@@ -9441,17 +9436,16 @@
         {
             "name": "phpunit/php-file-iterator",
             "version": "7.0.2",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/sebastianbergmann/php-file-iterator.git",
+                "reference": "9bb4e6c58b62c1e043be995c66abec7c97307aae"
+            },
             "dist": {
                 "type": "zip",
-                "url": "https://mirror.abrha.net/repository/fcomposer/phpunit/php-file-iterator/7.0.2/phpunit-php-file-iterator-7.0.2.zip",
+                "url": "https://api.github.com/repos/sebastianbergmann/php-file-iterator/zipball/9bb4e6c58b62c1e043be995c66abec7c97307aae",
                 "reference": "9bb4e6c58b62c1e043be995c66abec7c97307aae",
-                "shasum": "",
-                "mirrors": [
-                    {
-                        "url": "https://mirror.abrha.net/repository/composer/mirror/packagist/zipball/%package%/%version%/ref%reference%.%type%",
-                        "preferred": true
-                    }
-                ]
+                "shasum": ""
             },
             "require": {
                 "php": ">=8.4"
@@ -9470,6 +9464,7 @@
                     "src/"
                 ]
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "BSD-3-Clause"
             ],
@@ -9514,17 +9509,16 @@
         {
             "name": "phpunit/php-invoker",
             "version": "7.0.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/sebastianbergmann/php-invoker.git",
+                "reference": "42e5c5cae0c65df12d1b1a3ab52bf3f50f244d88"
+            },
             "dist": {
                 "type": "zip",
-                "url": "https://mirror.abrha.net/repository/fcomposer/phpunit/php-invoker/7.0.0/phpunit-php-invoker-7.0.0.zip",
+                "url": "https://api.github.com/repos/sebastianbergmann/php-invoker/zipball/42e5c5cae0c65df12d1b1a3ab52bf3f50f244d88",
                 "reference": "42e5c5cae0c65df12d1b1a3ab52bf3f50f244d88",
-                "shasum": "",
-                "mirrors": [
-                    {
-                        "url": "https://mirror.abrha.net/repository/composer/mirror/packagist/zipball/%package%/%version%/ref%reference%.%type%",
-                        "preferred": true
-                    }
-                ]
+                "shasum": ""
             },
             "require": {
                 "php": ">=8.4"
@@ -9547,6 +9541,7 @@
                     "src/"
                 ]
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "BSD-3-Clause"
             ],
@@ -9590,17 +9585,16 @@
         {
             "name": "phpunit/php-text-template",
             "version": "6.0.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/sebastianbergmann/php-text-template.git",
+                "reference": "97107691cb2b6c743b5e0c44be19e983cb337a02"
+            },
             "dist": {
                 "type": "zip",
-                "url": "https://mirror.abrha.net/repository/fcomposer/phpunit/php-text-template/6.0.1/phpunit-php-text-template-6.0.1.zip",
+                "url": "https://api.github.com/repos/sebastianbergmann/php-text-template/zipball/97107691cb2b6c743b5e0c44be19e983cb337a02",
                 "reference": "97107691cb2b6c743b5e0c44be19e983cb337a02",
-                "shasum": "",
-                "mirrors": [
-                    {
-                        "url": "https://mirror.abrha.net/repository/composer/mirror/packagist/zipball/%package%/%version%/ref%reference%.%type%",
-                        "preferred": true
-                    }
-                ]
+                "shasum": ""
             },
             "require": {
                 "php": ">=8.4"
@@ -9619,6 +9613,7 @@
                     "src/"
                 ]
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "BSD-3-Clause"
             ],
@@ -9662,17 +9657,16 @@
         {
             "name": "phpunit/php-timer",
             "version": "9.0.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/sebastianbergmann/php-timer.git",
+                "reference": "a0e12065831f6ab0d83120dc61513eb8d9a966f6"
+            },
             "dist": {
                 "type": "zip",
-                "url": "https://mirror.abrha.net/repository/fcomposer/phpunit/php-timer/9.0.0/phpunit-php-timer-9.0.0.zip",
+                "url": "https://api.github.com/repos/sebastianbergmann/php-timer/zipball/a0e12065831f6ab0d83120dc61513eb8d9a966f6",
                 "reference": "a0e12065831f6ab0d83120dc61513eb8d9a966f6",
-                "shasum": "",
-                "mirrors": [
-                    {
-                        "url": "https://mirror.abrha.net/repository/composer/mirror/packagist/zipball/%package%/%version%/ref%reference%.%type%",
-                        "preferred": true
-                    }
-                ]
+                "shasum": ""
             },
             "require": {
                 "php": ">=8.4"
@@ -9691,6 +9685,7 @@
                     "src/"
                 ]
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "BSD-3-Clause"
             ],
@@ -9734,17 +9729,16 @@
         {
             "name": "phpunit/phpunit",
             "version": "13.4.7",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/sebastianbergmann/phpunit.git",
+                "reference": "e6458d44279e3b4fc492d4c41fe8e677efed7a2c"
+            },
             "dist": {
                 "type": "zip",
-                "url": "https://mirror.abrha.net/repository/fcomposer/phpunit/phpunit/13.4.7/phpunit-phpunit-13.4.7.zip",
+                "url": "https://api.github.com/repos/sebastianbergmann/phpunit/zipball/e6458d44279e3b4fc492d4c41fe8e677efed7a2c",
                 "reference": "e6458d44279e3b4fc492d4c41fe8e677efed7a2c",
-                "shasum": "",
-                "mirrors": [
-                    {
-                        "url": "https://mirror.abrha.net/repository/composer/mirror/packagist/zipball/%package%/%version%/ref%reference%.%type%",
-                        "preferred": true
-                    }
-                ]
+                "shasum": ""
             },
             "require": {
                 "ext-dom": "*",
@@ -9793,6 +9787,7 @@
                     "src/"
                 ]
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "BSD-3-Clause"
             ],
@@ -9826,17 +9821,16 @@
         {
             "name": "sebastian/cli-parser",
             "version": "5.0.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/sebastianbergmann/cli-parser.git",
+                "reference": "eeb759ad3146b7096fb59c3195d39e071cd409e3"
+            },
             "dist": {
                 "type": "zip",
-                "url": "https://mirror.abrha.net/repository/fcomposer/sebastian/cli-parser/5.0.1/sebastian-cli-parser-5.0.1.zip",
+                "url": "https://api.github.com/repos/sebastianbergmann/cli-parser/zipball/eeb759ad3146b7096fb59c3195d39e071cd409e3",
                 "reference": "eeb759ad3146b7096fb59c3195d39e071cd409e3",
-                "shasum": "",
-                "mirrors": [
-                    {
-                        "url": "https://mirror.abrha.net/repository/composer/mirror/packagist/zipball/%package%/%version%/ref%reference%.%type%",
-                        "preferred": true
-                    }
-                ]
+                "shasum": ""
             },
             "require": {
                 "php": ">=8.4"
@@ -9855,6 +9849,7 @@
                     "src/"
                 ]
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "BSD-3-Clause"
             ],
@@ -9895,17 +9890,16 @@
         {
             "name": "sebastian/comparator",
             "version": "8.4.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/sebastianbergmann/comparator.git",
+                "reference": "3b070e608146cba00fd6fd1f0ffba89e5a8897fb"
+            },
             "dist": {
                 "type": "zip",
-                "url": "https://mirror.abrha.net/repository/fcomposer/sebastian/comparator/8.4.0/sebastian-comparator-8.4.0.zip",
+                "url": "https://api.github.com/repos/sebastianbergmann/comparator/zipball/3b070e608146cba00fd6fd1f0ffba89e5a8897fb",
                 "reference": "3b070e608146cba00fd6fd1f0ffba89e5a8897fb",
-                "shasum": "",
-                "mirrors": [
-                    {
-                        "url": "https://mirror.abrha.net/repository/composer/mirror/packagist/zipball/%package%/%version%/ref%reference%.%type%",
-                        "preferred": true
-                    }
-                ]
+                "shasum": ""
             },
             "require": {
                 "ext-dom": "*",
@@ -9931,6 +9925,7 @@
                     "src/"
                 ]
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "BSD-3-Clause"
             ],
@@ -9987,17 +9982,16 @@
         {
             "name": "sebastian/complexity",
             "version": "6.0.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/sebastianbergmann/complexity.git",
+                "reference": "c5651c795c98093480df79350cb050813fc7a2f3"
+            },
             "dist": {
                 "type": "zip",
-                "url": "https://mirror.abrha.net/repository/fcomposer/sebastian/complexity/6.0.0/sebastian-complexity-6.0.0.zip",
+                "url": "https://api.github.com/repos/sebastianbergmann/complexity/zipball/c5651c795c98093480df79350cb050813fc7a2f3",
                 "reference": "c5651c795c98093480df79350cb050813fc7a2f3",
-                "shasum": "",
-                "mirrors": [
-                    {
-                        "url": "https://mirror.abrha.net/repository/composer/mirror/packagist/zipball/%package%/%version%/ref%reference%.%type%",
-                        "preferred": true
-                    }
-                ]
+                "shasum": ""
             },
             "require": {
                 "nikic/php-parser": "^5.0",
@@ -10017,6 +10011,7 @@
                     "src/"
                 ]
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "BSD-3-Clause"
             ],
@@ -10136,17 +10131,16 @@
         {
             "name": "sebastian/environment",
             "version": "9.3.3",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/sebastianbergmann/environment.git",
+                "reference": "d4dd10267a11055066a2a78ae04583d8ddd4f595"
+            },
             "dist": {
                 "type": "zip",
-                "url": "https://mirror.abrha.net/repository/fcomposer/sebastian/environment/9.3.3/sebastian-environment-9.3.3.zip",
+                "url": "https://api.github.com/repos/sebastianbergmann/environment/zipball/d4dd10267a11055066a2a78ae04583d8ddd4f595",
                 "reference": "d4dd10267a11055066a2a78ae04583d8ddd4f595",
-                "shasum": "",
-                "mirrors": [
-                    {
-                        "url": "https://mirror.abrha.net/repository/composer/mirror/packagist/zipball/%package%/%version%/ref%reference%.%type%",
-                        "preferred": true
-                    }
-                ]
+                "shasum": ""
             },
             "require": {
                 "php": ">=8.4"
@@ -10168,6 +10162,7 @@
                     "src/"
                 ]
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "BSD-3-Clause"
             ],
@@ -10212,17 +10207,16 @@
         {
             "name": "sebastian/exporter",
             "version": "8.2.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/sebastianbergmann/exporter.git",
+                "reference": "24a3b69bba4a12ab615fca9d34680c5598d9ab7a"
+            },
             "dist": {
                 "type": "zip",
-                "url": "https://mirror.abrha.net/repository/fcomposer/sebastian/exporter/8.2.1/sebastian-exporter-8.2.1.zip",
+                "url": "https://api.github.com/repos/sebastianbergmann/exporter/zipball/24a3b69bba4a12ab615fca9d34680c5598d9ab7a",
                 "reference": "24a3b69bba4a12ab615fca9d34680c5598d9ab7a",
-                "shasum": "",
-                "mirrors": [
-                    {
-                        "url": "https://mirror.abrha.net/repository/composer/mirror/packagist/zipball/%package%/%version%/ref%reference%.%type%",
-                        "preferred": true
-                    }
-                ]
+                "shasum": ""
             },
             "require": {
                 "ext-mbstring": "*",
@@ -10243,6 +10237,7 @@
                     "src/"
                 ]
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "BSD-3-Clause"
             ],
@@ -10302,17 +10297,16 @@
         {
             "name": "sebastian/file-filter",
             "version": "1.0.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/sebastianbergmann/file-filter.git",
+                "reference": "33a26f394330f6faa7684bb9cc73afb7727aae93"
+            },
             "dist": {
                 "type": "zip",
-                "url": "https://mirror.abrha.net/repository/fcomposer/sebastian/file-filter/1.0.0/sebastian-file-filter-1.0.0.zip",
+                "url": "https://api.github.com/repos/sebastianbergmann/file-filter/zipball/33a26f394330f6faa7684bb9cc73afb7727aae93",
                 "reference": "33a26f394330f6faa7684bb9cc73afb7727aae93",
-                "shasum": "",
-                "mirrors": [
-                    {
-                        "url": "https://mirror.abrha.net/repository/composer/mirror/packagist/zipball/%package%/%version%/ref%reference%.%type%",
-                        "preferred": true
-                    }
-                ]
+                "shasum": ""
             },
             "require": {
                 "php": ">=8.4"
@@ -10331,6 +10325,7 @@
                     "src/"
                 ]
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "BSD-3-Clause"
             ],
@@ -10371,17 +10366,16 @@
         {
             "name": "sebastian/git-state",
             "version": "1.1.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/sebastianbergmann/git-state.git",
+                "reference": "31a565f463686f0eefa85f899549256bf5805985"
+            },
             "dist": {
                 "type": "zip",
-                "url": "https://mirror.abrha.net/repository/fcomposer/sebastian/git-state/1.1.0/sebastian-git-state-1.1.0.zip",
+                "url": "https://api.github.com/repos/sebastianbergmann/git-state/zipball/31a565f463686f0eefa85f899549256bf5805985",
                 "reference": "31a565f463686f0eefa85f899549256bf5805985",
-                "shasum": "",
-                "mirrors": [
-                    {
-                        "url": "https://mirror.abrha.net/repository/composer/mirror/packagist/zipball/%package%/%version%/ref%reference%.%type%",
-                        "preferred": true
-                    }
-                ]
+                "shasum": ""
             },
             "require": {
                 "php": ">=8.4"
@@ -10400,6 +10394,7 @@
                     "src/"
                 ]
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "BSD-3-Clause"
             ],
@@ -10440,17 +10435,16 @@
         {
             "name": "sebastian/global-state",
             "version": "9.0.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/sebastianbergmann/global-state.git",
+                "reference": "ba68ba79da690cf7eddefd3ce5b78b20b9ba9945"
+            },
             "dist": {
                 "type": "zip",
-                "url": "https://mirror.abrha.net/repository/fcomposer/sebastian/global-state/9.0.1/sebastian-global-state-9.0.1.zip",
+                "url": "https://api.github.com/repos/sebastianbergmann/global-state/zipball/ba68ba79da690cf7eddefd3ce5b78b20b9ba9945",
                 "reference": "ba68ba79da690cf7eddefd3ce5b78b20b9ba9945",
-                "shasum": "",
-                "mirrors": [
-                    {
-                        "url": "https://mirror.abrha.net/repository/composer/mirror/packagist/zipball/%package%/%version%/ref%reference%.%type%",
-                        "preferred": true
-                    }
-                ]
+                "shasum": ""
             },
             "require": {
                 "php": ">=8.4",
@@ -10472,6 +10466,7 @@
                     "src/"
                 ]
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "BSD-3-Clause"
             ],
@@ -10514,17 +10509,16 @@
         {
             "name": "sebastian/lines-of-code",
             "version": "5.0.2",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/sebastianbergmann/lines-of-code.git",
+                "reference": "d1b6f8fce682505dbd048977f1abedf1b8ad3ff8"
+            },
             "dist": {
                 "type": "zip",
-                "url": "https://mirror.abrha.net/repository/fcomposer/sebastian/lines-of-code/5.0.2/sebastian-lines-of-code-5.0.2.zip",
+                "url": "https://api.github.com/repos/sebastianbergmann/lines-of-code/zipball/d1b6f8fce682505dbd048977f1abedf1b8ad3ff8",
                 "reference": "d1b6f8fce682505dbd048977f1abedf1b8ad3ff8",
-                "shasum": "",
-                "mirrors": [
-                    {
-                        "url": "https://mirror.abrha.net/repository/composer/mirror/packagist/zipball/%package%/%version%/ref%reference%.%type%",
-                        "preferred": true
-                    }
-                ]
+                "shasum": ""
             },
             "require": {
                 "nikic/php-parser": "^5.8.0",
@@ -10544,6 +10538,7 @@
                     "src/"
                 ]
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "BSD-3-Clause"
             ],
@@ -10584,17 +10579,16 @@
         {
             "name": "sebastian/object-enumerator",
             "version": "8.1.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/sebastianbergmann/object-enumerator.git",
+                "reference": "511064ecde82bd747e2ba2fab3dda8d977b59576"
+            },
             "dist": {
                 "type": "zip",
-                "url": "https://mirror.abrha.net/repository/fcomposer/sebastian/object-enumerator/8.1.0/sebastian-object-enumerator-8.1.0.zip",
+                "url": "https://api.github.com/repos/sebastianbergmann/object-enumerator/zipball/511064ecde82bd747e2ba2fab3dda8d977b59576",
                 "reference": "511064ecde82bd747e2ba2fab3dda8d977b59576",
-                "shasum": "",
-                "mirrors": [
-                    {
-                        "url": "https://mirror.abrha.net/repository/composer/mirror/packagist/zipball/%package%/%version%/ref%reference%.%type%",
-                        "preferred": true
-                    }
-                ]
+                "shasum": ""
             },
             "require": {
                 "php": ">=8.4",
@@ -10614,6 +10608,7 @@
                     "src/"
                 ]
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "BSD-3-Clause"
             ],
@@ -10653,17 +10648,16 @@
         {
             "name": "sebastian/object-reflector",
             "version": "6.1.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/sebastianbergmann/object-reflector.git",
+                "reference": "f71bbcdc4f95456b4622810bec64eb06372e25b2"
+            },
             "dist": {
                 "type": "zip",
-                "url": "https://mirror.abrha.net/repository/fcomposer/sebastian/object-reflector/6.1.0/sebastian-object-reflector-6.1.0.zip",
+                "url": "https://api.github.com/repos/sebastianbergmann/object-reflector/zipball/f71bbcdc4f95456b4622810bec64eb06372e25b2",
                 "reference": "f71bbcdc4f95456b4622810bec64eb06372e25b2",
-                "shasum": "",
-                "mirrors": [
-                    {
-                        "url": "https://mirror.abrha.net/repository/composer/mirror/packagist/zipball/%package%/%version%/ref%reference%.%type%",
-                        "preferred": true
-                    }
-                ]
+                "shasum": ""
             },
             "require": {
                 "php": ">=8.4"
@@ -10682,6 +10676,7 @@
                     "src/"
                 ]
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "BSD-3-Clause"
             ],
@@ -10721,17 +10716,16 @@
         {
             "name": "sebastian/recursion-context",
             "version": "8.0.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/sebastianbergmann/recursion-context.git",
+                "reference": "32dba72f2b4642d6a93db22d6c0a9280ff2e3ca0"
+            },
             "dist": {
                 "type": "zip",
-                "url": "https://mirror.abrha.net/repository/fcomposer/sebastian/recursion-context/8.0.1/sebastian-recursion-context-8.0.1.zip",
+                "url": "https://api.github.com/repos/sebastianbergmann/recursion-context/zipball/32dba72f2b4642d6a93db22d6c0a9280ff2e3ca0",
                 "reference": "32dba72f2b4642d6a93db22d6c0a9280ff2e3ca0",
-                "shasum": "",
-                "mirrors": [
-                    {
-                        "url": "https://mirror.abrha.net/repository/composer/mirror/packagist/zipball/%package%/%version%/ref%reference%.%type%",
-                        "preferred": true
-                    }
-                ]
+                "shasum": ""
             },
             "require": {
                 "php": ">=8.4"
@@ -10750,6 +10744,7 @@
                     "src/"
                 ]
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "BSD-3-Clause"
             ],
@@ -10797,17 +10792,16 @@
         {
             "name": "sebastian/type",
             "version": "7.0.2",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/sebastianbergmann/type.git",
+                "reference": "bd1df467864cb95140414059a535b2d906173fcf"
+            },
             "dist": {
                 "type": "zip",
-                "url": "https://mirror.abrha.net/repository/fcomposer/sebastian/type/7.0.2/sebastian-type-7.0.2.zip",
+                "url": "https://api.github.com/repos/sebastianbergmann/type/zipball/bd1df467864cb95140414059a535b2d906173fcf",
                 "reference": "bd1df467864cb95140414059a535b2d906173fcf",
-                "shasum": "",
-                "mirrors": [
-                    {
-                        "url": "https://mirror.abrha.net/repository/composer/mirror/packagist/zipball/%package%/%version%/ref%reference%.%type%",
-                        "preferred": true
-                    }
-                ]
+                "shasum": ""
             },
             "require": {
                 "php": ">=8.4"
@@ -10826,6 +10820,7 @@
                     "src/"
                 ]
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "BSD-3-Clause"
             ],
@@ -10866,17 +10861,16 @@
         {
             "name": "sebastian/version",
             "version": "7.1.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/sebastianbergmann/version.git",
+                "reference": "08e41d0c7e146bfc8cef7e63989b1294453a6d6a"
+            },
             "dist": {
                 "type": "zip",
-                "url": "https://mirror.abrha.net/repository/fcomposer/sebastian/version/7.1.0/sebastian-version-7.1.0.zip",
+                "url": "https://api.github.com/repos/sebastianbergmann/version/zipball/08e41d0c7e146bfc8cef7e63989b1294453a6d6a",
                 "reference": "08e41d0c7e146bfc8cef7e63989b1294453a6d6a",
-                "shasum": "",
-                "mirrors": [
-                    {
-                        "url": "https://mirror.abrha.net/repository/composer/mirror/packagist/zipball/%package%/%version%/ref%reference%.%type%",
-                        "preferred": true
-                    }
-                ]
+                "shasum": ""
             },
             "require": {
                 "php": ">=8.4"
@@ -10892,6 +10886,7 @@
                     "src/"
                 ]
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "BSD-3-Clause"
             ],
@@ -10932,17 +10927,16 @@
         {
             "name": "staabm/side-effects-detector",
             "version": "1.0.5",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/staabm/side-effects-detector.git",
+                "reference": "d8334211a140ce329c13726d4a715adbddd0a163"
+            },
             "dist": {
                 "type": "zip",
-                "url": "https://mirror.abrha.net/repository/fcomposer/staabm/side-effects-detector/1.0.5/staabm-side-effects-detector-1.0.5.zip",
+                "url": "https://api.github.com/repos/staabm/side-effects-detector/zipball/d8334211a140ce329c13726d4a715adbddd0a163",
                 "reference": "d8334211a140ce329c13726d4a715adbddd0a163",
-                "shasum": "",
-                "mirrors": [
-                    {
-                        "url": "https://mirror.abrha.net/repository/composer/mirror/packagist/zipball/%package%/%version%/ref%reference%.%type%",
-                        "preferred": true
-                    }
-                ]
+                "shasum": ""
             },
             "require": {
                 "ext-tokenizer": "*",
@@ -10962,6 +10956,7 @@
                     "lib/"
                 ]
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
@@ -10984,17 +10979,16 @@
         {
             "name": "ta-tikoma/phpunit-architecture-test",
             "version": "0.8.7",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/ta-tikoma/phpunit-architecture-test.git",
+                "reference": "1248f3f506ca9641d4f68cebcd538fa489754db8"
+            },
             "dist": {
                 "type": "zip",
-                "url": "https://mirror.abrha.net/repository/fcomposer/ta-tikoma/phpunit-architecture-test/0.8.7/ta-tikoma-phpunit-architecture-test-0.8.7.zip",
+                "url": "https://api.github.com/repos/ta-tikoma/phpunit-architecture-test/zipball/1248f3f506ca9641d4f68cebcd538fa489754db8",
                 "reference": "1248f3f506ca9641d4f68cebcd538fa489754db8",
-                "shasum": "",
-                "mirrors": [
-                    {
-                        "url": "https://mirror.abrha.net/repository/composer/mirror/packagist/zipball/%package%/%version%/ref%reference%.%type%",
-                        "preferred": true
-                    }
-                ]
+                "shasum": ""
             },
             "require": {
                 "nikic/php-parser": "^4.18.0 || ^5.0.0",
@@ -11013,6 +11007,7 @@
                     "PHPUnit\\Architecture\\": "src/"
                 }
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
@@ -11116,8 +11111,5 @@
         "php": "^8.3"
     },
     "platform-dev": [],
-    "platform-overrides": {
-        "php": "8.3.0"
-    },
     "plugin-api-version": "2.6.0"
 }
