@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureAccountTypeSelected;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -12,7 +13,17 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // route با نام `login` وجود ندارد؛ بدون این خط، مهمان روی صفحات auth خطای ۵۰۰ می‌گرفت
+        $middleware->redirectGuestsTo(fn () => route('auth.login'));
+
+        $middleware->alias([
+            'account.type' => EnsureAccountTypeSelected::class,
+        ]);
+
+        // فقط روی درخواست‌های عادی وب؛ Livewire داخل middleware خودش رد می‌شود
+        $middleware->web(append: [
+            EnsureAccountTypeSelected::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
