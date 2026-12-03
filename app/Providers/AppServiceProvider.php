@@ -28,6 +28,14 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->singleton(EntitlementService::class);
 
+        // Step 15: استخراج متن منابع دانش (قابل تعویض با سرویس بیرونی در آینده)
+        $this->app->bind(
+            \App\Services\Knowledge\Contracts\DocumentExtractor::class,
+            fn () => config('knowledge.extractor.driver') === 'http'
+                ? new \App\Services\Knowledge\Extraction\HttpDocumentExtractor
+                : new \App\Services\Knowledge\Extraction\LocalDocumentExtractor,
+        );
+
         $this->app->bind(SmsGateway::class, function () {
             return match (config('sms.driver', 'log')) {
                 'null' => new NullSmsGateway,
@@ -46,6 +54,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Committee::class, CommitteePolicy::class);
         Gate::policy(Task::class, TaskPolicy::class);
         Gate::policy(Milestone::class, MilestonePolicy::class);
+        Gate::policy(\App\Models\KnowledgeSource::class, \App\Policies\KnowledgeSourcePolicy::class);
 
         // لایه‌ی چهارم دسترسی: ادمین سیستم (/admin و /system)
         Gate::define('access-admin', fn (User $user): bool => $user->isSuperAdmin() && $user->isActive());
