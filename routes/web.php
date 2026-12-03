@@ -110,6 +110,13 @@ Route::middleware('auth')->group(function () {
             ->middleware('signed')
             ->name('exports.download');
 
+        // پایگاه دانش (Step 15): دسترسی با KnowledgeSourcePolicy + feature `knowledge_base`
+        Route::get('/knowledge', \App\Livewire\Knowledge\LibraryIndex::class)->name('knowledge.index');
+        Route::get('/knowledge/{source}', \App\Livewire\Knowledge\SourceShow::class)->name('knowledge.show');
+        Route::get('/knowledge/{source}/download', \App\Http\Controllers\KnowledgeSourceDownloadController::class)
+            ->middleware('throttle:30,1')
+            ->name('knowledge.download');
+
         // ادمین سیستم: Gate `access-admin` (غیرادمین ← ۴۰۳)
         Route::middleware('can:access-admin')->group(function () {
             Route::get('/admin', AdminDashboard::class)->name('admin.dashboard');
