@@ -12,7 +12,7 @@
         <label for="{{ $name }}" class="block text-sm font-medium text-ink-700">
             {{ $label }}
             @if ($required)
-                <span class="text-danger-500">*</span>
+                <span class="text-signal-500">*</span>
             @endif
         </label>
     @endif
@@ -22,17 +22,17 @@
         name="{{ $name }}"
         id="{{ $name }}"
         {{ $attributes->merge([
-            'class' => 'block w-full rounded-lg border border-ink-300 bg-white px-3 py-2 text-sm shadow-sm
+            'class' => 'block w-full rounded-xl border border-ink-200 bg-white px-3.5 py-2.5 text-sm shadow-sm
                         placeholder:text-ink-400
-                        focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20
+                        focus:border-pool-500 focus:outline-none focus:ring-4 focus:ring-pool-500/15
                         disabled:bg-ink-100 disabled:cursor-not-allowed
-                        '.($error ? 'border-danger-500 focus:border-danger-500 focus:ring-danger-500/20' : '')
+                        '.($error ? 'border-signal-500 focus:border-signal-500 focus:ring-signal-500/15' : '')
         ]) }}
         @if($required) required @endif
     >
 
     @if ($error)
-        <p class="text-sm text-danger-500">{{ $error }}</p>
+        <p class="text-sm text-signal-600">{{ $error }}</p>
     @elseif ($hint)
         <p class="text-sm text-ink-500">{{ $hint }}</p>
     @endif

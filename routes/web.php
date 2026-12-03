@@ -31,7 +31,9 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 Route::get('/', function () {
-    return view('public.home');
+    return auth()->check()
+        ? redirect()->route('app.dashboard')
+        : redirect()->route('auth.login');
 })->name('home');
 
 if (app()->environment('local')) {

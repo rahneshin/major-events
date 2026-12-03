@@ -101,6 +101,20 @@
     --color-warning-500: #f59e0b;
     --color-danger-500: #ef4444;
 
+    /* primary-* = pool-* (کامپوننت‌های x-button / x-input / x-select / x-badge / date-picker از primary-* استفاده می‌کنند؛
+       بدون این alias دکمه‌ی اصلی و حالت focus فیلدها بی‌رنگ می‌ماند) */
+    --color-primary-50: #eef6ff;
+    --color-primary-100: #d9eaff;
+    --color-primary-200: #b9d7ff;
+    --color-primary-300: #86bbff;
+    --color-primary-400: #4c98f5;
+    --color-primary-500: #1f78e0;
+    --color-primary-600: #0b5fc0;
+    --color-primary-700: #0a4ba0;
+    --color-primary-800: #0b3b7e;
+    --color-primary-900: #0b2e62;
+    --color-primary-950: #071c3d;
+
     /* Legacy aliases for old pages */
     --color-indigo-50: #eef6ff;
     --color-indigo-100: #d9eaff;
