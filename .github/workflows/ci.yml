@@ -2,13 +2,36 @@ name: CI
 
 on:
   push:
-    branches: [main, 'step/**']
+    branches: [main, 'step/**', 'chore/**', 'feat/**']
   pull_request:
     branches: [main]
 
 jobs:
   tests:
     runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: major_events_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+
+    env:
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_DATABASE: major_events_test
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
 
     steps:
       - uses: actions/checkout@v4
@@ -17,7 +40,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
-          extensions: mbstring, pdo_sqlite, sqlite3
+          extensions: mbstring, intl, gd, zip, bcmath, fileinfo, dom, xml, xmlwriter, simplexml, curl, pdo_pgsql, pgsql
           coverage: none
 
       - name: Copy .env
@@ -28,11 +51,6 @@ jobs:
 
       - name: Generate key
         run: php artisan key:generate
-
-      - name: Create SQLite database
-        run: |
-          mkdir -p database
-          touch database/database.sqlite
 
       - name: Run migrations
         run: php artisan migrate --force
