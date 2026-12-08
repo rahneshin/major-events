@@ -12,6 +12,7 @@ use App\Services\SponsorshipService;
 use App\Services\TaskService;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Tests\TestCase;
 
 /*
@@ -101,7 +102,7 @@ function tk_blocked(callable $action): void
 {
     try {
         $action();
-    } catch (ModelNotFoundException|\Symfony\Component\HttpKernel\Exception\NotFoundHttpException) {
+    } catch (ModelNotFoundException|NotFoundHttpException) {
         // expected
     }
 
