@@ -12,5 +12,5 @@ php artisan migrate --force
 php artisan config:cache
 php artisan route:cache
 php artisan view:cache
-
+(while true; do php artisan queue:work --sleep=3 --tries=2 --timeout=900 --max-time=3600; sleep 2; done) &
 exec apache2-foreground
