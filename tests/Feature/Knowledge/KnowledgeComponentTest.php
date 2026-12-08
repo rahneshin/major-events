@@ -1,6 +1,6 @@
 <?php
 
-require_once __DIR__.'/../../Support/KnowledgeTestHelpers.php';
+require_once __DIR__ . '/../../Support/KnowledgeTestHelpers.php';
 
 use App\Enums\KnowledgeReviewStatus;
 use App\Enums\OrgRole;
@@ -45,7 +45,7 @@ it('offers the global library only to the system admin', function () {
     $targets = Livewire::actingAs($owner)->test(LibraryIndex::class)->instance()->targets();
 
     expect($targets)->not->toHaveKey('global')
-        ->and($targets)->toHaveKey('org:'.$org->id);
+        ->and($targets)->toHaveKey('org:' . $org->id);
 });
 
 it('shows validation errors for a bad upload', function () {

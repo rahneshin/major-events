@@ -17,6 +17,6 @@ final class ChunkDraft
 
     public function hash(): string
     {
-        return hash('sha256', ($this->heading ?? '')."\n".$this->text);
+        return hash('sha256', ($this->heading ?? '') . "\n" . $this->text);
     }
 }

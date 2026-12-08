@@ -14,6 +14,6 @@ enum KnowledgeLicenseStatus: string
 
     public function label(): string
     {
-        return __('knowledge.license.'.$this->value);
+        return __('knowledge.license.' . $this->value);
     }
 }

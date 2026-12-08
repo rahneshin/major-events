@@ -100,7 +100,7 @@ class LibraryIndex extends Component
 
         foreach ($user->organizations()->get() as $organization) {
             if ($user->can('create', [KnowledgeSource::class, $organization])) {
-                $targets['org:'.$organization->id] = __('knowledge.target.organization', ['name' => $organization->name]);
+                $targets['org:' . $organization->id] = __('knowledge.target.organization', ['name' => $organization->name]);
             }
         }
 
@@ -136,7 +136,7 @@ class LibraryIndex extends Component
     protected function rules(): array
     {
         return [
-            'file' => ['required', 'file', 'max:'.(int) config('knowledge.max_upload_kb'), 'extensions:'.implode(',', array_keys((array) config('knowledge.formats')))],
+            'file' => ['required', 'file', 'max:' . (int) config('knowledge.max_upload_kb'), 'extensions:' . implode(',', array_keys((array) config('knowledge.formats')))],
             'target' => ['required', Rule::in(array_keys($this->targets()))],
             'title' => ['required', 'string', 'max:255'],
             'author' => ['nullable', 'string', 'max:255'],
@@ -169,7 +169,7 @@ class LibraryIndex extends Component
     {
         $user = Auth::user();
 
-        $like = '%'.str_replace(['%', '_'], ' ', trim($this->search)).'%';
+        $like = '%' . str_replace(['%', '_'], ' ', trim($this->search)) . '%';
 
         $sources = KnowledgeSource::query()
             ->visibleTo($user)

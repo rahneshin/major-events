@@ -81,13 +81,13 @@ class BracketService
                     if (isset($ref['seed'])) {
                         $slots[$side] = $seeds[$ref['seed']] ?? ['id' => null, 'source' => ['seed' => $ref['seed']]];
                     } elseif (isset($ref['winner_of'])) {
-                        $slots[$side] = ['id' => null, 'source' => ['winner_of' => 'R'.$ref['winner_of']['round'].'M'.$ref['winner_of']['number']]];
+                        $slots[$side] = ['id' => null, 'source' => ['winner_of' => 'R' . $ref['winner_of']['round'] . 'M' . $ref['winner_of']['number']]];
                     } else {
-                        $slots[$side] = ['id' => null, 'source' => ['loser_of' => 'R'.$ref['loser_of']['round'].'M'.$ref['loser_of']['number']]];
+                        $slots[$side] = ['id' => null, 'source' => ['loser_of' => 'R' . $ref['loser_of']['round'] . 'M' . $ref['loser_of']['number']]];
                     }
                 }
 
-                $created[$m['round'].'-'.$m['number']] = $stage->matches()->create([
+                $created[$m['round'] . '-' . $m['number']] = $stage->matches()->create([
                     'round' => $m['round'],
                     'leg' => 1,
                     'number' => $m['number'],
@@ -106,17 +106,17 @@ class BracketService
                 $links = [];
 
                 if ($m['next'] !== null) {
-                    $links['next_match_id'] = $created[$m['next']['round'].'-'.$m['next']['number']]->id;
+                    $links['next_match_id'] = $created[$m['next']['round'] . '-' . $m['next']['number']]->id;
                     $links['next_slot'] = $m['next']['slot'];
                 }
 
                 if ($m['loser_next'] !== null) {
-                    $links['loser_next_match_id'] = $created[$m['loser_next']['round'].'-'.$m['loser_next']['number']]->id;
+                    $links['loser_next_match_id'] = $created[$m['loser_next']['round'] . '-' . $m['loser_next']['number']]->id;
                     $links['loser_next_slot'] = $m['loser_next']['slot'];
                 }
 
                 if ($links !== []) {
-                    $created[$m['round'].'-'.$m['number']]->update($links);
+                    $created[$m['round'] . '-' . $m['number']]->update($links);
                 }
             }
 
@@ -281,7 +281,7 @@ class BracketService
                 $updates = [];
 
                 foreach (['a', 'b'] as $side) {
-                    $source = $match->{$side.'_source'};
+                    $source = $match->{$side . '_source'};
 
                     if (! is_array($source) || ! isset($source['group_rank'])) {
                         continue;
@@ -289,7 +289,7 @@ class BracketService
 
                     [$name, $rank] = $source['group_rank'];
                     $id = $lookup[$name][$rank] ?? null;
-                    $updates[$side.'_id'] = $id;
+                    $updates[$side . '_id'] = $id;
 
                     if ($id !== null) {
                         $seedOf[$id] = (int) ($source['seed'] ?? 0);
@@ -336,10 +336,10 @@ class BracketService
                 $updates = [];
 
                 foreach (['a', 'b'] as $side) {
-                    $source = $match->{$side.'_source'};
+                    $source = $match->{$side . '_source'};
 
                     if (is_array($source) && isset($source['group_rank'])) {
-                        $updates[$side.'_id'] = null;
+                        $updates[$side . '_id'] = null;
                     }
                 }
 

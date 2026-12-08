@@ -20,7 +20,7 @@ final class SeededRandom
 
     public function __construct(private readonly string $seed)
     {
-        $this->state = hash('sha256', 'seed:'.$seed, true);
+        $this->state = hash('sha256', 'seed:' . $seed, true);
     }
 
     public static function newSeed(): string
@@ -82,7 +82,7 @@ final class SeededRandom
     private function nextUint32(): int
     {
         if (strlen($this->buffer) < 4) {
-            $this->state = hash('sha256', $this->state.pack('N', $this->counter++), true);
+            $this->state = hash('sha256', $this->state . pack('N', $this->counter++), true);
             $this->buffer .= $this->state;
         }
 

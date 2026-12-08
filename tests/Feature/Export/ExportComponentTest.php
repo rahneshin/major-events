@@ -1,6 +1,6 @@
 <?php
 
-require_once __DIR__.'/../../Support/ExportTestHelpers.php';
+require_once __DIR__ . '/../../Support/ExportTestHelpers.php';
 
 use App\Enums\EventRole;
 use App\Enums\ExportStatus;

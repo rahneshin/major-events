@@ -1,11 +1,11 @@
 <?php
 
-require_once __DIR__.'/CompetitionTestHelpers.php';
+require_once __DIR__ . '/CompetitionTestHelpers.php';
 
 use App\Models\Competition;
+use App\Models\Event;
 use App\Models\Heat;
 use App\Models\User;
-use App\Services\CompetitionService;
 use App\Services\HeatService;
 use App\Services\RegistrationService;
 use Illuminate\Support\Collection;
@@ -14,7 +14,7 @@ use Illuminate\Support\Collection;
  * Helper های تست Step 12E (پیشوند `rk_`).
  */
 
-/** @return array{0: User, 1: \App\Models\Event, 2: Competition} */
+/** @return array{0: User, 1: Event, 2: Competition} */
 function rk_setup(string $template = 'ranked_heats', int $count = 10, string $name = '۱۰۰ متر'): array
 {
     $owner = cp_owner();
@@ -35,7 +35,7 @@ function rk_fill(Competition $competition, User $actor, int $count, string $pref
 
     foreach (range(1, $count) as $i) {
         $competitor = $registration->register($competition, $actor, [
-            'name' => $prefix.$i,
+            'name' => $prefix . $i,
             'affiliation' => $affiliations[$i % 3],
         ]);
         $registration->confirm($competitor, $actor);

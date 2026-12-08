@@ -13,7 +13,7 @@ it('rate limits event invitations per user', function () {
     $svc = app(EventMemberService::class);
 
     foreach (range(1, EventMemberService::INVITES_PER_HOUR) as $i) {
-        $svc->inviteByPhone($event, $owner, '0912'.str_pad((string) $i, 7, '0', STR_PAD_LEFT));
+        $svc->inviteByPhone($event, $owner, '0912' . str_pad((string) $i, 7, '0', STR_PAD_LEFT));
     }
 
     expect(fn () => $svc->inviteByPhone($event, $owner, '09129999999'))
@@ -26,7 +26,7 @@ it('rate limits organization invitations per user', function () {
     $org = $svc->create($owner, ['name' => 'سازمان محدودیت', 'type' => 'club']);
 
     foreach (range(1, 20) as $i) {
-        $svc->invite($org, $owner, '0913'.str_pad((string) $i, 7, '0', STR_PAD_LEFT), OrgRole::Member);
+        $svc->invite($org, $owner, '0913' . str_pad((string) $i, 7, '0', STR_PAD_LEFT), OrgRole::Member);
     }
 
     expect(fn () => $svc->invite($org, $owner, '09139999999', OrgRole::Member))

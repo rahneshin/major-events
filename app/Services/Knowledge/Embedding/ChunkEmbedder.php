@@ -15,7 +15,7 @@ final class ChunkEmbedder
 
     public static function input(?string $heading, string $text): string
     {
-        return ($heading !== null && $heading !== '' ? $heading."\n" : '').$text;
+        return ($heading !== null && $heading !== '' ? $heading . "\n" : '') . $text;
     }
 
     /** @return int تعداد chunk embed‌شده */

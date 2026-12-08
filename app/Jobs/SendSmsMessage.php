@@ -48,7 +48,7 @@ class SendSmsMessage implements ShouldQueue
         Log::error('SMS delivery failed', [
             'user_id' => $this->userId,
             'category' => $this->category,
-            'phone' => substr($this->phone, 0, 6).'****'.substr($this->phone, -2),
+            'phone' => substr($this->phone, 0, 6) . '****' . substr($this->phone, -2),
             'error' => $e->getMessage(),
         ]);
     }

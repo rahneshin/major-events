@@ -11,6 +11,6 @@ enum TaskSource: string
 
     public function label(): string
     {
-        return __('task.source.'.$this->value);
+        return __('task.source.' . $this->value);
     }
 }

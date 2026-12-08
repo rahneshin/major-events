@@ -55,7 +55,7 @@ class OrganizationForm extends Component
     {
         $data = $this->validate([
             'name' => ['required', 'string', 'min:2', 'max:120'],
-            'type' => ['required', 'in:'.implode(',', array_column(OrganizationType::cases(), 'value'))],
+            'type' => ['required', 'in:' . implode(',', array_column(OrganizationType::cases(), 'value'))],
             'city' => ['nullable', 'string', 'max:80'],
             'description' => ['nullable', 'string', 'max:2000'],
         ], [], [

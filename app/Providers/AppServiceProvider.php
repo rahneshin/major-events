@@ -4,16 +4,21 @@ namespace App\Providers;
 
 use App\Models\Committee;
 use App\Models\Event;
+use App\Models\KnowledgeSource;
 use App\Models\Milestone;
 use App\Models\Organization;
 use App\Models\Task;
 use App\Models\User;
 use App\Policies\CommitteePolicy;
 use App\Policies\EventPolicy;
+use App\Policies\KnowledgeSourcePolicy;
 use App\Policies\MilestonePolicy;
 use App\Policies\OrganizationPolicy;
 use App\Policies\TaskPolicy;
 use App\Services\EntitlementService;
+use App\Services\Knowledge\Contracts\DocumentExtractor;
+use App\Services\Knowledge\Extraction\HttpDocumentExtractor;
+use App\Services\Knowledge\Extraction\LocalDocumentExtractor;
 use App\Services\Sms\LogSmsGateway;
 use App\Services\Sms\NullSmsGateway;
 use App\Services\Sms\SmsGateway;
@@ -30,10 +35,10 @@ class AppServiceProvider extends ServiceProvider
 
         // Step 15: استخراج متن منابع دانش (قابل تعویض با سرویس بیرونی در آینده)
         $this->app->bind(
-            \App\Services\Knowledge\Contracts\DocumentExtractor::class,
+            DocumentExtractor::class,
             fn () => config('knowledge.extractor.driver') === 'http'
-                ? new \App\Services\Knowledge\Extraction\HttpDocumentExtractor
-                : new \App\Services\Knowledge\Extraction\LocalDocumentExtractor,
+                ? new HttpDocumentExtractor
+                : new LocalDocumentExtractor,
         );
 
         $this->app->bind(SmsGateway::class, function () {
@@ -54,7 +59,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Committee::class, CommitteePolicy::class);
         Gate::policy(Task::class, TaskPolicy::class);
         Gate::policy(Milestone::class, MilestonePolicy::class);
-        Gate::policy(\App\Models\KnowledgeSource::class, \App\Policies\KnowledgeSourcePolicy::class);
+        Gate::policy(KnowledgeSource::class, KnowledgeSourcePolicy::class);
 
         // لایه‌ی چهارم دسترسی: ادمین سیستم (/admin و /system)
         Gate::define('access-admin', fn (User $user): bool => $user->isSuperAdmin() && $user->isActive());

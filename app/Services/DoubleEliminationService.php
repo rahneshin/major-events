@@ -304,7 +304,7 @@ class DoubleEliminationService
         }
 
         $target = SportMatch::query()->find($matchId);
-        $column = $slot.'_id';
+        $column = $slot . '_id';
 
         if ($target !== null && (int) $target->{$column} === $competitorId) {
             $target->forceFill([$column => null])->saveQuietly();
@@ -338,7 +338,7 @@ class DoubleEliminationService
             return;
         }
 
-        $target->forceFill([$slot.'_id' => $competitorId])->saveQuietly();
+        $target->forceFill([$slot . '_id' => $competitorId])->saveQuietly();
 
         $this->autoResolve($target);
     }

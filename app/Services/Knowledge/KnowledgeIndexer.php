@@ -74,7 +74,7 @@ final class KnowledgeIndexer
 
         foreach ($drafts as $draft) {
             $language = TextCleaner::detectLanguage($draft->text);
-            $topics = $this->tagger->suggest(($draft->heading ?? '')."\n".$draft->text);
+            $topics = $this->tagger->suggest(($draft->heading ?? '') . "\n" . $draft->text);
 
             $rows[] = [
                 'knowledge_source_id' => $source->id,

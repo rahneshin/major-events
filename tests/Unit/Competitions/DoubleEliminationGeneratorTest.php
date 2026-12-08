@@ -38,7 +38,7 @@ it('feeds every slot exactly once and numbers feeders before their children', fu
         foreach ($matches as $m) {
             foreach (['next', 'loser_next'] as $key) {
                 if ($m[$key] !== null) {
-                    $slot = $m[$key]['number'].$m[$key]['slot'];
+                    $slot = $m[$key]['number'] . $m[$key]['slot'];
                     expect($fed)->not->toHaveKey($slot);
                     $fed[$slot] = true;
                     expect($m[$key]['number'])->toBeGreaterThan($m['number']);
@@ -52,7 +52,7 @@ it('feeds every slot exactly once and numbers feeders before their children', fu
             }
             foreach (['a' => $m['a_source'], 'b' => $m['b_source']] as $slot => $source) {
                 if (! isset($source['seed'])) {
-                    expect($fed)->toHaveKey($m['number'].$slot);
+                    expect($fed)->toHaveKey($m['number'] . $slot);
                 }
             }
         }

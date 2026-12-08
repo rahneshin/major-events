@@ -171,7 +171,7 @@ class EventMemberService
      */
     private function throttleInvites(User $actor): void
     {
-        $key = 'event-invite:'.$actor->id;
+        $key = 'event-invite:' . $actor->id;
 
         if (RateLimiter::tooManyAttempts($key, self::INVITES_PER_HOUR)) {
             throw new InvalidArgumentException(__('event.invite_rate_limited'));

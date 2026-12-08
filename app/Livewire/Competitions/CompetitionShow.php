@@ -17,9 +17,10 @@ use App\Models\Competitor;
 use App\Models\Event;
 use App\Models\SportMatch;
 use App\Models\Stage;
+use App\Models\StageEntry;
 use App\Models\User;
-use App\Services\CompetitionService;
 use App\Services\Competitions\Engine\DrawEngine;
+use App\Services\CompetitionService;
 use App\Services\DrawService;
 use App\Services\MatchService;
 use App\Services\RegistrationService;
@@ -163,8 +164,8 @@ class CompetitionShow extends Component
         $this->clearMessages();
 
         $this->validate([
-            'rName' => ['required', 'string', 'max:'.RegistrationService::MAX_NAME_LENGTH],
-            'rAffiliation' => ['nullable', 'string', 'max:'.RegistrationService::MAX_NAME_LENGTH],
+            'rName' => ['required', 'string', 'max:' . RegistrationService::MAX_NAME_LENGTH],
+            'rAffiliation' => ['nullable', 'string', 'max:' . RegistrationService::MAX_NAME_LENGTH],
             'rSeed' => ['nullable', 'integer', 'min:1', 'max:9999'],
             'rMembers' => ['nullable', 'string', 'max:3000'],
         ], [], [
@@ -337,8 +338,8 @@ class CompetitionShow extends Component
         $this->clearMessages();
 
         $this->validate([
-            'sName' => ['required', 'string', 'max:'.CompetitionService::MAX_NAME_LENGTH],
-            'sGender' => ['required', 'in:'.implode(',', array_column(CompetitionGender::cases(), 'value'))],
+            'sName' => ['required', 'string', 'max:' . CompetitionService::MAX_NAME_LENGTH],
+            'sGender' => ['required', 'in:' . implode(',', array_column(CompetitionGender::cases(), 'value'))],
             'sCapacity' => ['nullable', 'integer', 'min:2'],
         ], [], [
             'sName' => __('competition.fields.name'),
@@ -413,7 +414,6 @@ class CompetitionShow extends Component
         session()->flash('success', __('competition.deleted'));
         $this->redirect(route('events.show', ['event' => $this->event, 'tab' => 'competitions']), navigate: true);
     }
-
 
     // ------------------------------------------------- نتیجه و زمان‌بندی (12C)
 
@@ -566,7 +566,7 @@ class CompetitionShow extends Component
                 return;
             }
 
-            $at = Carbon::createFromFormat('Y-m-d H:i', $this->scDate.' '.$time);
+            $at = Carbon::createFromFormat('Y-m-d H:i', $this->scDate . ' ' . $time);
             if ($at === false) {
                 $this->error = __('competition.errors.schedule_invalid');
 
@@ -660,7 +660,7 @@ class CompetitionShow extends Component
             $action($this->findMatch($id));
             $this->cancelEdit();
             $this->competition->refresh();
-            $this->notice = __('competition.'.$noticeKey);
+            $this->notice = __('competition.' . $noticeKey);
         } catch (InvalidArgumentException $e) {
             $this->error = $e->getMessage();
         }
@@ -808,7 +808,7 @@ class CompetitionShow extends Component
 
             foreach (['winner_of', 'loser_of'] as $kind) {
                 if (isset($source[$kind]) && preg_match('/^R(\d+)M(\d+)$/', (string) $source[$kind], $m) === 1) {
-                    return __('competition.slot.'.$kind, ['number' => fa_num($m[2]), 'round' => fa_num($m[1])]);
+                    return __('competition.slot.' . $kind, ['number' => fa_num($m[2]), 'round' => fa_num($m[1])]);
                 }
             }
         }
@@ -841,7 +841,7 @@ class CompetitionShow extends Component
     /**
      * داده‌ی بخش برنامه‌ی بازی‌ها: دور جاری (صفحه‌بندی بر اساس دور)، ماتریس لیگ و نمای جدول حذفی.
      *
-     * @param  Collection<int, \App\Models\StageEntry>  $entries
+     * @param  Collection<int, StageEntry>  $entries
      * @return array{rounds: list<int>, current: int|null, list: Collection<int, SportMatch>, matrix: array<string, mixed>|null, bracket: array<int, Collection<int, SportMatch>>|null, labels: array<int, string>, view: string}
      */
     private function fixtureData(Stage $stage, Collection $entries): array
@@ -870,7 +870,7 @@ class CompetitionShow extends Component
             $cells = [];
             foreach ($all as $m) {
                 if ($m->a_id !== null && $m->b_id !== null) {
-                    $cells[min($m->a_id, $m->b_id).'-'.max($m->a_id, $m->b_id).'-'.$m->leg] = $m;
+                    $cells[min($m->a_id, $m->b_id) . '-' . max($m->a_id, $m->b_id) . '-' . $m->leg] = $m;
                 }
             }
             $matrix = ['entries' => $entries->values(), 'cells' => $cells, 'legs' => (int) $stage->config('legs', 1)];

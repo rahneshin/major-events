@@ -118,7 +118,7 @@ it('has no merge-conflict markers in the source tree', function () {
             }
 
             if (preg_match('/^(<{7} |>{7} )/m', file_get_contents($file->getRealPath()))) {
-                $hits[] = str_replace(base_path().DIRECTORY_SEPARATOR, '', $file->getRealPath());
+                $hits[] = str_replace(base_path() . DIRECTORY_SEPARATOR, '', $file->getRealPath());
             }
         }
     }

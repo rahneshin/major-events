@@ -18,6 +18,7 @@ use App\Models\Task;
 use App\Services\RiskService;
 use App\Support\Jalali;
 use App\Support\PhoneNumber;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use InvalidArgumentException;
 use Livewire\Component;
@@ -177,15 +178,15 @@ class EventRisk extends Component
         $this->clearMessages();
 
         $this->validate([
-            'rTitle' => ['required', 'string', 'max:'.RiskService::MAX_TITLE_LENGTH],
-            'rCategory' => ['required', 'in:'.implode(',', array_column(RiskCategory::cases(), 'value'))],
-            'rDescription' => ['nullable', 'string', 'max:'.RiskService::MAX_TEXT_LENGTH],
+            'rTitle' => ['required', 'string', 'max:' . RiskService::MAX_TITLE_LENGTH],
+            'rCategory' => ['required', 'in:' . implode(',', array_column(RiskCategory::cases(), 'value'))],
+            'rDescription' => ['nullable', 'string', 'max:' . RiskService::MAX_TEXT_LENGTH],
             'rLikelihood' => ['required', 'in:1,2,3,4,5'],
             'rImpact' => ['required', 'in:1,2,3,4,5'],
-            'rResponse' => ['required', 'in:'.implode(',', array_column(RiskResponse::cases(), 'value'))],
-            'rControl' => ['nullable', 'string', 'max:'.RiskService::MAX_TEXT_LENGTH],
+            'rResponse' => ['required', 'in:' . implode(',', array_column(RiskResponse::cases(), 'value'))],
+            'rControl' => ['nullable', 'string', 'max:' . RiskService::MAX_TEXT_LENGTH],
             'rOwnerId' => ['nullable', 'integer'],
-            'rStatus' => ['required', 'in:'.implode(',', array_column(RiskStatus::cases(), 'value'))],
+            'rStatus' => ['required', 'in:' . implode(',', array_column(RiskStatus::cases(), 'value'))],
             'rReview' => ['nullable', 'string', 'max:20'],
         ], [], [
             'rTitle' => __('risk.fields.title'),
@@ -442,12 +443,12 @@ class EventRisk extends Component
         $this->clearMessages();
 
         $this->validate([
-            'iTitle' => ['required', 'string', 'max:'.RiskService::MAX_TITLE_LENGTH],
-            'iSeverity' => ['required', 'in:'.implode(',', array_column(IncidentSeverity::cases(), 'value'))],
+            'iTitle' => ['required', 'string', 'max:' . RiskService::MAX_TITLE_LENGTH],
+            'iSeverity' => ['required', 'in:' . implode(',', array_column(IncidentSeverity::cases(), 'value'))],
             'iDate' => ['required', 'string', 'max:20'],
             'iTime' => ['required', 'string', 'max:5'],
             'iRiskId' => ['nullable', 'integer'],
-            'iDescription' => ['nullable', 'string', 'max:'.RiskService::MAX_TEXT_LENGTH],
+            'iDescription' => ['nullable', 'string', 'max:' . RiskService::MAX_TEXT_LENGTH],
         ], [], [
             'iTitle' => __('risk.fields.incident_title'),
             'iSeverity' => __('risk.fields.severity'),
@@ -641,7 +642,7 @@ class EventRisk extends Component
     }
 
     /** تاریخ شمسی + ساعت «HH:MM» ← Carbon میلادی (null اگر نامعتبر). */
-    private function parseOccurredAt(): ?\Illuminate\Support\Carbon
+    private function parseOccurredAt(): ?Carbon
     {
         $date = Jalali::parse($this->iDate);
         $time = PhoneNumber::toLatinDigits(trim($this->iTime));

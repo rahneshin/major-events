@@ -204,14 +204,14 @@ class EventSponsorship extends Component
         $this->clearMessages();
 
         $this->validate([
-            'sName' => ['required', 'string', 'max:'.SponsorshipService::MAX_NAME_LENGTH],
-            'sCategory' => ['required', 'in:'.implode(',', array_column(SponsorCategory::cases(), 'value'))],
+            'sName' => ['required', 'string', 'max:' . SponsorshipService::MAX_NAME_LENGTH],
+            'sCategory' => ['required', 'in:' . implode(',', array_column(SponsorCategory::cases(), 'value'))],
             'sContactName' => ['nullable', 'string', 'max:120'],
             'sContactPhone' => ['nullable', 'string', 'max:25'],
             'sCash' => ['nullable', 'string', 'max:30'],
             'sInKind' => ['nullable', 'string', 'max:30'],
             'sPackageId' => ['nullable', 'string'],
-            'sNotes' => ['nullable', 'string', 'max:'.SponsorshipService::MAX_TEXT_LENGTH],
+            'sNotes' => ['nullable', 'string', 'max:' . SponsorshipService::MAX_TEXT_LENGTH],
         ], [], [
             'sName' => __('sponsorship.fields.name'),
             'sCategory' => __('sponsorship.fields.category'),
@@ -342,11 +342,11 @@ class EventSponsorship extends Component
         $this->clearMessages();
 
         $this->validate([
-            'aName' => ['required', 'string', 'max:'.SponsorshipService::MAX_NAME_LENGTH],
-            'aType' => ['required', 'in:'.implode(',', array_column(AssetType::cases(), 'value'))],
+            'aName' => ['required', 'string', 'max:' . SponsorshipService::MAX_NAME_LENGTH],
+            'aType' => ['required', 'in:' . implode(',', array_column(AssetType::cases(), 'value'))],
             'aInventory' => ['required', 'string', 'max:9'],
             'aPrice' => ['nullable', 'string', 'max:30'],
-            'aDescription' => ['nullable', 'string', 'max:'.SponsorshipService::MAX_TEXT_LENGTH],
+            'aDescription' => ['nullable', 'string', 'max:' . SponsorshipService::MAX_TEXT_LENGTH],
         ], [], [
             'aName' => __('sponsorship.fields.asset_name'),
             'aType' => __('sponsorship.fields.asset_type'),
@@ -441,7 +441,7 @@ class EventSponsorship extends Component
         $this->validate([
             'pName' => ['required', 'string', 'max:120'],
             'pPrice' => ['nullable', 'string', 'max:30'],
-            'pDescription' => ['nullable', 'string', 'max:'.SponsorshipService::MAX_TEXT_LENGTH],
+            'pDescription' => ['nullable', 'string', 'max:' . SponsorshipService::MAX_TEXT_LENGTH],
             'pQty' => ['array'],
             'pQty.*' => ['nullable', 'string', 'max:9'],
         ], [], [
@@ -541,7 +541,7 @@ class EventSponsorship extends Component
 
         $this->validate([
             'dSponsorId' => ['required', 'integer'],
-            'dCommitment' => ['nullable', 'string', 'max:'.SponsorshipService::MAX_COMMITMENT_LENGTH],
+            'dCommitment' => ['nullable', 'string', 'max:' . SponsorshipService::MAX_COMMITMENT_LENGTH],
             'dAssetId' => ['nullable', 'string'],
             'dQuantity' => ['required', 'string', 'max:9'],
             'dDue' => ['nullable', 'string', 'max:20'],
@@ -653,8 +653,8 @@ class EventSponsorship extends Component
             'evidence' => [
                 'required',
                 'file',
-                'max:'.(int) config('sponsorship.evidence_max_kb', 5120),
-                'mimes:'.implode(',', (array) config('sponsorship.evidence_mimes', ['pdf', 'jpg', 'jpeg', 'png'])),
+                'max:' . (int) config('sponsorship.evidence_max_kb', 5120),
+                'mimes:' . implode(',', (array) config('sponsorship.evidence_mimes', ['pdf', 'jpg', 'jpeg', 'png'])),
             ],
         ], [], ['evidence' => __('sponsorship.fields.evidence')]);
 
@@ -693,7 +693,7 @@ class EventSponsorship extends Component
 
         return Storage::disk('local')->download(
             $deliverable->evidence_path,
-            'evidence-'.$deliverable->uuid.($extension !== '' ? '.'.$extension : ''),
+            'evidence-' . $deliverable->uuid . ($extension !== '' ? '.' . $extension : ''),
         );
     }
 

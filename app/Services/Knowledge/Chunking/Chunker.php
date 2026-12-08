@@ -52,7 +52,7 @@ final class Chunker
             $notes = trim((string) ($page['notes'] ?? ''));
 
             if ($notes !== '') {
-                $text = $text === '' ? $notes : $text."\n".$notes;
+                $text = $text === '' ? $notes : $text . "\n" . $notes;
             }
 
             if ($text === '') {
@@ -109,8 +109,8 @@ final class Chunker
 
         if ($buffer['fresh'] > 0) {
             $isArticle = preg_match(self::ARTICLE_PATTERN, $unit) === 1;
-            $overTarget = $buffer['tokens'] + $tokens > $this->targetTokens && $buffer['tokens'] >= $this->minTokens;
-            $overMax = $buffer['tokens'] + $tokens > $this->maxTokens;
+            $overTarget = $this->targetTokens < $buffer['tokens'] + $tokens && $buffer['tokens'] >= $this->minTokens;
+            $overMax = $this->maxTokens < $buffer['tokens'] + $tokens;
 
             if ($isArticle && $buffer['tokens'] >= $this->minTokens) {
                 $this->flush($buffer, $drafts, false);
@@ -120,7 +120,7 @@ final class Chunker
         }
 
         // همپوشانی نباید باعث عبور از سقف شود
-        if ($buffer['fresh'] === 0 && $buffer['units'] !== [] && $buffer['tokens'] + $tokens > $this->maxTokens) {
+        if ($buffer['fresh'] === 0 && $buffer['units'] !== [] && $this->maxTokens < $buffer['tokens'] + $tokens) {
             $buffer['units'] = [];
             $buffer['tokens'] = 0;
         }
@@ -211,11 +211,11 @@ final class Chunker
 
         foreach (preg_split('/(?<=[.!?؟؛۔])\s+/u', $line) ?: [$line] as $sentence) {
             foreach ($this->hardSplit($sentence) as $part) {
-                if ($current !== '' && TokenEstimator::estimate($current.' '.$part) > $this->targetTokens) {
+                if ($current !== '' && TokenEstimator::estimate($current . ' ' . $part) > $this->targetTokens) {
                     $pieces[] = $current;
                     $current = $part;
                 } else {
-                    $current = $current === '' ? $part : $current.' '.$part;
+                    $current = $current === '' ? $part : $current . ' ' . $part;
                 }
             }
         }

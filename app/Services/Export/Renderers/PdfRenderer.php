@@ -26,7 +26,7 @@ class PdfRenderer implements ReportRenderer
     public function render(Report $report): string
     {
         $fontDir = (string) config('exports.font_dir');
-        $hasFont = is_file($fontDir.'/Vazirmatn-Regular.ttf') && is_file($fontDir.'/Vazirmatn-Bold.ttf');
+        $hasFont = is_file($fontDir . '/Vazirmatn-Regular.ttf') && is_file($fontDir . '/Vazirmatn-Bold.ttf');
 
         if (! $hasFont) {
             Log::warning('Export PDF: Vazirmatn TTF not found, falling back to DejaVu Sans.', ['dir' => $fontDir]);
@@ -69,13 +69,13 @@ class PdfRenderer implements ReportRenderer
         ]);
 
         $mpdf->SetDirectionality('rtl');
-        $mpdf->SetTitle($report->title.' — '.$report->subtitle);
+        $mpdf->SetTitle($report->title . ' — ' . $report->subtitle);
         $mpdf->SetCreator((string) config('app.name', 'Major Events'));
         $mpdf->SetHTMLFooter(
             '<table width="100%" style="font-size:8pt;color:#777;"><tr>'
-            .'<td width="50%" align="right">'.e($report->subtitle).'</td>'
-            .'<td width="50%" align="left">{PAGENO} / {nbpg}</td>'
-            .'</tr></table>'
+            . '<td width="50%" align="right">' . e($report->subtitle) . '</td>'
+            . '<td width="50%" align="left">{PAGENO} / {nbpg}</td>'
+            . '</tr></table>'
         );
 
         $mpdf->WriteHTML(view('exports.pdf-style')->render(), HTMLParserMode::HEADER_CSS);
@@ -105,6 +105,6 @@ class PdfRenderer implements ReportRenderer
         $mime = in_array(strtolower(pathinfo($path, PATHINFO_EXTENSION)), ['jpg', 'jpeg'], true) ? 'image/jpeg' : 'image/png';
         $bytes = @file_get_contents($path);
 
-        return $bytes === false ? null : 'data:'.$mime.';base64,'.base64_encode($bytes);
+        return $bytes === false ? null : 'data:' . $mime . ';base64,' . base64_encode($bytes);
     }
 }

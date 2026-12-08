@@ -83,6 +83,7 @@ final class KnowledgeProcessor
         }
 
         $local = null;
+
         try {
             $candidate = $disk->path($version->path);
             $local = is_file($candidate) ? $candidate : null;
@@ -131,7 +132,7 @@ final class KnowledgeProcessor
             }
 
             $flags = $this->flagger->flag($page, $source);
-            $suggested = $this->tagger->suggest(($page->title ?? '')."\n".$page->text);
+            $suggested = $this->tagger->suggest(($page->title ?? '') . "\n" . $page->text);
 
             foreach ($suggested as $key) {
                 $topicHits[$key] = ($topicHits[$key] ?? 0) + 1;
@@ -145,7 +146,7 @@ final class KnowledgeProcessor
             $chars += $length;
 
             if (mb_strlen($languageSample) < 5000) {
-                $languageSample .= ' '.$page->text;
+                $languageSample .= ' ' . $page->text;
             }
 
             $rows[] = [

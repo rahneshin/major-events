@@ -16,6 +16,6 @@ enum AssetType: string
 
     public function label(): string
     {
-        return __('sponsorship.asset_type.'.$this->value);
+        return __('sponsorship.asset_type.' . $this->value);
     }
 }

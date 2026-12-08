@@ -37,7 +37,7 @@ class IndexKnowledgeSource implements ShouldBeUniqueUntilProcessing, ShouldQueue
 
     public function uniqueId(): string
     {
-        return 'knowledge-index-'.$this->source->getKey();
+        return 'knowledge-index-' . $this->source->getKey();
     }
 
     public function handle(KnowledgeIndexer $indexer): void

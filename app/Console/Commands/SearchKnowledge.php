@@ -46,7 +46,7 @@ class SearchKnowledge extends Command
                 $evidence->vectorRank ?? '-',
                 $evidence->textRank ?? '-',
             ));
-            $this->line('    '.mb_substr(str_replace("\n", ' ', $evidence->text), 0, 140));
+            $this->line('    ' . mb_substr(str_replace("\n", ' ', $evidence->text), 0, 140));
         }
 
         return self::SUCCESS;

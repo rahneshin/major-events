@@ -1,6 +1,6 @@
 <?php
 
-require_once __DIR__.'/../../Support/ExportTestHelpers.php';
+require_once __DIR__ . '/../../Support/ExportTestHelpers.php';
 
 use App\Enums\ExportFormat;
 use App\Enums\ExportReportType;
@@ -26,7 +26,7 @@ it('builds a real file for every report and format on an organizational account'
 
     expect($export->status)->toBe(ExportStatus::Ready)
         ->and($export->size)->toBeGreaterThan(500)
-        ->and($export->filename)->toEndWith('.'.$format->extension())
+        ->and($export->filename)->toEndWith('.' . $format->extension())
         ->and($export->expires_at)->not->toBeNull();
 
     Storage::disk('local')->assertExists($export->path);

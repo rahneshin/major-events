@@ -7,6 +7,7 @@ use App\Services\Sms\NullSmsGateway;
 use App\Services\Sms\SmsGateway;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Validation\ValidationException;
 
 beforeEach(function () {
     app()->bind(SmsGateway::class, NullSmsGateway::class);
@@ -63,7 +64,7 @@ it('rejects wrong code', function () {
     ]);
 
     $otp->verify('09123456789', '000000', '127.0.0.1');
-})->throws(\Illuminate\Validation\ValidationException::class);
+})->throws(ValidationException::class);
 
 it('rejects expired code', function () {
     $otp = app(OtpService::class);
@@ -77,7 +78,7 @@ it('rejects expired code', function () {
     ]);
 
     $otp->verify('09123456789', '123456', '127.0.0.1');
-})->throws(\Illuminate\Validation\ValidationException::class);
+})->throws(ValidationException::class);
 
 it('rejects after max attempts', function () {
     $otp = app(OtpService::class);
@@ -91,7 +92,7 @@ it('rejects after max attempts', function () {
     ]);
 
     $otp->verify('09123456789', '123456', '127.0.0.1');
-})->throws(\Illuminate\Validation\ValidationException::class);
+})->throws(ValidationException::class);
 
 it('creates new user on first login', function () {
     $otp = app(OtpService::class);

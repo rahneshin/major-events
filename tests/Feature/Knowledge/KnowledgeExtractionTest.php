@@ -1,12 +1,13 @@
 <?php
 
-require_once __DIR__.'/../../Support/KnowledgeTestHelpers.php';
+require_once __DIR__ . '/../../Support/KnowledgeTestHelpers.php';
 
 use App\Services\Knowledge\Extraction\ExtractionException;
 use App\Services\Knowledge\Extraction\LocalDocumentExtractor;
 use App\Services\Knowledge\Extraction\OoxmlPackage;
 use App\Support\Knowledge\TermMatcher;
 use App\Support\Knowledge\TextCleaner;
+use Smalot\PdfParser\Parser;
 
 it('extracts docx sections with chapter structure and tables', function () {
     $path = kn_docx_path([
@@ -83,7 +84,7 @@ it('splits very long sections into several pages', function () {
 
     $blocks = [['h1', 'Long']];
     for ($i = 0; $i < 10; $i++) {
-        $blocks[] = ['p', str_repeat('word ', 12).$i];
+        $blocks[] = ['p', str_repeat('word ', 12) . $i];
     }
 
     $doc = app(LocalDocumentExtractor::class)->extract(kn_docx_path($blocks), 'docx');
@@ -94,7 +95,7 @@ it('splits very long sections into several pages', function () {
 
 it('rejects xml with a doctype declaration (XXE protection)', function () {
     $xml = '<?xml version="1.0"?><!DOCTYPE foo [<!ENTITY x SYSTEM "file:///etc/passwd">]>'
-        .'<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>&x;</w:t></w:r></w:p></w:body></w:document>';
+        . '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>&x;</w:t></w:r></w:p></w:body></w:document>';
 
     $path = kn_zip(['word/document.xml' => $xml]);
 
@@ -114,7 +115,7 @@ it('fails gracefully when the pdf parser is not installed', function () {
 
     app(LocalDocumentExtractor::class)->extract($path, 'pdf');
 })->throws(ExtractionException::class)->skip(
-    class_exists(\Smalot\PdfParser\Parser::class),
+    class_exists(Parser::class),
     'smalot/pdfparser is installed',
 );
 

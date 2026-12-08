@@ -17,7 +17,7 @@ function bud_event(User $owner, array $attrs = []): Event
 {
     return Event::query()->create(array_merge([
         'created_by' => $owner->id,
-        'title' => 'رویداد بودجه '.fake()->unique()->numerify('####'),
+        'title' => 'رویداد بودجه ' . fake()->unique()->numerify('####'),
         'event_type' => EventType::Local,
         'scale' => 'small',
         'status' => 'draft',
@@ -475,7 +475,7 @@ it('stores receipts on the private disk and cleans replaced files', function () 
     $tx = $svc->recordTransaction($line, $owner, ['amount' => 500, 'date' => '2026-11-20'], UploadedFile::fake()->create('r1.pdf', 20, 'application/pdf'));
     $first = $tx->receipt_path;
 
-    expect($first)->toStartWith('budget-receipts/'.$event->id.'/');
+    expect($first)->toStartWith('budget-receipts/' . $event->id . '/');
     Storage::disk('local')->assertExists($first);
 
     $tx = $svc->updateTransaction($tx, $owner, [], UploadedFile::fake()->create('r2.png', 20, 'image/png'));

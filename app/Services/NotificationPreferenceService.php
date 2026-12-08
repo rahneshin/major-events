@@ -107,7 +107,7 @@ class NotificationPreferenceService
     public function consumeSmsQuota(User $user): bool
     {
         $max = (int) config('notifications.sms.per_user_per_day', 5);
-        $key = 'sms-quota:'.$user->id.':'.now('Asia/Tehran')->toDateString();
+        $key = 'sms-quota:' . $user->id . ':' . now('Asia/Tehran')->toDateString();
 
         if (RateLimiter::tooManyAttempts($key, $max)) {
             return false;

@@ -12,6 +12,6 @@ enum TaskPhase: string
 
     public function label(): string
     {
-        return __('task.phase.'.$this->value);
+        return __('task.phase.' . $this->value);
     }
 }

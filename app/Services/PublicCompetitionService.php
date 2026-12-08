@@ -17,6 +17,7 @@ use App\Models\SportMatch;
 use App\Support\HeatValue;
 use App\Support\Jalali;
 use App\Support\NameMasker;
+use Illuminate\Support\Collection;
 
 /**
  * Step 12E — داده‌ی صفحه‌ی عمومی یک ورزش.
@@ -69,7 +70,7 @@ class PublicCompetitionService
     }
 
     /**
-     * @param  \Illuminate\Support\Collection<int, array{name: string, affiliation: string|null}>  $people
+     * @param  Collection<int, array{name: string, affiliation: string|null}>  $people
      * @return list<array{stage: string, rows: list<array<string, mixed>>}>
      */
     private function standingTables(Competition $competition, $people): array
@@ -110,7 +111,7 @@ class PublicCompetitionService
     /**
      * بازی‌ها به تفکیک مرحله و دور. نتیجه فقط وقتی نشان داده می‌شود که «تأییدشده» باشد.
      *
-     * @param  \Illuminate\Support\Collection<int, array{name: string, affiliation: string|null}>  $people
+     * @param  Collection<int, array{name: string, affiliation: string|null}>  $people
      * @return list<array{stage: string, rounds: list<array{round: int, matches: list<array<string, mixed>>}>}>
      */
     private function rounds(Competition $competition, $people): array
@@ -152,7 +153,7 @@ class PublicCompetitionService
     }
 
     /**
-     * @param  \Illuminate\Support\Collection<int, array{name: string, affiliation: string|null}>  $people
+     * @param  Collection<int, array{name: string, affiliation: string|null}>  $people
      * @return array<string, mixed>
      */
     private function matchRow(SportMatch $match, $people): array
@@ -174,7 +175,7 @@ class PublicCompetitionService
     }
 
     /**
-     * @param  \Illuminate\Support\Collection<int, array{name: string, affiliation: string|null}>  $people
+     * @param  Collection<int, array{name: string, affiliation: string|null}>  $people
      * @return list<array{stage: string, heats: list<array{name: string, confirmed: bool, rows: list<array<string, mixed>>}>}>
      */
     private function heatTables(Competition $competition, $people): array
@@ -210,7 +211,7 @@ class PublicCompetitionService
     }
 
     /**
-     * @param  \Illuminate\Support\Collection<int, array{name: string, affiliation: string|null}>  $people
+     * @param  Collection<int, array{name: string, affiliation: string|null}>  $people
      * @return list<array{rank: int, name: string, affiliation: string|null}>
      */
     private function finalRanking(Competition $competition, $people): array

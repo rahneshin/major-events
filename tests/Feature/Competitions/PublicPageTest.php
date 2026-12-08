@@ -1,6 +1,6 @@
 <?php
 
-require_once __DIR__.'/../../Support/RankedTestHelpers.php';
+require_once __DIR__ . '/../../Support/RankedTestHelpers.php';
 
 use App\Models\Competition;
 use App\Models\Competitor;
@@ -60,7 +60,7 @@ it('returns 404 for unknown, malformed and disabled tokens alike', function () {
 
     $this->get(route('competitions.public', ['token' => str_repeat('a', 40)]))->assertNotFound();
     $this->get('/c/short')->assertNotFound();
-    $this->get('/c/'.str_repeat('a', 40).'%20x')->assertNotFound();
+    $this->get('/c/' . str_repeat('a', 40) . '%20x')->assertNotFound();
 
     $token = $competition->public_token;
     app(PublicLinkService::class)->disable($competition, $owner);

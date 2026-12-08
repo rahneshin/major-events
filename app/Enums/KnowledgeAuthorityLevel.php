@@ -14,6 +14,6 @@ enum KnowledgeAuthorityLevel: string
 
     public function label(): string
     {
-        return __('knowledge.authority.'.$this->value);
+        return __('knowledge.authority.' . $this->value);
     }
 }

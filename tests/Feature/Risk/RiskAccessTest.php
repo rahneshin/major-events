@@ -9,9 +9,11 @@ use App\Models\Risk;
 use App\Models\Task;
 use App\Models\User;
 use App\Services\OrganizationService;
+use App\Services\RiskService;
 use App\Support\Jalali;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Livewire\Livewire;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 function rk_component(User $user, Event $event)
 {
@@ -23,7 +25,7 @@ function rk_blocked(callable $action): void
 {
     try {
         $action();
-    } catch (ModelNotFoundException|Symfony\Component\HttpKernel\Exception\NotFoundHttpException) {
+    } catch (ModelNotFoundException|NotFoundHttpException) {
         // expected
     }
 
@@ -32,7 +34,7 @@ function rk_blocked(callable $action): void
 
 function rk_make_risk(Event $event, User $actor, array $data = []): Risk
 {
-    return app(App\Services\RiskService::class)->create($event, $actor, array_merge([
+    return app(RiskService::class)->create($event, $actor, array_merge([
         'title' => 'ریسک آزمایشی',
         'category' => 'crowd',
         'likelihood' => 3,

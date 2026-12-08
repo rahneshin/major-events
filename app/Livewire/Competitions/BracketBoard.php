@@ -70,7 +70,7 @@ class BracketBoard extends Component
         $total = $bracket === DoubleEliminationGenerator::WINNERS ? $winnersRounds : $losersRounds;
 
         return match (true) {
-            $total > 0 && $round === $total => __('bracket.ui.round_final_'.$bracket),
+            $total > 0 && $round === $total => __('bracket.ui.round_final_' . $bracket),
             default => __('bracket.ui.round_n', ['n' => fa_num($round)]),
         };
     }
@@ -90,7 +90,7 @@ class BracketBoard extends Component
         return match (true) {
             is_array($source) && isset($source['winner_of']) => __('bracket.ui.winner_of', ['n' => fa_num($source['winner_of'])]),
             is_array($source) && isset($source['loser_of']) => __('bracket.ui.loser_of', ['n' => fa_num($source['loser_of'])]),
-            is_array($source) && isset($source['reset_of']) => __('bracket.ui.reset_side_'.$side),
+            is_array($source) && isset($source['reset_of']) => __('bracket.ui.reset_side_' . $side),
             default => '—',
         };
     }

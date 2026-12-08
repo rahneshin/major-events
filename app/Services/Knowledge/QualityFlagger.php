@@ -24,7 +24,7 @@ final class QualityFlagger
             $flags[KnowledgePageFlag::ExtractionError->value] = ['message' => $page->error];
         }
 
-        $text = trim(($page->title ?? '')."\n".$page->text);
+        $text = trim(($page->title ?? '') . "\n" . $page->text);
 
         if ($text === '') {
             return $flags;

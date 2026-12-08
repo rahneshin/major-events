@@ -7,6 +7,7 @@ namespace App\Services;
 use App\Enums\CommitteeRole;
 use App\Enums\CommitteeType;
 use App\Enums\EventRole;
+use App\Exceptions\LimitExceededException;
 use App\Models\Committee;
 use App\Models\Event;
 use App\Models\User;
@@ -34,7 +35,7 @@ class CommitteeService
     /**
      * @param  array{name: string, type?: string|CommitteeType|null, description?: ?string, color?: ?string}  $data
      *
-     * @throws \App\Exceptions\LimitExceededException
+     * @throws LimitExceededException
      */
     public function create(Event $event, User $actor, array $data): Committee
     {
@@ -174,7 +175,7 @@ class CommitteeService
      *
      * @return Collection<int, Committee>
      *
-     * @throws \App\Exceptions\LimitExceededException when no slot is left at all
+     * @throws LimitExceededException when no slot is left at all
      */
     public function applyTemplate(Event $event, User $actor): Collection
     {
@@ -190,6 +191,7 @@ class CommitteeService
                 if ($created->isEmpty()) {
                     $this->entitlement->assertWithinLimit($actor, 'committees_per_event', $this->count($event));
                 }
+
                 break;
             }
 

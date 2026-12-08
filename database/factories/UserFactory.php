@@ -19,7 +19,7 @@ class UserFactory extends Factory
         return [
             'uuid' => (string) Str::uuid(),
             'name' => fake()->name(),
-            'phone' => '+989'.fake()->numerify('#########'),
+            'phone' => '+989' . fake()->numerify('#########'),
             'phone_verified_at' => now(),
             'account_type' => AccountType::Individual,
             'status' => 'active',

@@ -87,7 +87,7 @@ class EntitlementService
             $key,
             $limit,
             __('account.limit_exceeded_detail', [
-                'limit' => __('account.limits.'.$key),
+                'limit' => __('account.limits.' . $key),
                 'max' => $limit,
             ]),
         );

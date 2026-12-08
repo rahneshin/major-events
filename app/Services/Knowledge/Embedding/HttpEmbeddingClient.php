@@ -40,13 +40,13 @@ final class HttpEmbeddingClient implements EmbeddingClient
                     $request = $request->withToken((string) $config['token']);
                 }
 
-                $response = $request->post($url.'/embed', ['texts' => $part, 'kind' => $kind]);
+                $response = $request->post($url . '/embed', ['texts' => $part, 'kind' => $kind]);
             } catch (Throwable $e) {
                 throw new EmbeddingException('embedder_unavailable', 0, $e);
             }
 
             if (! $response->successful()) {
-                throw new EmbeddingException('embedder_failed:'.$response->status());
+                throw new EmbeddingException('embedder_failed:' . $response->status());
             }
 
             $data = $response->json();

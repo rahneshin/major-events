@@ -13,12 +13,12 @@ enum ExportReportType: string
 
     public function label(): string
     {
-        return __('export.report.'.$this->value);
+        return __('export.report.' . $this->value);
     }
 
     public function hint(): string
     {
-        return __('export.report_hint.'.$this->value);
+        return __('export.report_hint.' . $this->value);
     }
 
     /** جهت صفحه‌ی PDF/Word: جدول‌های پهن افقی چاپ می‌شوند */

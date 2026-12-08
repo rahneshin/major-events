@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\EventRole;
+use App\Enums\TaskStatus;
 use App\Livewire\App\Dashboard as AppDashboard;
 use App\Livewire\Events\EventControlCenter;
 use App\Livewire\Events\EventDashboard;
@@ -8,6 +9,7 @@ use App\Models\EventInvitation;
 use App\Models\User;
 use App\Services\CommitteeService;
 use App\Services\DashboardService;
+use App\Services\TaskService;
 use Livewire\Livewire;
 
 function db_scene(): array
@@ -41,7 +43,7 @@ it('reports task progress, overdue tasks and the committees that are behind', fu
     tk_task($event, $owner, ['committee_id' => $late->id, 'due_at' => now()->subDays(3)]);
     tk_task($event, $owner, ['committee_id' => $late->id, 'due_at' => now()->subDay()]);
     $done = tk_task($event, $owner, ['committee_id' => $fine->id]);
-    app(\App\Services\TaskService::class)->transition($done, \App\Enums\TaskStatus::Done);
+    app(TaskService::class)->transition($done, TaskStatus::Done);
 
     $d = app(DashboardService::class)->forEvent($event, $owner);
 

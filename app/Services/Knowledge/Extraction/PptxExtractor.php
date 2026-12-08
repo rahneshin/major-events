@@ -178,7 +178,7 @@ final class PptxExtractor
     private function notes(OoxmlPackage $package, string $slidePath): ?string
     {
         $dir = dirname($slidePath);
-        $relsPath = $dir.'/_rels/'.basename($slidePath).'.rels';
+        $relsPath = $dir . '/_rels/' . basename($slidePath) . '.rels';
         $rels = $package->xml($relsPath);
 
         if ($rels === null) {
@@ -227,7 +227,7 @@ final class PptxExtractor
         }
 
         $parts = [];
-        foreach (explode('/', $baseDir.'/'.$target) as $segment) {
+        foreach (explode('/', $baseDir . '/' . $target) as $segment) {
             if ($segment === '' || $segment === '.') {
                 continue;
             }

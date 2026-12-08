@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services\Knowledge;
 
 use App\Services\Knowledge\Extraction\ExtractionException;
+use App\Services\Knowledge\Extraction\OoxmlPackage;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\ValidationException;
 use ZipArchive;
@@ -50,6 +51,7 @@ final class FileInspector
                 if (! str_contains($head, '%PDF-') || $mime !== 'application/pdf') {
                     $this->fail('mime_mismatch');
                 }
+
                 break;
 
             case 'ooxml':
@@ -57,6 +59,7 @@ final class FileInspector
                     $this->fail('mime_mismatch');
                 }
                 $this->assertOoxml($path, (string) $format['entry']);
+
                 break;
 
             default: // text
@@ -86,7 +89,7 @@ final class FileInspector
         }
 
         try {
-            \App\Services\Knowledge\Extraction\OoxmlPackage::assertSafe($zip);
+            OoxmlPackage::assertSafe($zip);
         } catch (ExtractionException) {
             $zip->close();
             $this->fail('archive_too_large');
@@ -102,6 +105,6 @@ final class FileInspector
 
     private function fail(string $key): never
     {
-        throw ValidationException::withMessages(['file' => __('knowledge.errors.'.$key)]);
+        throw ValidationException::withMessages(['file' => __('knowledge.errors.' . $key)]);
     }
 }

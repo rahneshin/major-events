@@ -2,16 +2,19 @@
 
 use App\Enums\CampaignStatus;
 use App\Enums\EventRole;
+use App\Enums\EventStatus;
 use App\Livewire\Events\EventMarketing;
 use App\Livewire\Events\EventShow;
 use App\Models\ActivityLog;
 use App\Models\CampaignItem;
 use App\Models\Event;
+use App\Models\MarketingPlan;
 use App\Models\User;
 use App\Services\MarketingService;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Carbon;
 use Livewire\Livewire;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 function mk_service(): MarketingService
 {
@@ -21,7 +24,7 @@ function mk_service(): MarketingService
 function mk_item(Event $event, User $actor, array $data = []): CampaignItem
 {
     return mk_service()->createItem($event, $actor, array_merge([
-        'title' => 'پست معرفی '.fake()->unique()->numerify('###'),
+        'title' => 'پست معرفی ' . fake()->unique()->numerify('###'),
         'phase' => 'pre',
         'channel' => 'social',
     ], $data));
@@ -56,7 +59,7 @@ it('keeps one plan per event and normalizes segments and channels', function () 
 
     mk_service()->savePlan($event, $owner, ['message' => 'پیام جدید']);
 
-    expect(App\Models\MarketingPlan::query()->where('event_id', $event->id)->count())->toBe(1)
+    expect(MarketingPlan::query()->where('event_id', $event->id)->count())->toBe(1)
         ->and(mk_service()->plan($event)->message)->toBe('پیام جدید')
         ->and(mk_service()->plan($event)->positioning)->toBe('رویداد ورزشی خانوادگی');
 });
@@ -211,7 +214,7 @@ it('rejects marketing writes on an archived event', function () {
     $event = tk_event($owner);
     $item = mk_item($event, $owner);
 
-    $event->forceFill(['status' => App\Enums\EventStatus::Archived])->save();
+    $event->forceFill(['status' => EventStatus::Archived])->save();
 
     expect(fn () => mk_service()->setItemStatus($item->fresh(), $owner, CampaignStatus::Published))
         ->toThrow(InvalidArgumentException::class);
@@ -309,7 +312,7 @@ it('does not touch campaign items of another event', function () {
     ] as $action) {
         try {
             $action();
-        } catch (ModelNotFoundException|Symfony\Component\HttpKernel\Exception\NotFoundHttpException) {
+        } catch (ModelNotFoundException|NotFoundHttpException) {
             // expected
         }
     }

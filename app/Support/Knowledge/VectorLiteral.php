@@ -16,6 +16,6 @@ final class VectorLiteral
             return $text === '' || $text === '-' ? '0' : $text;
         }, $vector);
 
-        return '['.implode(',', $parts).']';
+        return '[' . implode(',', $parts) . ']';
     }
 }

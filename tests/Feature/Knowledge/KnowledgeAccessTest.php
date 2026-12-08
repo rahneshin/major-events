@@ -1,6 +1,6 @@
 <?php
 
-require_once __DIR__.'/../../Support/KnowledgeTestHelpers.php';
+require_once __DIR__ . '/../../Support/KnowledgeTestHelpers.php';
 
 use App\Enums\KnowledgeReviewStatus;
 use App\Enums\OrgRole;

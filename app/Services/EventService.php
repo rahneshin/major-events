@@ -6,12 +6,10 @@ namespace App\Services;
 
 use App\Enums\EventStatus;
 use App\Enums\GoalKind;
-use App\Exceptions\LimitExceededException;
 use App\Models\Event;
 use App\Models\EventGoal;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use InvalidArgumentException;
 
 class EventService

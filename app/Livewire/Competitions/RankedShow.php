@@ -15,8 +15,8 @@ use App\Models\Competitor;
 use App\Models\Event;
 use App\Models\Heat;
 use App\Models\User;
-use App\Services\CompetitionService;
 use App\Services\Competitions\Engine\DrawEngine;
+use App\Services\CompetitionService;
 use App\Services\HeatService;
 use App\Services\RegistrationService;
 use App\Support\HeatValue;
@@ -125,8 +125,8 @@ class RankedShow extends Component
         $this->clearMessages();
 
         $this->validate([
-            'rName' => ['required', 'string', 'max:'.RegistrationService::MAX_NAME_LENGTH],
-            'rAffiliation' => ['nullable', 'string', 'max:'.RegistrationService::MAX_NAME_LENGTH],
+            'rName' => ['required', 'string', 'max:' . RegistrationService::MAX_NAME_LENGTH],
+            'rAffiliation' => ['nullable', 'string', 'max:' . RegistrationService::MAX_NAME_LENGTH],
             'rSeed' => ['nullable', 'integer', 'min:1', 'max:9999'],
         ], [], [
             'rName' => __('competition.fields.competitor_name'),
@@ -298,7 +298,7 @@ class RankedShow extends Component
             $this->notice = __('ranked.advance_done', ['count' => fa_num($result['advancers'])]);
 
             if ($result['tied_at_cutoff']) {
-                $this->notice .= ' '.__('ranked.advance_tied');
+                $this->notice .= ' ' . __('ranked.advance_tied');
             }
         } catch (InvalidArgumentException $e) {
             $this->error = $e->getMessage();
@@ -380,7 +380,7 @@ class RankedShow extends Component
 
         $this->validate([
             'entry.*.value' => ['nullable', 'string', 'max:24'],
-            'entry.*.status' => ['required', 'in:'.implode(',', array_column(HeatResultStatus::cases(), 'value'))],
+            'entry.*.status' => ['required', 'in:' . implode(',', array_column(HeatResultStatus::cases(), 'value'))],
         ]);
 
         try {
@@ -435,8 +435,8 @@ class RankedShow extends Component
         $this->clearMessages();
 
         $this->validate([
-            'sName' => ['required', 'string', 'max:'.CompetitionService::MAX_NAME_LENGTH],
-            'sGender' => ['required', 'in:'.implode(',', array_column(CompetitionGender::cases(), 'value'))],
+            'sName' => ['required', 'string', 'max:' . CompetitionService::MAX_NAME_LENGTH],
+            'sGender' => ['required', 'in:' . implode(',', array_column(CompetitionGender::cases(), 'value'))],
             'sCapacity' => ['nullable', 'integer', 'min:2'],
         ], [], [
             'sName' => __('competition.fields.name'),

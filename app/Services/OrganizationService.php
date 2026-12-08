@@ -88,7 +88,7 @@ class OrganizationService
 
     public function invite(Organization $org, User $actor, string $phone, OrgRole $role): OrganizationInvitation
     {
-        $throttleKey = 'org-invite:'.$actor->id;
+        $throttleKey = 'org-invite:' . $actor->id;
 
         if (RateLimiter::tooManyAttempts($throttleKey, 20)) {
             throw ValidationException::withMessages([

@@ -12,7 +12,7 @@ enum KnowledgeReviewStatus: string
 
     public function label(): string
     {
-        return __('knowledge.review.'.$this->value);
+        return __('knowledge.review.' . $this->value);
     }
 
     public function badgeColor(): string

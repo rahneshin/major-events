@@ -1,13 +1,16 @@
 <?php
 
-require_once __DIR__.'/../../Support/KnowledgeTestHelpers.php';
+require_once __DIR__ . '/../../Support/KnowledgeTestHelpers.php';
 
 use App\Enums\KnowledgeReviewStatus;
 use App\Enums\OrgRole;
 use App\Models\ActivityLog;
+use App\Models\KnowledgeSource;
 use App\Models\User;
+use App\Services\Knowledge\KnowledgeChecklist;
 use App\Services\Knowledge\KnowledgeSourceService;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
@@ -45,7 +48,7 @@ it('blocks approval until metadata, checklist and every flagged page are reviewe
 
     // همه‌چیز کامل جز بررسی صفحه‌ی پرچم‌دار
     $service->updateMetadata($source, $owner, ['title' => $source->title, 'license_status' => 'owned', 'authority_level' => 'B']);
-    foreach (app(\App\Services\Knowledge\KnowledgeChecklist::class)->manualKeys() as $key) {
+    foreach (app(KnowledgeChecklist::class)->manualKeys() as $key) {
         $service->setChecklistItem($source, $owner, $key, true);
     }
     expect(fn () => $service->approve($source->refresh(), $owner))->toThrow(ValidationException::class);
@@ -147,8 +150,8 @@ it('rejects, reopens and soft-deletes a source', function () {
     expect($source->refresh()->review_status)->toBe(KnowledgeReviewStatus::Pending);
 
     $service->delete($source, $owner);
-    expect(\App\Models\KnowledgeSource::query()->count())->toBe(0)
-        ->and(\App\Models\KnowledgeSource::withTrashed()->count())->toBe(1);
+    expect(KnowledgeSource::query()->count())->toBe(0)
+        ->and(KnowledgeSource::withTrashed()->count())->toBe(1);
 });
 
 it('does not let regular members review or approve', function () {
@@ -183,4 +186,4 @@ it('cannot touch a page that belongs to another source', function () {
     $foreignPage = $sourceB->pagesQuery()->firstOrFail();
 
     app(KnowledgeSourceService::class)->excludePage($sourceA, $ownerA, $foreignPage->id);
-})->throws(\Illuminate\Database\Eloquent\ModelNotFoundException::class);
+})->throws(ModelNotFoundException::class);

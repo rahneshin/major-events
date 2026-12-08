@@ -16,6 +16,6 @@ enum KnowledgeSourceType: string
 
     public function label(): string
     {
-        return __('knowledge.type.'.$this->value);
+        return __('knowledge.type.' . $this->value);
     }
 }

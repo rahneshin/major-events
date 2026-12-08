@@ -19,12 +19,12 @@ enum CommitteeType: string
 
     public function label(): string
     {
-        return __('committee.types.'.$this->value);
+        return __('committee.types.' . $this->value);
     }
 
     public function description(): string
     {
-        return $this === self::Custom ? '' : __('committee.type_descriptions.'.$this->value);
+        return $this === self::Custom ? '' : __('committee.type_descriptions.' . $this->value);
     }
 
     public function color(): string

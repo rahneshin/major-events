@@ -39,12 +39,12 @@ class AnnouncementService
             throw new InvalidArgumentException(__('notification.announcement_invalid'));
         }
 
-        $hourKey = 'announce:'.$author->id;
+        $hourKey = 'announce:' . $author->id;
         if (RateLimiter::tooManyAttempts($hourKey, (int) config('notifications.announcement.per_user_per_hour', 20))) {
             throw new InvalidArgumentException(__('notification.announcement_rate_limited'));
         }
 
-        $smsKey = 'announce-sms:'.$event->id.':'.now('Asia/Tehran')->toDateString();
+        $smsKey = 'announce-sms:' . $event->id . ':' . now('Asia/Tehran')->toDateString();
         if ($urgent && RateLimiter::tooManyAttempts($smsKey, (int) config('notifications.sms.announcement_per_event_per_day', 3))) {
             throw new InvalidArgumentException(__('notification.sms_cap_reached'));
         }

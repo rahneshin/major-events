@@ -93,7 +93,7 @@ class SourceShow extends Component
     private function done(string $flashKey): void
     {
         $this->source->refresh();
-        session()->flash('success', __('knowledge.flash.'.$flashKey));
+        session()->flash('success', __('knowledge.flash.' . $flashKey));
     }
 
     /* ----------------------------------------------------------- اکشن‌ها */
@@ -221,7 +221,7 @@ class SourceShow extends Component
         $this->authorize('manage', $this->source);
 
         $this->validate([
-            'newVersionFile' => ['required', 'file', 'max:'.(int) config('knowledge.max_upload_kb'), 'extensions:'.implode(',', array_keys((array) config('knowledge.formats')))],
+            'newVersionFile' => ['required', 'file', 'max:' . (int) config('knowledge.max_upload_kb'), 'extensions:' . implode(',', array_keys((array) config('knowledge.formats')))],
         ]);
 
         $service->uploadVersion($this->source, Auth::user(), $this->newVersionFile);

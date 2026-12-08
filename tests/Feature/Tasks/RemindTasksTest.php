@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\EventStatus;
 use App\Enums\TaskStatus;
 use App\Models\User;
 use App\Services\TaskService;
@@ -85,7 +86,7 @@ it('does not remind for archived or cancelled events', function () {
     $member = tkr_member($owner, $event);
     tk_task($event, $owner, ['assignee_id' => $member->id, 'due_at' => now()->addHours(5)]);
 
-    $event->forceFill(['status' => \App\Enums\EventStatus::Cancelled])->save();
+    $event->forceFill(['status' => EventStatus::Cancelled])->save();
 
     Artisan::call('tasks:remind');
 

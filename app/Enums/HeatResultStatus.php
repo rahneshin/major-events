@@ -14,7 +14,7 @@ enum HeatResultStatus: string
 
     public function label(): string
     {
-        return __('ranked.status.'.$this->value);
+        return __('ranked.status.' . $this->value);
     }
 
     /** فقط «ok» رتبه می‌گیرد. */

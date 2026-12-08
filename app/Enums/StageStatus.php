@@ -13,6 +13,6 @@ enum StageStatus: string
 
     public function label(): string
     {
-        return __('competition.stage_status.'.$this->value);
+        return __('competition.stage_status.' . $this->value);
     }
 }

@@ -154,8 +154,8 @@ class RiskService
      * Risks of an event, highest score first.
      *
      * @param  array{status?: ?string, category?: ?string, cell?: ?string}  $filters
-     *                                                                                 status: 'active' (default) | 'all' | a RiskStatus value
-     *                                                                                 cell:   "likelihood-impact" (matrix cell)
+     *                                                                                status: 'active' (default) | 'all' | a RiskStatus value
+     *                                                                                cell:   "likelihood-impact" (matrix cell)
      * @return Collection<int, Risk>
      */
     public function register(Event $event, array $filters = []): Collection
@@ -193,7 +193,7 @@ class RiskService
 
         Risk::query()->forEvent($event)->active()->byScore()->get()
             ->each(function (Risk $risk) use (&$cells) {
-                $cells[$risk->likelihood.'-'.$risk->impact][] = $risk;
+                $cells[$risk->likelihood . '-' . $risk->impact][] = $risk;
             });
 
         return $cells;
@@ -347,7 +347,7 @@ class RiskService
 
         $title = trim((string) ($data['title'] ?? ''));
         if ($title === '') {
-            $title = mb_substr(__('risk.control_task_prefix').' '.$risk->title, 0, TaskService::MAX_TITLE_LENGTH);
+            $title = mb_substr(__('risk.control_task_prefix') . ' ' . $risk->title, 0, TaskService::MAX_TITLE_LENGTH);
         }
 
         $assigneeId = $data['assignee_id'] ?? $this->validOwnerId($risk->event, $risk->owner_id);

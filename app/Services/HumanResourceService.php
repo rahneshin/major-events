@@ -7,6 +7,7 @@ namespace App\Services;
 use App\Enums\AccountType;
 use App\Enums\CommitteeRole;
 use App\Enums\EventRole;
+use App\Exceptions\LimitExceededException;
 use App\Models\AccountUpgrade;
 use App\Models\Committee;
 use App\Models\Event;
@@ -56,7 +57,7 @@ class HumanResourceService
     /**
      * @return array{status: 'invited'|'assigned'|'unchanged', invitation: ?EventInvitation, user: ?User, sms_sent: bool}
      *
-     * @throws \App\Exceptions\LimitExceededException
+     * @throws LimitExceededException
      * @throws InvalidArgumentException
      */
     public function enroll(
@@ -152,7 +153,7 @@ class HumanResourceService
      * پذیرش دعوت توسط کاربرِ واردشده.
      *
      * @throws InvalidArgumentException
-     * @throws \App\Exceptions\LimitExceededException
+     * @throws LimitExceededException
      */
     public function accept(EventInvitation $invitation, User $user): Event
     {
@@ -317,7 +318,7 @@ class HumanResourceService
 
     private function throttle(User $actor): void
     {
-        $key = 'event-enroll:'.$actor->id;
+        $key = 'event-enroll:' . $actor->id;
 
         if (RateLimiter::tooManyAttempts($key, self::ENROLLS_PER_HOUR)) {
             throw new InvalidArgumentException(__('hr.rate_limited'));
@@ -335,7 +336,7 @@ class HumanResourceService
         $text = __('hr.sms_assignment', ['committee' => $committee->name]);
         $post = trim((string) $post);
 
-        return $post !== '' ? $text.__('hr.sms_post', ['post' => $post]) : $text.'. ';
+        return $post !== '' ? $text . __('hr.sms_post', ['post' => $post]) : $text . '. ';
     }
 
     /**

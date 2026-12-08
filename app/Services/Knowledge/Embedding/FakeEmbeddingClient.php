@@ -37,7 +37,7 @@ final class FakeEmbeddingClient implements EmbeddingClient
 
         foreach ($matches[0] as $word) {
             $vector[crc32($word) % $dimensions] += 1.0;
-            $vector[crc32('s'.$word) % $dimensions] += 0.5;
+            $vector[crc32('s' . $word) % $dimensions] += 0.5;
         }
 
         $norm = sqrt(array_sum(array_map(fn (float $x) => $x * $x, $vector)));

@@ -63,8 +63,8 @@ class EventCompetitions extends Component
 
         $this->validate([
             'cTemplate' => ['required', 'string', 'max:40'],
-            'cName' => ['required', 'string', 'max:'.CompetitionService::MAX_NAME_LENGTH],
-            'cGender' => ['required', 'in:'.implode(',', array_column(CompetitionGender::cases(), 'value'))],
+            'cName' => ['required', 'string', 'max:' . CompetitionService::MAX_NAME_LENGTH],
+            'cGender' => ['required', 'in:' . implode(',', array_column(CompetitionGender::cases(), 'value'))],
             'cCapacity' => ['nullable', 'integer', 'min:2'],
         ], [], [
             'cTemplate' => __('competition.fields.template'),

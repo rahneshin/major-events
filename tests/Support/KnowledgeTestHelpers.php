@@ -9,6 +9,8 @@ use App\Services\Knowledge\KnowledgeSourceService;
 use App\Services\OrganizationService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 /**
  * Helper های تست Step 15 (پیشوند `kn_`). هر فایل تست آن را `require_once` می‌کند
@@ -22,7 +24,7 @@ function kn_xml(string $value): string
 /** @param  array<string, string>  $entries */
 function kn_zip(array $entries): string
 {
-    $path = sys_get_temp_dir().'/kn_'.bin2hex(random_bytes(8)).'.zip';
+    $path = sys_get_temp_dir() . '/kn_' . bin2hex(random_bytes(8)) . '.zip';
     $zip = new ZipArchive;
     $zip->open($path, ZipArchive::CREATE | ZipArchive::OVERWRITE);
 
@@ -42,7 +44,7 @@ function kn_docx_path(?array $blocks = null): string
 {
     $blocks ??= [
         ['h1', 'Chapter 1 Event Basics'],
-        ['p', 'Sponsorship and budget planning for the event. '.Str::random(12)],
+        ['p', 'Sponsorship and budget planning for the event. ' . Str::random(12)],
     ];
 
     $body = '';
@@ -53,11 +55,11 @@ function kn_docx_path(?array $blocks = null): string
             foreach ($value as $row) {
                 $cells = '';
                 foreach ($row as $cell) {
-                    $cells .= '<w:tc><w:p><w:r><w:t>'.kn_xml((string) $cell).'</w:t></w:r></w:p></w:tc>';
+                    $cells .= '<w:tc><w:p><w:r><w:t>' . kn_xml((string) $cell) . '</w:t></w:r></w:p></w:tc>';
                 }
-                $rows .= '<w:tr>'.$cells.'</w:tr>';
+                $rows .= '<w:tr>' . $cells . '</w:tr>';
             }
-            $body .= '<w:tbl>'.$rows.'</w:tbl>';
+            $body .= '<w:tbl>' . $rows . '</w:tbl>';
 
             continue;
         }
@@ -68,11 +70,11 @@ function kn_docx_path(?array $blocks = null): string
             default => '',
         };
 
-        $body .= '<w:p>'.$style.'<w:r><w:t xml:space="preserve">'.kn_xml((string) $value).'</w:t></w:r></w:p>';
+        $body .= '<w:p>' . $style . '<w:r><w:t xml:space="preserve">' . kn_xml((string) $value) . '</w:t></w:r></w:p>';
     }
 
     $xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-        .'<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'.$body.'</w:body></w:document>';
+        . '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' . $body . '</w:body></w:document>';
 
     return kn_zip(['word/document.xml' => $xml]);
 }
@@ -81,11 +83,11 @@ function kn_docx_path(?array $blocks = null): string
 function kn_pptx_path(array $slides): string
 {
     $ns = 'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" '
-        .'xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" '
-        .'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
-    $para = fn (string $t) => '<a:p><a:r><a:t>'.kn_xml($t).'</a:t></a:r></a:p>';
-    $shape = fn (string $type, array $lines) => '<p:sp><p:nvSpPr><p:cNvPr id="1" name="s"/><p:cNvSpPr/><p:nvPr><p:ph type="'.$type.'"/></p:nvPr></p:nvSpPr>'
-        .'<p:spPr/><p:txBody><a:bodyPr/>'.implode('', array_map($para, $lines)).'</p:txBody></p:sp>';
+        . 'xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" '
+        . 'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
+    $para = fn (string $t) => '<a:p><a:r><a:t>' . kn_xml($t) . '</a:t></a:r></a:p>';
+    $shape = fn (string $type, array $lines) => '<p:sp><p:nvSpPr><p:cNvPr id="1" name="s"/><p:cNvSpPr/><p:nvPr><p:ph type="' . $type . '"/></p:nvPr></p:nvSpPr>'
+        . '<p:spPr/><p:txBody><a:bodyPr/>' . implode('', array_map($para, $lines)) . '</p:txBody></p:sp>';
 
     $ids = '';
     $rels = '';
@@ -93,22 +95,22 @@ function kn_pptx_path(array $slides): string
 
     foreach (array_values($slides) as $i => $slide) {
         $n = $i + 1;
-        $ids .= '<p:sldId id="'.(255 + $n).'" r:id="rId'.$n.'"/>';
-        $rels .= '<Relationship Id="rId'.$n.'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide'.$n.'.xml"/>';
+        $ids .= '<p:sldId id="' . (255 + $n) . '" r:id="rId' . $n . '"/>';
+        $rels .= '<Relationship Id="rId' . $n . '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide' . $n . '.xml"/>';
 
-        $shapes = $shape('title', [$slide['title']]).$shape('body', $slide['body'] ?? []);
-        $entries["ppt/slides/slide{$n}.xml"] = '<?xml version="1.0" encoding="UTF-8"?><p:sld '.$ns.'><p:cSld><p:spTree>'.$shapes.'</p:spTree></p:cSld></p:sld>';
+        $shapes = $shape('title', [$slide['title']]) . $shape('body', $slide['body'] ?? []);
+        $entries["ppt/slides/slide{$n}.xml"] = '<?xml version="1.0" encoding="UTF-8"?><p:sld ' . $ns . '><p:cSld><p:spTree>' . $shapes . '</p:spTree></p:cSld></p:sld>';
 
         if (isset($slide['notes'])) {
             $entries["ppt/slides/_rels/slide{$n}.xml.rels"] = '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
-                .'<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/notesSlide" Target="../notesSlides/notesSlide'.$n.'.xml"/></Relationships>';
-            $entries["ppt/notesSlides/notesSlide{$n}.xml"] = '<?xml version="1.0" encoding="UTF-8"?><p:notes '.$ns.'><p:cSld><p:spTree>'
-                .$shape('body', [$slide['notes']]).'</p:spTree></p:cSld></p:notes>';
+                . '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/notesSlide" Target="../notesSlides/notesSlide' . $n . '.xml"/></Relationships>';
+            $entries["ppt/notesSlides/notesSlide{$n}.xml"] = '<?xml version="1.0" encoding="UTF-8"?><p:notes ' . $ns . '><p:cSld><p:spTree>'
+                . $shape('body', [$slide['notes']]) . '</p:spTree></p:cSld></p:notes>';
         }
     }
 
-    $entries['ppt/presentation.xml'] = '<?xml version="1.0" encoding="UTF-8"?><p:presentation '.$ns.'><p:sldIdLst>'.$ids.'</p:sldIdLst></p:presentation>';
-    $entries['ppt/_rels/presentation.xml.rels'] = '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'.$rels.'</Relationships>';
+    $entries['ppt/presentation.xml'] = '<?xml version="1.0" encoding="UTF-8"?><p:presentation ' . $ns . '><p:sldIdLst>' . $ids . '</p:sldIdLst></p:presentation>';
+    $entries['ppt/_rels/presentation.xml.rels'] = '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' . $rels . '</Relationships>';
 
     return kn_zip($entries);
 }
@@ -116,7 +118,7 @@ function kn_pptx_path(array $slides): string
 /** @param  array<string, list<list<mixed>>>  $sheets */
 function kn_xlsx_path(array $sheets): string
 {
-    $spreadsheet = new \PhpOffice\PhpSpreadsheet\Spreadsheet;
+    $spreadsheet = new Spreadsheet;
     $index = 0;
 
     foreach ($sheets as $title => $rows) {
@@ -126,15 +128,15 @@ function kn_xlsx_path(array $sheets): string
         $index++;
     }
 
-    $path = sys_get_temp_dir().'/kn_'.bin2hex(random_bytes(8)).'.xlsx';
-    (new \PhpOffice\PhpSpreadsheet\Writer\Xlsx($spreadsheet))->save($path);
+    $path = sys_get_temp_dir() . '/kn_' . bin2hex(random_bytes(8)) . '.xlsx';
+    (new Xlsx($spreadsheet))->save($path);
 
     return $path;
 }
 
 function kn_text_path(string $content, string $extension = 'txt'): string
 {
-    $path = sys_get_temp_dir().'/kn_'.bin2hex(random_bytes(8)).'.'.$extension;
+    $path = sys_get_temp_dir() . '/kn_' . bin2hex(random_bytes(8)) . '.' . $extension;
     file_put_contents($path, $content);
 
     return $path;

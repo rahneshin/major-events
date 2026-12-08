@@ -14,7 +14,7 @@ enum CompetitionStatus: string
 
     public function label(): string
     {
-        return __('competition.status.'.$this->value);
+        return __('competition.status.' . $this->value);
     }
 
     /** نتیجه فقط در این وضعیت‌ها ثبت می‌شود (Step 12C). */

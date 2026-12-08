@@ -2,6 +2,8 @@
 
 use App\Enums\AccountType;
 use App\Exceptions\LimitExceededException;
+use App\Livewire\Account\AccountPage;
+use App\Livewire\Auth\SelectAccountType;
 use App\Models\AccountUpgrade;
 use App\Models\User;
 use App\Services\EntitlementService;
@@ -65,7 +67,7 @@ it('lets user select account type on onboarding', function () {
     $user = User::factory()->withoutAccountType()->create();
 
     Livewire::actingAs($user)
-        ->test(\App\Livewire\Auth\SelectAccountType::class)
+        ->test(SelectAccountType::class)
         ->call('select', 'individual')
         ->call('save')
         ->assertRedirect(route('home'));
@@ -80,7 +82,7 @@ it('upgrades individual to organizational from account page', function () {
     $user = User::factory()->individual()->create();
 
     Livewire::actingAs($user)
-        ->test(\App\Livewire\Account\AccountPage::class)
+        ->test(AccountPage::class)
         ->call('upgrade');
 
     $user->refresh();

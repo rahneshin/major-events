@@ -2,8 +2,8 @@
 
 namespace App\Support;
 
-use Hekmatinasser\Verta\Verta;
 use Carbon\CarbonInterface;
+use Hekmatinasser\Verta\Verta;
 use Illuminate\Support\Carbon;
 
 class Jalali
@@ -106,9 +106,9 @@ class Jalali
         }
 
         [$y, $m, $d] = self::parts($date);
-        $text = (self::ORDINALS[$d] ?? (string) $d).' '.(self::MONTHS[$m] ?? (string) $m);
+        $text = (self::ORDINALS[$d] ?? (string) $d) . ' ' . (self::MONTHS[$m] ?? (string) $m);
 
-        return $withYear ? $text.' '.PhoneNumber::toPersianDigits((string) $y) : $text;
+        return $withYear ? $text . ' ' . PhoneNumber::toPersianDigits((string) $y) : $text;
     }
 
     /**
@@ -128,10 +128,10 @@ class Jalali
         [$y2] = self::parts($to);
 
         if ($y1 === $y2) {
-            return self::long($from, false).' تا '.self::long($to);
+            return self::long($from, false) . ' تا ' . self::long($to);
         }
 
-        return self::long($from).' تا '.self::long($to);
+        return self::long($from) . ' تا ' . self::long($to);
     }
 
     /**
@@ -139,8 +139,8 @@ class Jalali
      */
     public static function stamp(CarbonInterface|string|null $date, ?string $by = null, string $verb = 'ثبت شده'): string
     {
-        $text = $verb.' در تاریخ '.(self::long($date) ?? '—');
+        $text = $verb . ' در تاریخ ' . (self::long($date) ?? '—');
 
-        return $by !== null && $by !== '' ? $text.' توسط '.$by : $text;
+        return $by !== null && $by !== '' ? $text . ' توسط ' . $by : $text;
     }
 }

@@ -43,8 +43,8 @@ final class TermMatcher
         $core = $prefix ? substr($term, 0, -1) : $term;
 
         return self::$compiled[$term] = '/(?<![\p{L}\p{N}])'
-            .preg_quote($core, '/')
-            .($prefix ? '' : '(?![\p{L}\p{N}])')
-            .'/iu';
+            . preg_quote($core, '/')
+            . ($prefix ? '' : '(?![\p{L}\p{N}])')
+            . '/iu';
     }
 }

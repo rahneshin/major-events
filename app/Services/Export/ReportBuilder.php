@@ -5,18 +5,23 @@ declare(strict_types=1);
 namespace App\Services\Export;
 
 use App\Enums\ExportReportType;
+use App\Enums\RiskLevel;
+use App\Enums\TaskStatus;
+use App\Models\BudgetLine;
 use App\Models\Committee;
+use App\Models\Competition;
 use App\Models\Event;
 use App\Models\Milestone;
-use App\Models\Competition;
 use App\Models\SportMatch;
 use App\Models\Task;
+use App\Models\Transaction;
 use App\Models\User;
 use App\Services\BudgetService;
 use App\Services\EntitlementService;
 use App\Services\RiskService;
 use App\Support\Export\Report;
 use App\Support\Export\ReportSection;
+use App\Support\Jalali;
 use App\Support\Money;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\Storage;
@@ -131,7 +136,7 @@ class ReportBuilder
 
     private function date(?CarbonInterface $date): string
     {
-        return $date === null ? '—' : fa_num(\App\Support\Jalali::format($date));   
+        return $date === null ? '—' : fa_num(Jalali::format($date));
     }
 
     private function dash(?string $value): string
@@ -164,7 +169,7 @@ class ReportBuilder
 
     private function percent(int|float|null $value): string
     {
-        return $value === null ? '—' : fa_num(rtrim(rtrim(number_format((float) $value, 1, '.', ''), '0'), '.')).'٪';
+        return $value === null ? '—' : fa_num(rtrim(rtrim(number_format((float) $value, 1, '.', ''), '0'), '.')) . '٪';
     }
 
     // --------------------------------------------------------------- program
@@ -194,7 +199,7 @@ class ReportBuilder
             $this->dash($goal->title),
             $this->dash($goal->smart_measure),
             $goal->target_value !== null && $goal->target_value !== ''
-                ? fa_num(trim($goal->target_value.' '.($goal->unit ?? '')))
+                ? fa_num(trim($goal->target_value . ' ' . ($goal->unit ?? '')))
                 : '—',
         ])->values()->all();
         $sections[] = new ReportSection(
@@ -284,7 +289,7 @@ class ReportBuilder
                 $this->dash($match->stage?->competition?->name),
                 $this->dash($match->stage?->name),
                 fa_num((int) $match->round),
-                $this->date($match->scheduled_at).' '.fa_num($match->scheduled_at?->format('H:i') ?? ''),
+                $this->date($match->scheduled_at) . ' ' . fa_num($match->scheduled_at?->format('H:i') ?? ''),
                 $this->dash($match->court),
                 $match->a?->name ?? __('export.tbd'),
                 $match->b?->name ?? __('export.tbd'),
@@ -326,14 +331,14 @@ class ReportBuilder
         $counts = Task::query()->where('event_id', $event->id)->selectRaw('status, count(*) as c')->groupBy('status')->pluck('c', 'status');
 
         $summary = [];
-        foreach (\App\Enums\TaskStatus::cases() as $status) {
+        foreach (TaskStatus::cases() as $status) {
             $summary[] = [$status->label(), fa_num((int) ($counts[$status->value] ?? 0))];
         }
         $summary[] = [__('export.tasks.total'), fa_num((int) $counts->sum())];
 
         $rows = $tasks->values()->map(fn (Task $task, int $index): array => [
             fa_num($index + 1),
-            ($task->parent_id !== null ? '↳ ' : '').$task->title,
+            ($task->parent_id !== null ? '↳ ' : '') . $task->title,
             $this->dash($task->committee?->name),
             $task->assignee !== null ? person_name($task->assignee) : '—',
             $this->dash($task->phase?->label()),
@@ -365,7 +370,7 @@ class ReportBuilder
         $lines = $this->budget->lines($event);
         $totals = $this->budget->totals($event, $lines);
         $unitLabel = Money::unitLabel($unit);
-        $detailed = $actor->can('manage', [\App\Models\BudgetLine::class, $event]);
+        $detailed = $actor->can('manage', [BudgetLine::class, $event]);
 
         $col = [__('export.col.item'), __('export.col.value')];
 
@@ -382,7 +387,7 @@ class ReportBuilder
 
         $sections = [
             new ReportSection(
-                __('export.budget.summary').' ('.$unitLabel.')',
+                __('export.budget.summary') . ' (' . $unitLabel . ')',
                 $col,
                 $summary,
                 numericColumns: [1],
@@ -410,7 +415,7 @@ class ReportBuilder
 
         if ($byCategory !== []) {
             $sections[] = new ReportSection(
-                __('export.budget.by_category').' ('.$unitLabel.')',
+                __('export.budget.by_category') . ' (' . $unitLabel . ')',
                 [__('export.col.category'), __('export.col.type'), __('export.col.planned'), __('export.col.actual'), __('export.col.diff')],
                 $byCategory,
                 numericColumns: [2, 3, 4],
@@ -440,7 +445,7 @@ class ReportBuilder
         ])->values()->all();
 
         $sections[] = new ReportSection(
-            __('export.budget.lines').' ('.$unitLabel.')',
+            __('export.budget.lines') . ' (' . $unitLabel . ')',
             [
                 __('export.col.type'), __('export.col.category'), __('export.col.title'), __('export.col.committee'),
                 __('export.col.planned'), __('export.col.actual'), __('export.col.diff'), __('export.col.assumption'),
@@ -451,7 +456,7 @@ class ReportBuilder
         );
 
         $txLimit = $this->maxRows();
-        $txTotal = \App\Models\Transaction::query()
+        $txTotal = Transaction::query()
             ->whereHas('line', fn ($q) => $q->where('event_id', $event->id))
             ->count();
 
@@ -465,7 +470,7 @@ class ReportBuilder
         ])->values()->all();
 
         $sections[] = new ReportSection(
-            __('export.budget.transactions').' ('.$unitLabel.')',
+            __('export.budget.transactions') . ' (' . $unitLabel . ')',
             [
                 __('export.col.date'), __('export.col.line'), __('export.col.type'),
                 __('export.col.amount'), __('export.col.description'), __('export.col.recorded_by'),
@@ -487,7 +492,7 @@ class ReportBuilder
         $summary = $this->risks->summary($event);
 
         $levels = [];
-        foreach (\App\Enums\RiskLevel::cases() as $level) {
+        foreach (RiskLevel::cases() as $level) {
             $levels[] = [$level->label(), fa_num((int) ($summary['by_level'][$level->value] ?? 0))];
         }
         $levels[] = [__('export.risks.review_overdue'), fa_num((int) $summary['review_overdue'])];

@@ -145,6 +145,7 @@ final class CourtScheduler
 
                     if ($block === null) {
                         $court = $name;
+
                         break;
                     }
 
@@ -190,12 +191,12 @@ final class CourtScheduler
         /** @var DateTimeZone $tz */
         $tz = $o['tz'];
 
-        $day = (new DateTimeImmutable('@'.$t))->setTimezone($tz)->setTime(0, 0);
+        $day = (new DateTimeImmutable('@' . $t))->setTimezone($tz)->setTime(0, 0);
         $offset = (int) $base->diff($day)->days;
         $step = $o['step_minutes'] * 60;
 
         for ($i = 0; $offset + $i < $o['max_days']; $i++) {
-            $date = $day->modify('+'.$i.' days');
+            $date = $day->modify('+' . $i . ' days');
 
             if (in_array((int) $date->format('N'), $o['off_weekdays'], true)) {
                 continue;

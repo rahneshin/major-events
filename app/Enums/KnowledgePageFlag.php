@@ -13,7 +13,7 @@ enum KnowledgePageFlag: string
 
     public function label(): string
     {
-        return __('knowledge.flag.'.$this->value);
+        return __('knowledge.flag.' . $this->value);
     }
 
     public function badgeColor(): string

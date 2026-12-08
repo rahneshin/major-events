@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Livewire\App;
 
-use App\Models\Committee;
 use App\Exceptions\LimitExceededException;
+use App\Models\Committee;
 use App\Models\Event;
 use App\Models\EventInvitation;
 use App\Services\DashboardService;

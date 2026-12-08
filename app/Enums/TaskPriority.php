@@ -13,7 +13,7 @@ enum TaskPriority: string
 
     public function label(): string
     {
-        return __('task.priority.'.$this->value);
+        return __('task.priority.' . $this->value);
     }
 
     /**

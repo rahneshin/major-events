@@ -196,16 +196,16 @@ class OtpService
 
     private function phoneLimiterKey(string $phone): string
     {
-        return 'otp-phone:'.$phone;
+        return 'otp-phone:' . $phone;
     }
 
     private function phoneHourlyLimiterKey(string $phone): string
     {
-        return 'otp-phone-hourly:'.$phone;
+        return 'otp-phone-hourly:' . $phone;
     }
 
     private function ipLimiterKey(string $ip): string
     {
-        return 'otp-ip:'.$ip;
+        return 'otp-ip:' . $ip;
     }
 }

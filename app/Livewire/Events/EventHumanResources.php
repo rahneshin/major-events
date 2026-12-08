@@ -321,7 +321,7 @@ class EventHumanResources extends Component
                 ->where('expires_at', '>', now())
                 ->get(),
             'canManage' => Auth::user()->can('manageMembers', $this->event),
-            'assignableRoles' => \App\Services\HumanResourceService::ASSIGNABLE_ROLES,
+            'assignableRoles' => HumanResourceService::ASSIGNABLE_ROLES,
         ]);
     }
 

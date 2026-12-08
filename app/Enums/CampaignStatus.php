@@ -13,7 +13,7 @@ enum CampaignStatus: string
 
     public function label(): string
     {
-        return __('marketing.status.'.$this->value);
+        return __('marketing.status.' . $this->value);
     }
 
     public function isOpen(): bool

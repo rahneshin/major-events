@@ -9,7 +9,9 @@ use App\Enums\CompetitorStatus;
 use App\Enums\StageFormat;
 use App\Enums\StageStatus;
 use App\Models\Competition;
+use App\Models\Competitor;
 use App\Models\Stage;
+use App\Models\StageEntry;
 use App\Models\User;
 use App\Services\Competitions\Engine\BracketGenerator;
 use App\Services\Competitions\Engine\DrawEngine;
@@ -238,7 +240,7 @@ class DrawService
     // ---------------------------------------------------------------- helpers
 
     /**
-     * @param  Collection<int, \App\Models\StageEntry>  $entries
+     * @param  Collection<int, StageEntry>  $entries
      */
     private function generateRoundRobin(Stage $stage, Collection $entries): int
     {
@@ -271,7 +273,7 @@ class DrawService
     /**
      * لیگ دوره‌ای داخل هر گروه (شماره‌ی دور برای هر گروه از ۱) + جدول حذفیِ بعدی با خانه‌های «منبع‌دار».
      *
-     * @param  Collection<int, \App\Models\StageEntry>  $entries
+     * @param  Collection<int, StageEntry>  $entries
      */
     private function generateGroups(Stage $stage, Collection $entries): int
     {
@@ -322,7 +324,7 @@ class DrawService
     }
 
     /**
-     * @param  Collection<int, \App\Models\StageEntry>  $entries
+     * @param  Collection<int, StageEntry>  $entries
      */
     private function generateSingleElim(Stage $stage, Collection $entries): int
     {
@@ -434,7 +436,7 @@ class DrawService
     }
 
     /**
-     * @return \Illuminate\Support\Collection<int, \App\Models\Competitor>
+     * @return \Illuminate\Support\Collection<int, Competitor>
      */
     private function eligible(Competition $competition): \Illuminate\Support\Collection
     {

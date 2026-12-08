@@ -15,11 +15,11 @@ use App\Models\GeneratedExport;
 use App\Models\Risk;
 use App\Models\Task;
 use App\Models\User;
-use App\Services\Export\ReportBuilder;
 use App\Services\Export\Renderers\DocxRenderer;
 use App\Services\Export\Renderers\PdfRenderer;
 use App\Services\Export\Renderers\ReportRenderer;
 use App\Services\Export\Renderers\XlsxRenderer;
+use App\Services\Export\ReportBuilder;
 use App\Support\Money;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
@@ -170,7 +170,7 @@ class ExportService
             $binary = $this->renderer($export->format)->render($report);
 
             $path = trim((string) config('exports.directory', 'exports'), '/')
-                .'/'.$event->uuid.'/'.$export->uuid.'.'.$export->format->extension();
+                . '/' . $event->uuid . '/' . $export->uuid . '.' . $export->format->extension();
 
             Storage::disk($export->disk)->put($path, $binary);
 
@@ -205,11 +205,11 @@ class ExportService
 
     private function filename(Event $event, ExportReportType $type, ExportFormat $format): string
     {
-        $base = $type->label().' - '.$event->title;
+        $base = $type->label() . ' - ' . $event->title;
         $base = preg_replace('/[\\\\\/:*?"<>|\x00-\x1F]+/u', ' ', $base) ?? $base;
         $base = trim(preg_replace('/\s+/u', ' ', $base) ?? $base);
 
-        return mb_substr($base, 0, 80).'.'.$format->extension();
+        return mb_substr($base, 0, 80) . '.' . $format->extension();
     }
 
     // -------------------------------------------------------------- download
