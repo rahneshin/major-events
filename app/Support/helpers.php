@@ -1,8 +1,10 @@
 <?php
 
+use App\Models\User;
 use App\Services\EntitlementService;
 use App\Support\Jalali;
 use App\Support\PhoneNumber;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\Auth;
 
 if (! function_exists('fa_num')) {
@@ -20,7 +22,7 @@ if (! function_exists('fa_num')) {
 }
 
 if (! function_exists('fa_date')) {
-    function fa_date(\Carbon\CarbonInterface|string|null $date, string $format = 'Y/m/d'): ?string
+    function fa_date(CarbonInterface|string|null $date, string $format = 'Y/m/d'): ?string
     {
         return Jalali::format($date, $format);
     }
@@ -28,7 +30,7 @@ if (! function_exists('fa_date')) {
 
 if (! function_exists('jalali_long')) {
     /** «نهم تیر ۱۴۰۵» (ارقام فارسی، بدون ساعت) */
-    function jalali_long(\Carbon\CarbonInterface|string|null $date, bool $withYear = true): string
+    function jalali_long(CarbonInterface|string|null $date, bool $withYear = true): string
     {
         return fa_num(Jalali::long($date, $withYear) ?? '—');
     }
@@ -36,14 +38,14 @@ if (! function_exists('jalali_long')) {
 
 if (! function_exists('jalali_range')) {
     /** «نهم تیر تا هفتم آبان ۱۴۰۵» */
-    function jalali_range(\Carbon\CarbonInterface|string|null $from, \Carbon\CarbonInterface|string|null $to = null): string
+    function jalali_range(CarbonInterface|string|null $from, CarbonInterface|string|null $to = null): string
     {
         return fa_num(Jalali::range($from, $to) ?? '—');
     }
 }
 
 if (! function_exists('person_name')) {
-    function person_name(?\App\Models\User $user): string
+    function person_name(?User $user): string
     {
         if ($user === null) {
             return 'کاربر حذف‌شده';
@@ -64,7 +66,7 @@ if (! function_exists('feature')) {
     /**
      * Check whether the authenticated user (or given user) has a plan feature.
      */
-    function feature(string $feature, ?\App\Models\User $user = null): bool
+    function feature(string $feature, ?User $user = null): bool
     {
         $user ??= Auth::user();
 
@@ -80,7 +82,7 @@ if (! function_exists('limit_reached')) {
     /**
      * True when current usage has reached or exceeded the plan limit.
      */
-    function limit_reached(string $key, int $currentUsage, ?\App\Models\User $user = null): bool
+    function limit_reached(string $key, int $currentUsage, ?User $user = null): bool
     {
         $user ??= Auth::user();
 

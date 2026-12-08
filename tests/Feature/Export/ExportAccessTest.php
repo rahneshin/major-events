@@ -1,6 +1,6 @@
 <?php
 
-require_once __DIR__.'/../../Support/ExportTestHelpers.php';
+require_once __DIR__ . '/../../Support/ExportTestHelpers.php';
 
 use App\Enums\EventRole;
 use App\Enums\ExportFormat;
@@ -61,7 +61,7 @@ it('serves the file through a signed link to its owner only', function () {
     $this->actingAs($owner)->get(route('exports.download', ['export' => $export->uuid]))->assertForbidden();
 
     // امضای دستکاری‌شده
-    $this->actingAs($owner)->get($url.'x')->assertForbidden();
+    $this->actingAs($owner)->get($url . 'x')->assertForbidden();
 
 });
 

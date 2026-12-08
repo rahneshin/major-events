@@ -588,7 +588,7 @@ class SponsorshipService
 
     /**
      * @param  array{sponsor_id?: ?int, status?: ?string, overdue?: bool}  $filters
-     *                                                                                status: 'open' (default) | 'all' | a DeliverableStatus value
+     *                                                                               status: 'open' (default) | 'all' | a DeliverableStatus value
      * @return Collection<int, SponsorDeliverable>
      */
     public function deliverables(Event $event, array $filters = []): Collection
@@ -640,7 +640,7 @@ class SponsorshipService
             ]));
         }
 
-        $path = $file->store('sponsor-evidence/'.$event->id, 'local');
+        $path = $file->store('sponsor-evidence/' . $event->id, 'local');
 
         if (! is_string($path)) {
             throw new InvalidArgumentException(__('sponsorship.evidence_store_failed'));
@@ -694,7 +694,7 @@ class SponsorshipService
         $title = trim((string) ($data['title'] ?? ''));
         if ($title === '') {
             $title = mb_substr(
-                __('sponsorship.task_prefix').' '.($deliverable->sponsor?->name ?? '').' — '.$deliverable->commitment,
+                __('sponsorship.task_prefix') . ' ' . ($deliverable->sponsor?->name ?? '') . ' — ' . $deliverable->commitment,
                 0,
                 TaskService::MAX_TITLE_LENGTH,
             );

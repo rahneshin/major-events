@@ -214,13 +214,13 @@ class EventTasks extends Component
         }
 
         $this->validate([
-            'title' => ['required', 'string', 'max:'.TaskService::MAX_TITLE_LENGTH],
+            'title' => ['required', 'string', 'max:' . TaskService::MAX_TITLE_LENGTH],
             'description' => ['nullable', 'string', 'max:5000'],
             'committeeId' => ['nullable', 'integer'],
             'assigneeId' => ['nullable', 'integer'],
-            'phase' => ['required', 'in:'.implode(',', array_column(TaskPhase::cases(), 'value'))],
-            'module' => ['required', 'in:'.implode(',', array_column(TaskModule::cases(), 'value'))],
-            'priority' => ['required', 'in:'.implode(',', array_column(TaskPriority::cases(), 'value'))],
+            'phase' => ['required', 'in:' . implode(',', array_column(TaskPhase::cases(), 'value'))],
+            'module' => ['required', 'in:' . implode(',', array_column(TaskModule::cases(), 'value'))],
+            'priority' => ['required', 'in:' . implode(',', array_column(TaskPriority::cases(), 'value'))],
             'startAt' => ['nullable', 'string', 'max:20'],
             'dueAt' => ['nullable', 'string', 'max:20'],
             'hours' => ['nullable', 'numeric', 'min:0', 'max:9999.99'],
@@ -440,7 +440,7 @@ class EventTasks extends Component
         $this->authorize('attach', $task);
 
         $this->validate([
-            'attachment' => ['required', 'file', 'max:'.(int) config('tasks.attachments.max_kb', 5120)],
+            'attachment' => ['required', 'file', 'max:' . (int) config('tasks.attachments.max_kb', 5120)],
         ], [], ['attachment' => __('task.ui.attachment')]);
 
         try {
@@ -495,7 +495,7 @@ class EventTasks extends Component
         $this->clearMessages();
 
         $this->validate([
-            'msTitle' => ['required', 'string', 'max:'.MilestoneService::MAX_TITLE_LENGTH],
+            'msTitle' => ['required', 'string', 'max:' . MilestoneService::MAX_TITLE_LENGTH],
             'msDescription' => ['nullable', 'string', 'max:2000'],
             'msDue' => ['nullable', 'string', 'max:20'],
         ], [], ['msTitle' => __('task.ui.f_title')]);
@@ -753,7 +753,7 @@ class EventTasks extends Component
 
         $search = trim($this->fSearch);
         if ($search !== '') {
-            $q->where('title', 'like', '%'.addcslashes($search, '%_\\').'%');
+            $q->where('title', 'like', '%' . addcslashes($search, '%_\\') . '%');
         }
 
         return $q;

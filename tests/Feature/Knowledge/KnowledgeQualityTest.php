@@ -1,6 +1,6 @@
 <?php
 
-require_once __DIR__.'/../../Support/KnowledgeTestHelpers.php';
+require_once __DIR__ . '/../../Support/KnowledgeTestHelpers.php';
 
 use App\Models\KnowledgeSource;
 use App\Services\Knowledge\Extraction\ExtractedPage;
@@ -25,7 +25,7 @@ it('flags off-topic pages such as ECG slides', function () {
 it('flags outdated pages only when the newest year is older than the threshold', function () {
     $flagger = app(QualityFlagger::class);
     $old = $flagger->flag(kn_page('Attendance', 'In 2008 the tournament had many sponsors and spectators.'), new KnowledgeSource);
-    $mixed = $flagger->flag(kn_page('Trend', 'From 2008 to '.now()->year.' the event sponsors grew a lot.'), new KnowledgeSource);
+    $mixed = $flagger->flag(kn_page('Trend', 'From 2008 to ' . now()->year . ' the event sponsors grew a lot.'), new KnowledgeSource);
 
     expect($old)->toHaveKey('outdated')
         ->and($old['outdated']['years'])->toBe([2008])

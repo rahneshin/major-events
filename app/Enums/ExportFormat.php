@@ -16,7 +16,7 @@ enum ExportFormat: string
 
     public function label(): string
     {
-        return __('export.format.'.$this->value);
+        return __('export.format.' . $this->value);
     }
 
     public function extension(): string

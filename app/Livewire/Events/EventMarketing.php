@@ -15,6 +15,7 @@ use App\Models\Event;
 use App\Services\MarketingService;
 use App\Support\Jalali;
 use App\Support\PhoneNumber;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use InvalidArgumentException;
 use Livewire\Component;
@@ -100,10 +101,10 @@ class EventMarketing extends Component
 
         $this->validate([
             'mSegments' => ['nullable', 'string', 'max:2000'],
-            'mPositioning' => ['nullable', 'string', 'max:'.MarketingService::MAX_TEXT_LENGTH],
-            'mMessage' => ['nullable', 'string', 'max:'.MarketingService::MAX_TEXT_LENGTH],
+            'mPositioning' => ['nullable', 'string', 'max:' . MarketingService::MAX_TEXT_LENGTH],
+            'mMessage' => ['nullable', 'string', 'max:' . MarketingService::MAX_TEXT_LENGTH],
             'mChannels' => ['array'],
-            'mChannels.*' => ['in:'.implode(',', CampaignChannel::values())],
+            'mChannels.*' => ['in:' . implode(',', CampaignChannel::values())],
         ], [], [
             'mSegments' => __('marketing.fields.target_segments'),
             'mPositioning' => __('marketing.fields.positioning'),
@@ -169,15 +170,15 @@ class EventMarketing extends Component
         $this->clearMessages();
 
         $this->validate([
-            'iTitle' => ['required', 'string', 'max:'.MarketingService::MAX_TITLE_LENGTH],
-            'iPhase' => ['required', 'in:'.implode(',', array_column(TaskPhase::cases(), 'value'))],
-            'iChannel' => ['required', 'in:'.implode(',', CampaignChannel::values())],
+            'iTitle' => ['required', 'string', 'max:' . MarketingService::MAX_TITLE_LENGTH],
+            'iPhase' => ['required', 'in:' . implode(',', array_column(TaskPhase::cases(), 'value'))],
+            'iChannel' => ['required', 'in:' . implode(',', CampaignChannel::values())],
             'iDate' => ['nullable', 'string', 'max:20'],
             'iTime' => ['nullable', 'string', 'max:5'],
             'iOwnerId' => ['nullable', 'string'],
-            'iMetric' => ['nullable', 'in:'.implode(',', array_column(KpiMetric::cases(), 'value'))],
+            'iMetric' => ['nullable', 'in:' . implode(',', array_column(KpiMetric::cases(), 'value'))],
             'iTarget' => ['nullable', 'string', 'max:15'],
-            'iNotes' => ['nullable', 'string', 'max:'.MarketingService::MAX_TEXT_LENGTH],
+            'iNotes' => ['nullable', 'string', 'max:' . MarketingService::MAX_TEXT_LENGTH],
         ], [], [
             'iTitle' => __('marketing.fields.title'),
             'iPhase' => __('marketing.fields.phase'),
@@ -359,7 +360,7 @@ class EventMarketing extends Component
     /**
      * تاریخ (شمسی/ISO) + ساعت «HH:MM» اختیاری ← Carbon؛ بدون تاریخ ← null؛ نامعتبر ← false.
      */
-    private function parsePublishAt(): \Illuminate\Support\Carbon|false|null
+    private function parsePublishAt(): Carbon|false|null
     {
         if (trim($this->iDate) === '') {
             return null;

@@ -58,7 +58,7 @@ class Organization extends Model
         $i = 1;
 
         while (static::withTrashed()->where('slug', $slug)->exists()) {
-            $slug = $base.'-'.$i;
+            $slug = $base . '-' . $i;
             $i++;
         }
 

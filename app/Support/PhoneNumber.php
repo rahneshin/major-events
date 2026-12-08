@@ -30,7 +30,7 @@ class PhoneNumber
             return null;
         }
 
-        return '+98'.$phone;
+        return '+98' . $phone;
     }
 
     public static function isValid(?string $phone): bool
@@ -49,9 +49,9 @@ class PhoneNumber
             return null;
         }
 
-        $local = '0'.substr($normalized, 3); // 09xxxxxxxxx
+        $local = '0' . substr($normalized, 3); // 09xxxxxxxxx
 
-        return substr($local, 0, 4).' '.substr($local, 4, 3).' '.substr($local, 7);
+        return substr($local, 0, 4) . ' ' . substr($local, 4, 3) . ' ' . substr($local, 7);
     }
 
     public static function toLatinDigits(string $value): string

@@ -3,9 +3,15 @@
 use App\Enums\EventRole;
 use App\Enums\EventType;
 use App\Models\Event;
+use App\Models\Sponsor;
+use App\Models\SponsorDeliverable;
+use App\Models\SponsorshipAsset;
 use App\Models\Task;
 use App\Models\User;
+use App\Services\SponsorshipService;
 use App\Services\TaskService;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /*
@@ -20,7 +26,7 @@ use Tests\TestCase;
 */
 
 pest()->extend(TestCase::class)
-    ->use(Illuminate\Foundation\Testing\RefreshDatabase::class)
+    ->use(RefreshDatabase::class)
     ->in('Feature');
 
 /*
@@ -62,7 +68,7 @@ function tk_event(User $owner): Event
 {
     return Event::query()->create([
         'created_by' => $owner->id,
-        'title' => 'رویداد '.fake()->unique()->numerify('####'),
+        'title' => 'رویداد ' . fake()->unique()->numerify('####'),
         'event_type' => EventType::Local,
         'scale' => 'small',
         'status' => 'draft',
@@ -84,7 +90,7 @@ function tk_join(Event $event, User $user, EventRole $role = EventRole::Member):
 function tk_task(Event $event, User $actor, array $data = []): Task
 {
     return app(TaskService::class)->create($event, $actor, array_merge([
-        'title' => 'وظیفه '.fake()->unique()->numerify('####'),
+        'title' => 'وظیفه ' . fake()->unique()->numerify('####'),
     ], $data));
 }
 
@@ -95,7 +101,7 @@ function tk_blocked(callable $action): void
 {
     try {
         $action();
-    } catch (\Illuminate\Database\Eloquent\ModelNotFoundException|\Symfony\Component\HttpKernel\Exception\NotFoundHttpException) {
+    } catch (ModelNotFoundException|\Symfony\Component\HttpKernel\Exception\NotFoundHttpException) {
         // expected
     }
 
@@ -111,18 +117,18 @@ function tk_blocked(callable $action): void
 |
 */
 
-function sp_service(): \App\Services\SponsorshipService
+function sp_service(): SponsorshipService
 {
-    return app(\App\Services\SponsorshipService::class);
+    return app(SponsorshipService::class);
 }
 
 /**
  * @param  array<string, mixed>  $data
  */
-function sp_sponsor(Event $event, User $actor, array $data = []): \App\Models\Sponsor
+function sp_sponsor(Event $event, User $actor, array $data = []): Sponsor
 {
     return sp_service()->createSponsor($event, $actor, array_merge([
-        'name' => 'اسپانسر '.fake()->unique()->numerify('###'),
+        'name' => 'اسپانسر ' . fake()->unique()->numerify('###'),
         'category' => 'banking',
         'cash_value' => 1_000_000,
         'in_kind_value' => 500_000,
@@ -132,10 +138,10 @@ function sp_sponsor(Event $event, User $actor, array $data = []): \App\Models\Sp
 /**
  * @param  array<string, mixed>  $data
  */
-function sp_asset(Event $event, User $actor, array $data = []): \App\Models\SponsorshipAsset
+function sp_asset(Event $event, User $actor, array $data = []): SponsorshipAsset
 {
     return sp_service()->createAsset($event, $actor, array_merge([
-        'name' => 'بنر '.fake()->unique()->numerify('###'),
+        'name' => 'بنر ' . fake()->unique()->numerify('###'),
         'type' => 'signage',
         'inventory' => 3,
         'price' => 200_000,
@@ -145,7 +151,7 @@ function sp_asset(Event $event, User $actor, array $data = []): \App\Models\Spon
 /**
  * @param  array<string, mixed>  $data
  */
-function sp_deliverable(\App\Models\Sponsor $sponsor, User $actor, array $data = []): \App\Models\SponsorDeliverable
+function sp_deliverable(Sponsor $sponsor, User $actor, array $data = []): SponsorDeliverable
 {
     return sp_service()->addDeliverable($sponsor, $actor, array_merge([
         'commitment' => 'نصب بنر در ورودی',

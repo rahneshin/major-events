@@ -14,6 +14,6 @@ enum KnowledgePageKind: string
 
     public function label(): string
     {
-        return __('knowledge.kind.'.$this->value);
+        return __('knowledge.kind.' . $this->value);
     }
 }

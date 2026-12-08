@@ -13,7 +13,7 @@ enum RiskStatus: string
 
     public function label(): string
     {
-        return __('risk.status.'.$this->value);
+        return __('risk.status.' . $this->value);
     }
 
     /**

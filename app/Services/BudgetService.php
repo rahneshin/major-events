@@ -946,7 +946,7 @@ class BudgetService
             ]));
         }
 
-        $path = $file->store('budget-receipts/'.$event->id, 'local');
+        $path = $file->store('budget-receipts/' . $event->id, 'local');
 
         if (! is_string($path)) {
             throw new InvalidArgumentException(__('budget.receipt_store_failed'));

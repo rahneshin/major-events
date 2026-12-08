@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\ExportDownloadController;
+use App\Http\Controllers\KnowledgeSourceDownloadController;
+use App\Http\Controllers\PublicCompetitionController;
 use App\Http\Controllers\TaskAttachmentController;
 use App\Livewire\Account\AccountPage;
 use App\Livewire\Admin\Dashboard as AdminDashboard;
@@ -9,19 +11,21 @@ use App\Livewire\Auth\CompleteProfile;
 use App\Livewire\Auth\PhoneLogin;
 use App\Livewire\Auth\SelectAccountType;
 use App\Livewire\Auth\VerifyOtp;
-use App\Http\Controllers\PublicCompetitionController;
 use App\Livewire\Competitions\CompetitionShow;
 use App\Livewire\Competitions\RankedShow;
 use App\Livewire\Events\AcceptInvitation;
 use App\Livewire\Events\EventForm;
 use App\Livewire\Events\EventIndex;
 use App\Livewire\Events\EventShow;
+use App\Livewire\Knowledge\LibraryIndex;
+use App\Livewire\Knowledge\SourceShow;
 use App\Livewire\Notifications\NotificationCenter;
 use App\Livewire\Orgs\OrganizationForm;
 use App\Livewire\Orgs\OrganizationIndex;
 use App\Livewire\Orgs\OrganizationShow;
 use App\Livewire\System\SystemDashboard;
 use App\Livewire\Tasks\MyTasks;
+use App\Models\Event;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -90,7 +94,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/events/{event}/edit', EventForm::class)->name('events.edit');
         Route::get('/events/{event}/competitions/{competition}', CompetitionShow::class)->name('competitions.show');
         Route::get('/events/{event}/competitions/{competition}/ranked', RankedShow::class)->name('competitions.ranked');
-        Route::get('/events/{event}/committees', function (\App\Models\Event $event) {
+        Route::get('/events/{event}/committees', function (Event $event) {
             abort_unless(auth()->user()->can('view', $event), 403);
 
             return redirect()->route('events.show', ['event' => $event, 'tab' => 'committees']);
@@ -113,9 +117,9 @@ Route::middleware('auth')->group(function () {
             ->name('exports.download');
 
         // پایگاه دانش (Step 15): دسترسی با KnowledgeSourcePolicy + feature `knowledge_base`
-        Route::get('/knowledge', \App\Livewire\Knowledge\LibraryIndex::class)->name('knowledge.index');
-        Route::get('/knowledge/{source}', \App\Livewire\Knowledge\SourceShow::class)->name('knowledge.show');
-        Route::get('/knowledge/{source}/download', \App\Http\Controllers\KnowledgeSourceDownloadController::class)
+        Route::get('/knowledge', LibraryIndex::class)->name('knowledge.index');
+        Route::get('/knowledge/{source}', SourceShow::class)->name('knowledge.show');
+        Route::get('/knowledge/{source}/download', KnowledgeSourceDownloadController::class)
             ->middleware('throttle:30,1')
             ->name('knowledge.download');
 

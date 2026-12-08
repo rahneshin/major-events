@@ -43,8 +43,8 @@ return new class extends Migration
 
         DB::statement("ALTER TABLE knowledge_chunks ADD COLUMN embedding vector({$dimensions})");
         DB::statement(
-            "ALTER TABLE knowledge_chunks ADD COLUMN tsv tsvector GENERATED ALWAYS AS "
-            ."(to_tsvector('simple', coalesce(heading_path, '') || ' ' || text)) STORED"
+            'ALTER TABLE knowledge_chunks ADD COLUMN tsv tsvector GENERATED ALWAYS AS '
+            . "(to_tsvector('simple', coalesce(heading_path, '') || ' ' || text)) STORED"
         );
         DB::statement('CREATE INDEX knowledge_chunks_tsv_gin ON knowledge_chunks USING gin (tsv)');
         DB::statement('CREATE INDEX knowledge_chunks_embedding_hnsw ON knowledge_chunks USING hnsw (embedding vector_cosine_ops)');

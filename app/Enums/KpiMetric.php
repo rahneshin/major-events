@@ -15,6 +15,6 @@ enum KpiMetric: string
 
     public function label(): string
     {
-        return __('marketing.kpi_metric.'.$this->value);
+        return __('marketing.kpi_metric.' . $this->value);
     }
 }

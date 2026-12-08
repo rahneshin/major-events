@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\EventRole;
+use App\Enums\SponsorStatus;
 use App\Livewire\Events\EventShow;
 use App\Livewire\Events\EventSponsorship;
 use App\Models\Event;
@@ -11,6 +12,7 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 function spa_component(User $user, Event $event)
 {
@@ -22,7 +24,7 @@ function spa_blocked(callable $action): void
 {
     try {
         $action();
-    } catch (ModelNotFoundException|Symfony\Component\HttpKernel\Exception\NotFoundHttpException) {
+    } catch (ModelNotFoundException|NotFoundHttpException) {
         // expected
     }
 
@@ -129,8 +131,8 @@ it('lets a manager create, edit, change status and delete a sponsor', function (
 
     $component->call('changeSponsorStatus', $sponsor->id, 'delivered')
         ->assertSet('error', __('sponsorship.transition_invalid', [
-            'from' => App\Enums\SponsorStatus::Negotiating->label(),
-            'to' => App\Enums\SponsorStatus::Delivered->label(),
+            'from' => SponsorStatus::Negotiating->label(),
+            'to' => SponsorStatus::Delivered->label(),
         ]));
 
     $component->call('deleteSponsor', $sponsor->id);

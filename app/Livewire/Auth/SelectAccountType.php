@@ -4,6 +4,7 @@ namespace App\Livewire\Auth;
 
 use App\Enums\AccountType;
 use App\Models\AccountUpgrade;
+use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -49,7 +50,7 @@ class SelectAccountType extends Component
             'selected' => __('account.account_type'),
         ]);
 
-        /** @var \App\Models\User $user */
+        /** @var User $user */
         $user = Auth::user();
         $to = AccountType::from($this->selected);
 

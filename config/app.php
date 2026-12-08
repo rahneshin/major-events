@@ -65,7 +65,7 @@ return [
     |
     */
 
-'timezone' => env('APP_TIMEZONE', 'Asia/Tehran'),
+    'timezone' => env('APP_TIMEZONE', 'Asia/Tehran'),
 
     /*
     |--------------------------------------------------------------------------
@@ -78,7 +78,7 @@ return [
     |
     */
 
-// پنل فقط فارسی است و lang/en وجود ندارد؛ اگر locale یا fallback روی en باشد
+    // پنل فقط فارسی است و lang/en وجود ندارد؛ اگر locale یا fallback روی en باشد
     // کلیدهای ترجمه (مثل committee.count_label) خام نمایش داده می‌شوند.
     // پس عمداً به .env وابسته نیستند.
     'locale' => 'fa',

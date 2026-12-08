@@ -13,7 +13,7 @@ enum DeliverableStatus: string
 
     public function label(): string
     {
-        return __('sponsorship.deliverable_status.'.$this->value);
+        return __('sponsorship.deliverable_status.' . $this->value);
     }
 
     /** هنوز کار دارد: برای «معوق» و «ممنوعیت تحویل اسپانسر» حساب می‌شود. */

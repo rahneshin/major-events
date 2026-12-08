@@ -165,7 +165,7 @@ class EventBudget extends Component
 
         $this->validate([
             'lineType' => ['required', 'in:expense,revenue'],
-            'lineCategory' => ['required', 'in:'.implode(',', array_column(BudgetCategory::cases(), 'value'))],
+            'lineCategory' => ['required', 'in:' . implode(',', array_column(BudgetCategory::cases(), 'value'))],
             'lineName' => ['required', 'string', 'max:160'],
             'lineAmount' => ['required', 'string', 'max:40'],
             'lineBehavior' => ['required', 'in:fixed,variable'],
@@ -279,8 +279,8 @@ class EventBudget extends Component
             'receipt' => [
                 'nullable',
                 'file',
-                'max:'.(int) config('budget.receipt_max_kb', 5120),
-                'mimes:'.implode(',', (array) config('budget.receipt_mimes', ['pdf', 'jpg', 'jpeg', 'png'])),
+                'max:' . (int) config('budget.receipt_max_kb', 5120),
+                'mimes:' . implode(',', (array) config('budget.receipt_mimes', ['pdf', 'jpg', 'jpeg', 'png'])),
             ],
         ], [], [
             'txLineId' => __('budget.fields.line'),
@@ -364,7 +364,7 @@ class EventBudget extends Component
 
         return Storage::disk('local')->download(
             $tx->receipt_path,
-            'receipt-'.$tx->uuid.($extension !== '' ? '.'.$extension : ''),
+            'receipt-' . $tx->uuid . ($extension !== '' ? '.' . $extension : ''),
         );
     }
 

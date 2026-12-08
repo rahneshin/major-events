@@ -13,6 +13,6 @@ enum CompetitionGender: string
 
     public function label(): string
     {
-        return __('competition.gender.'.$this->value);
+        return __('competition.gender.' . $this->value);
     }
 }

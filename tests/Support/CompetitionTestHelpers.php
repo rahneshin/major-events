@@ -29,7 +29,7 @@ function cp_fill(Competition $competition, User $actor, int $count): void
     $registration = app(RegistrationService::class);
 
     foreach (range(1, $count) as $i) {
-        $competitor = $registration->register($competition, $actor, ['name' => 'تیم '.$i, 'affiliation' => 'مدرسه '.(($i % 4) + 1)]);
+        $competitor = $registration->register($competition, $actor, ['name' => 'تیم ' . $i, 'affiliation' => 'مدرسه ' . (($i % 4) + 1)]);
         $registration->confirm($competitor, $actor);
     }
 }

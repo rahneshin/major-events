@@ -1,16 +1,17 @@
 <?php
 
-require_once __DIR__.'/../../Support/CompetitionTestHelpers.php';
+require_once __DIR__ . '/../../Support/CompetitionTestHelpers.php';
 
 use App\Enums\CompetitionStatus;
 use App\Enums\MatchStatus;
 use App\Models\Competition;
 use App\Models\SportMatch;
+use App\Models\User;
 use App\Services\CompetitionService;
 use App\Services\MatchService;
 use App\Services\RegistrationService;
 
-/** @return array{0: App\Models\User, 1: Competition} */
+/** @return array{0: User, 1: Competition} */
 function de_ready(int $teams = 6): array
 {
     $owner = cp_owner();
@@ -93,8 +94,8 @@ it('places winners and losers into the next matches when a result is confirmed',
 
     app(MatchService::class)->enterResult($first, $owner, ['score_a' => 3, 'score_b' => 0], true);
 
-    expect(SportMatch::find($first->next_match_id)->{$first->next_slot.'_id'})->toBe($first->a_id);
-    expect(SportMatch::find($first->loser_next_match_id)->{$first->loser_next_slot.'_id'})->toBe($first->b_id);
+    expect(SportMatch::find($first->next_match_id)->{$first->next_slot . '_id'})->toBe($first->a_id);
+    expect(SportMatch::find($first->loser_next_match_id)->{$first->loser_next_slot . '_id'})->toBe($first->b_id);
 });
 
 it('does not allow draws in a bracket', function () {
@@ -120,7 +121,7 @@ it('locks a result while the next match already has one, and releases it when th
     $service->clearResult($winnersFinal->refresh(), $owner);
     $service->clearResult($m1->refresh(), $owner);
 
-    expect(SportMatch::find($m1->next_match_id)->{$m1->next_slot.'_id'})->toBeNull();
+    expect(SportMatch::find($m1->next_match_id)->{$m1->next_slot . '_id'})->toBeNull();
 });
 
 it('changes the advanced competitor when an unplayed-downstream result is corrected', function () {
@@ -131,8 +132,8 @@ it('changes the advanced competitor when an unplayed-downstream result is correc
     $service->enterResult($m1, $owner, ['score_a' => 2, 'score_b' => 0], true);
     $service->enterResult($m1->refresh(), $owner, ['score_a' => 0, 'score_b' => 2], true);
 
-    expect(SportMatch::find($m1->next_match_id)->{$m1->next_slot.'_id'})->toBe($m1->b_id);
-    expect(SportMatch::find($m1->loser_next_match_id)->{$m1->loser_next_slot.'_id'})->toBe($m1->a_id);
+    expect(SportMatch::find($m1->next_match_id)->{$m1->next_slot . '_id'})->toBe($m1->b_id);
+    expect(SportMatch::find($m1->loser_next_match_id)->{$m1->loser_next_slot . '_id'})->toBe($m1->a_id);
 });
 
 it('awards a walkover to the opponent when a competitor withdraws', function () {
@@ -143,5 +144,5 @@ it('awards a walkover to the opponent when a competitor withdraws', function () 
 
     $first->refresh();
     expect($first->status)->toBe(MatchStatus::Walkover)->and($first->winner_id)->toBe($first->b_id);
-    expect(SportMatch::find($first->next_match_id)->{$first->next_slot.'_id'})->toBe($first->b_id);
+    expect(SportMatch::find($first->next_match_id)->{$first->next_slot . '_id'})->toBe($first->b_id);
 });

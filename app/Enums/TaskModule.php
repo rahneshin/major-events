@@ -18,6 +18,6 @@ enum TaskModule: string
 
     public function label(): string
     {
-        return __('task.module.'.$this->value);
+        return __('task.module.' . $this->value);
     }
 }

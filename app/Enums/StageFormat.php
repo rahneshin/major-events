@@ -14,7 +14,7 @@ enum StageFormat: string
 
     public function label(): string
     {
-        return __('competition.format.'.$this->value);
+        return __('competition.format.' . $this->value);
     }
 
     /** فرمت‌هایی که در این مرحله‌ی توسعه (تا 12D) جدولشان ساخته می‌شود؛ دوحذفی در 12F. */

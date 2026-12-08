@@ -6,8 +6,8 @@ namespace App\Support;
 
 use App\Enums\CampaignStatus;
 use App\Enums\MilestoneStatus;
-use App\Enums\SponsorStatus;
 use App\Enums\RiskStatus;
+use App\Enums\SponsorStatus;
 use App\Enums\TaskStatus;
 use App\Models\ActivityLog;
 use Illuminate\Database\Eloquent\Model;
@@ -21,7 +21,7 @@ class ActivityDescriber
 {
     public static function describe(ActivityLog $log): string
     {
-        $key = 'activity.actions.'.$log->action;
+        $key = 'activity.actions.' . $log->action;
         $text = __($key);
 
         if ($text === $key) {
@@ -41,7 +41,7 @@ class ActivityDescriber
             };
 
             if ($label !== null) {
-                $text .= ' ← «'.$label.'»';
+                $text .= ' ← «' . $label . '»';
             }
         }
 

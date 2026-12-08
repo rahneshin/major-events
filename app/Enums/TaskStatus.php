@@ -14,7 +14,7 @@ enum TaskStatus: string
 
     public function label(): string
     {
-        return __('task.status.'.$this->value);
+        return __('task.status.' . $this->value);
     }
 
     /**

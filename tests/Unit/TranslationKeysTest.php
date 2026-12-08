@@ -15,7 +15,7 @@ it('has a Persian translation for every static key used in views and app code', 
 
         foreach ($m[1] as $key) {
             if (! Lang::has($key, 'fa', false)) {
-                $missing[] = $key.' ← '.$file->getRelativePathname();
+                $missing[] = $key . ' ← ' . $file->getRelativePathname();
             }
         }
     }

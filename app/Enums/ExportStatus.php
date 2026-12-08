@@ -13,7 +13,7 @@ enum ExportStatus: string
 
     public function label(): string
     {
-        return __('export.status.'.$this->value);
+        return __('export.status.' . $this->value);
     }
 
     /** هنوز در صف/در حال تولید (برای poll رابط) */

@@ -1,6 +1,6 @@
 <?php
 
-require_once __DIR__.'/../../Support/RankedTestHelpers.php';
+require_once __DIR__ . '/../../Support/RankedTestHelpers.php';
 
 use App\Enums\CompetitionRole;
 use App\Enums\CompetitionStatus;

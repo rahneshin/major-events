@@ -111,7 +111,7 @@ final class RetrievalService
         $topicBindings = [];
 
         if ($request->topics !== []) {
-            $topicSql = ' AND jsonb_exists_any(c.topic_tags, ARRAY['.implode(',', array_fill(0, count($request->topics), '?')).']::text[])';
+            $topicSql = ' AND jsonb_exists_any(c.topic_tags, ARRAY[' . implode(',', array_fill(0, count($request->topics), '?')) . ']::text[])';
             $topicBindings = array_values($request->topics);
         }
 
@@ -160,12 +160,12 @@ final class RetrievalService
                    SUM(1.0 / (CAST(? AS integer) + r)) AS score,
                    MIN(r) FILTER (WHERE src = \'v\') AS vector_rank,
                    MIN(r) FILTER (WHERE src = \'f\') AS text_rank
-            FROM ('.implode(' UNION ALL ', $union).') u
+            FROM (' . implode(' UNION ALL ', $union) . ') u
             GROUP BY id
         )';
         $bindings[] = $k;
 
-        $sql = 'WITH '.implode(",\n", $parts).'
+        $sql = 'WITH ' . implode(",\n", $parts) . '
             SELECT c.id, c.knowledge_source_id, c.heading_path, c.page_start, c.page_end, c.text, c.topic_tags,
                    f.score, f.vector_rank, f.text_rank
             FROM fused f JOIN knowledge_chunks c ON c.id = f.id

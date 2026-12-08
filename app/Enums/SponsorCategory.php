@@ -20,6 +20,6 @@ enum SponsorCategory: string
 
     public function label(): string
     {
-        return __('sponsorship.category.'.$this->value);
+        return __('sponsorship.category.' . $this->value);
     }
 }

@@ -6,16 +6,18 @@ use App\Enums\EventStatus;
 use App\Enums\MilestoneStatus;
 use App\Enums\TaskStatus;
 use App\Livewire\Events\EventTasks;
+use App\Models\Event;
 use App\Models\Milestone;
 use App\Models\Task;
 use App\Models\User;
 use App\Services\CommitteeService;
+use App\Services\MilestoneService;
 use App\Services\TaskService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
-/** @return array{0: User, 1: \App\Models\Event} */
+/** @return array{0: User, 1: Event} */
 function tkui_scene(): array
 {
     $owner = User::factory()->organizational()->create();
@@ -385,14 +387,14 @@ it('feeds the calendar with due tasks and milestones as ISO dates', function () 
     [$owner, $event] = tkui_scene();
     $iso = now()->toDateString();
     tk_task($event, $owner, ['title' => 'کار تقویمی', 'due_at' => now()]);
-    app(\App\Services\MilestoneService::class)->create($event, ['title' => 'افتتاحیه تقویم', 'due_at' => now()]);
+    app(MilestoneService::class)->create($event, ['title' => 'افتتاحیه تقویم', 'due_at' => now()]);
 
     Livewire::actingAs($owner)->test(EventTasks::class, ['event' => $event])
         ->call('setView', 'calendar')
         ->assertSee('x-data="jalaliCalendar"', false)
         ->assertSee('کار تقویمی')
         ->assertSee('افتتاحیه تقویم')
-        ->assertSee(e('"date":"'.$iso.'"'), false)
+        ->assertSee(e('"date":"' . $iso . '"'), false)
         ->assertSee(e('"kind":"task"'), false)
         ->assertSee(e('"kind":"milestone"'), false);
 });

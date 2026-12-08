@@ -13,7 +13,7 @@ enum IncidentSeverity: string
 
     public function label(): string
     {
-        return __('risk.severity.'.$this->value);
+        return __('risk.severity.' . $this->value);
     }
 
     public function badgeClasses(): string

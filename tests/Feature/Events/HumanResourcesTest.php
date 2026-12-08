@@ -2,6 +2,7 @@
 
 use App\Enums\AccountType;
 use App\Enums\EventRole;
+use App\Enums\EventType;
 use App\Exceptions\LimitExceededException;
 use App\Livewire\App\MyAssignments;
 use App\Livewire\Events\AcceptInvitation;
@@ -40,8 +41,8 @@ function hr_event(User $owner): Event
 {
     return Event::query()->create([
         'created_by' => $owner->id,
-        'title' => 'رویداد '.fake()->unique()->numerify('####'),
-        'event_type' => \App\Enums\EventType::Local,
+        'title' => 'رویداد ' . fake()->unique()->numerify('####'),
+        'event_type' => EventType::Local,
         'scale' => 'small',
         'status' => 'draft',
     ]);
@@ -198,7 +199,7 @@ it('refuses to invite beyond the plan member limit', function () {
     $event = hr_event($owner);
 
     foreach (range(1, 9) as $i) {
-        $u = hr_freshUser('0912000000'.$i);
+        $u = hr_freshUser('0912000000' . $i);
         $event->members()->attach($u->id, ['role' => 'member', 'added_by' => $owner->id, 'joined_at' => now()]);
     }
 

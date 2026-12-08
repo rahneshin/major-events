@@ -342,8 +342,8 @@ class MatchService
             if ($m->a === null || $m->b === null) {
                 continue;
             }
-            $index[$m->round.'|'.$this->norm($m->a->name).'|'.$this->norm($m->b->name)] = [$m, false];
-            $index[$m->round.'|'.$this->norm($m->b->name).'|'.$this->norm($m->a->name)] = [$m, true];
+            $index[$m->round . '|' . $this->norm($m->a->name) . '|' . $this->norm($m->b->name)] = [$m, false];
+            $index[$m->round . '|' . $this->norm($m->b->name) . '|' . $this->norm($m->a->name)] = [$m, true];
         }
 
         $applied = 0;
@@ -363,7 +363,7 @@ class MatchService
                 continue;
             }
 
-            $hit = $index[(int) $cols[0].'|'.$this->norm($cols[1]).'|'.$this->norm($cols[2])] ?? null;
+            $hit = $index[(int) $cols[0] . '|' . $this->norm($cols[1]) . '|' . $this->norm($cols[2])] ?? null;
             if ($hit === null) {
                 $errors[] = ['line' => $i + 1, 'message' => __('competition.errors.import_match_not_found')];
 
@@ -663,7 +663,7 @@ class MatchService
             ]);
 
             if (! $result->valid) {
-                throw new InvalidArgumentException(__('competition.errors.'.$result->error));
+                throw new InvalidArgumentException(__('competition.errors.' . $result->error));
             }
 
             return [

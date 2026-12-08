@@ -15,7 +15,7 @@ enum MatchStatus: string
 
     public function label(): string
     {
-        return __('competition.match_status.'.$this->value);
+        return __('competition.match_status.' . $this->value);
     }
 
     /** بازی‌ای که نتیجه‌ی قطعی دارد و می‌تواند در رده‌بندی بیاید. */

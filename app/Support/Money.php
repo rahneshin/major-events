@@ -38,15 +38,15 @@ final class Money
             $rest = $abs % 10;
             $text = number_format($whole, 0, '', '٬');
             if ($rest !== 0) {
-                $text .= '٫'.$rest;
+                $text .= '٫' . $rest;
             }
         } else {
             $text = number_format($abs, 0, '', '٬');
         }
 
-        $text = $sign.PhoneNumber::toPersianDigits($text);
+        $text = $sign . PhoneNumber::toPersianDigits($text);
 
-        return $withUnit ? $text.' '.self::unitLabel($unit) : $text;
+        return $withUnit ? $text . ' ' . self::unitLabel($unit) : $text;
     }
 
     /**

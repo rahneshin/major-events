@@ -3,6 +3,7 @@
 use App\Enums\EventRole;
 use App\Enums\TaskStatus;
 use App\Livewire\Tasks\MyTasks;
+use App\Models\Task;
 use App\Models\User;
 use App\Services\TaskService;
 use Livewire\Livewire;
@@ -87,7 +88,7 @@ it('blocks status changes for a viewer who still has an assigned task', function
     $event = tk_event($owner);
     tk_join($event, $viewer, EventRole::Viewer);
     $task = tk_task($event, $owner);
-    \App\Models\Task::query()->whereKey($task->id)->update(['assignee_id' => $viewer->id]);
+    Task::query()->whereKey($task->id)->update(['assignee_id' => $viewer->id]);
 
     Livewire::actingAs($viewer)->test(MyTasks::class)->call('changeStatus', $task->id, 'done')->assertForbidden();
 

@@ -18,7 +18,7 @@ class EmbedKnowledge extends Command
         $source = $this->option('source');
         $count = $embedder->embedPending($source !== null ? (int) $source : null, (int) $this->option('limit'));
 
-        $this->info($count.' chunk embed شد.');
+        $this->info($count . ' chunk embed شد.');
 
         return self::SUCCESS;
     }

@@ -31,7 +31,7 @@ enum RiskLevel: string
 
     public function label(): string
     {
-        return __('risk.level.'.$this->value);
+        return __('risk.level.' . $this->value);
     }
 
     public function badgeClasses(): string

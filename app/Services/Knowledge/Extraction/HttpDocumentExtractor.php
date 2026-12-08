@@ -32,8 +32,8 @@ final class HttpDocumentExtractor implements DocumentExtractor
             $response = Http::timeout((int) ($config['timeout'] ?? 300))
                 ->withToken((string) ($config['token'] ?? ''))
                 ->acceptJson()
-                ->attach('file', (string) file_get_contents($absolutePath), 'document.'.$extension)
-                ->post($url.'/extract', ['extension' => $extension]);
+                ->attach('file', (string) file_get_contents($absolutePath), 'document.' . $extension)
+                ->post($url . '/extract', ['extension' => $extension]);
         } catch (Throwable) {
             throw new ExtractionException(__('knowledge.errors.extractor_unavailable'));
         }

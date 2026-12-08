@@ -19,7 +19,7 @@ enum CampaignChannel: string
 
     public function label(): string
     {
-        return __('marketing.channel.'.$this->value);
+        return __('marketing.channel.' . $this->value);
     }
 
     /**

@@ -1,6 +1,6 @@
 <?php
 
-require_once __DIR__.'/../../Support/CompetitionTestHelpers.php';
+require_once __DIR__ . '/../../Support/CompetitionTestHelpers.php';
 
 use App\Enums\CompetitionRole;
 use App\Enums\CompetitionStatus;
@@ -196,7 +196,7 @@ it('generates 210 matches for 15 teams in two legs and can be marked ready', fun
 
     expect($matches)->toHaveCount(210)
         ->and($matches->pluck('round')->max())->toBe(30)
-        ->and($matches->map(fn ($m) => $m->a_id.'-'.$m->b_id)->unique())->toHaveCount(210)
+        ->and($matches->map(fn ($m) => $m->a_id . '-' . $m->b_id)->unique())->toHaveCount(210)
         ->and($matches->every(fn ($m) => $m->status->value === 'scheduled' && $m->counts_in_standings))->toBeTrue();
 
     $ready = app(CompetitionService::class)->markReady($competition->refresh(), $owner);

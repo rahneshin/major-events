@@ -21,7 +21,7 @@ function makeEvent(User $owner, EventType $type = EventType::Local): Event
 {
     return Event::query()->create([
         'created_by' => $owner->id,
-        'title' => 'رویداد '.fake()->unique()->numerify('####'),
+        'title' => 'رویداد ' . fake()->unique()->numerify('####'),
         'event_type' => $type,
         'scale' => 'small',
         'status' => 'draft',
@@ -421,7 +421,6 @@ it('renders the committees component inside the event hub tab', function () {
         ->call('setTab', 'committees')
         ->assertSeeLivewire(EventCommittees::class);
 });
-
 
 // ------------------------------------------- merged from the first draft
 

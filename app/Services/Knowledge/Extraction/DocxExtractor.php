@@ -51,10 +51,12 @@ final class DocxExtractor
             switch ($node->localName) {
                 case 'p':
                     $this->paragraph($node, $xpath, $builder);
+
                     break;
 
                 case 'tbl':
                     $this->table($node, $xpath, $builder);
+
                     break;
 
                 case 'sdt':
@@ -62,6 +64,7 @@ final class DocxExtractor
                     if ($content !== null) {
                         $this->walk($content, $xpath, $builder);
                     }
+
                     break;
             }
         }

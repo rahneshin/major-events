@@ -11,6 +11,6 @@ enum ResultStatus: string
 
     public function label(): string
     {
-        return __('competition.result_status.'.$this->value);
+        return __('competition.result_status.' . $this->value);
     }
 }

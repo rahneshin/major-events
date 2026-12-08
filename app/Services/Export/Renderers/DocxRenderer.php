@@ -6,6 +6,7 @@ namespace App\Services\Export\Renderers;
 
 use App\Support\Export\Report;
 use App\Support\Export\ReportSection;
+use PhpOffice\PhpWord\Element\Section;
 use PhpOffice\PhpWord\IOFactory;
 use PhpOffice\PhpWord\PhpWord;
 use PhpOffice\PhpWord\Settings;
@@ -35,7 +36,7 @@ class DocxRenderer implements ReportRenderer
         $word = new PhpWord;
         $word->setDefaultFontName(self::FONT);
         $word->setDefaultFontSize(10);
-        $word->getDocInfo()->setTitle($report->title.' — '.$report->subtitle);
+        $word->getDocInfo()->setTitle($report->title . ' — ' . $report->subtitle);
         $word->getDocInfo()->setCreator((string) config('app.name', 'Major Events'));
 
         $word->addTableStyle('exportTable', [
@@ -64,7 +65,7 @@ class DocxRenderer implements ReportRenderer
 
         $section->addText($report->title, $this->font(18, true, '0F3D5E'), $this->para());
         $section->addText(
-            $report->subtitle.($report->organizationName ? ' — '.$report->organizationName : ''),
+            $report->subtitle . ($report->organizationName ? ' — ' . $report->organizationName : ''),
             $this->font(11, color: '5B6B7B'),
             $this->para(),
         );
@@ -72,7 +73,7 @@ class DocxRenderer implements ReportRenderer
 
         foreach ($report->meta as [$key, $value]) {
             $run = $section->addTextRun($this->para());
-            $run->addText($key.': ', $this->font(9, true, '5B6B7B'));
+            $run->addText($key . ': ', $this->font(9, true, '5B6B7B'));
             $run->addText($value, $this->font(9));
         }
 
@@ -91,7 +92,7 @@ class DocxRenderer implements ReportRenderer
         }
     }
 
-    private function writeSection(\PhpOffice\PhpWord\Element\Section $section, ReportSection $data, int $contentWidth): void
+    private function writeSection(Section $section, ReportSection $data, int $contentWidth): void
     {
         $section->addTextBreak(1);
         $section->addText($data->title, $this->font(13, true, '0F3D5E'), $this->para());

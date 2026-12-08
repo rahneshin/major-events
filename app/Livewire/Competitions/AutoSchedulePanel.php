@@ -7,6 +7,7 @@ namespace App\Livewire\Competitions;
 use App\Models\Competition;
 use App\Services\MatchScheduleService;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Carbon;
 use InvalidArgumentException;
 use Livewire\Component;
 
@@ -73,13 +74,13 @@ class AutoSchedulePanel extends Component
             'unscheduled' => count($plan['unscheduled']),
             'days' => $plan['days'],
             'finish' => $plan['finish']
-                ? fa_num(fa_date(\Illuminate\Support\Carbon::instance($plan['finish']), 'Y/m/d')).' '.fa_num($plan['finish']->format('H:i'))
+                ? fa_num(fa_date(Carbon::instance($plan['finish']), 'Y/m/d')) . ' ' . fa_num($plan['finish']->format('H:i'))
                 : null,
-                'rows' => array_map(fn (array $r): array => [
+            'rows' => array_map(fn (array $r): array => [
                 'number' => (int) $r['match']->number,
                 'a' => (string) ($r['match']->a?->name ?? '—'),
                 'b' => (string) ($r['match']->b?->name ?? '—'),
-'at' => fa_num(fa_date(\Illuminate\Support\Carbon::instance($r['start']), 'Y/m/d')).' '.fa_num($r['start']->format('H:i')),                'court' => $r['court'],
+                'at' => fa_num(fa_date(Carbon::instance($r['start']), 'Y/m/d')) . ' ' . fa_num($r['start']->format('H:i')),                'court' => $r['court'],
             ], array_slice($plan['assignments'], 0, 40)),
         ];
     }

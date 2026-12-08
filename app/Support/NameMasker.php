@@ -11,6 +11,6 @@ final class NameMasker
     {
         $parts = preg_split('/[\s\x{200C}]+/u', trim($name), -1, PREG_SPLIT_NO_EMPTY) ?: [];
 
-        return implode(' ', array_map(fn (string $p): string => mb_substr($p, 0, 1).'.', $parts));
+        return implode(' ', array_map(fn (string $p): string => mb_substr($p, 0, 1) . '.', $parts));
     }
 }

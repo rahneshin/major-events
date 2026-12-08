@@ -18,7 +18,7 @@ enum SponsorStatus: string
 
     public function label(): string
     {
-        return __('sponsorship.status.'.$this->value);
+        return __('sponsorship.status.' . $this->value);
     }
 
     /**

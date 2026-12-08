@@ -13,7 +13,7 @@ enum KnowledgeProcessingStatus: string
 
     public function label(): string
     {
-        return __('knowledge.processing.'.$this->value);
+        return __('knowledge.processing.' . $this->value);
     }
 
     /** هنوز در صف/در حال پردازش (برای poll رابط) */

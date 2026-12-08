@@ -1,12 +1,12 @@
 <?php
 
-require_once __DIR__.'/../../Support/RankedTestHelpers.php';
+require_once __DIR__ . '/../../Support/RankedTestHelpers.php';
 
 use App\Enums\CompetitionStatus;
 use App\Enums\ResultStatus;
 use App\Enums\StageStatus;
-use App\Models\Competitor;
 use App\Models\CompetitionTemplate;
+use App\Models\Competitor;
 use App\Models\Heat;
 use App\Models\HeatResult;
 use App\Services\HeatService;

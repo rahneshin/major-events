@@ -42,11 +42,11 @@ class IndexKnowledge extends Command
                 $this->line(sprintf('%s: %d chunk', $source->title, $indexer->index($source)));
             } else {
                 IndexKnowledgeSource::dispatch($source);
-                $this->line('queued: '.$source->title);
+                $this->line('queued: ' . $source->title);
             }
         }
 
-        $this->info($sources->count().' منبع پردازش شد.');
+        $this->info($sources->count() . ' منبع پردازش شد.');
 
         return self::SUCCESS;
     }

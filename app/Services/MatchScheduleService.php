@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Services\Competitions\Engine\CourtScheduler;
 use App\Support\LogsActivity;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
@@ -105,7 +106,7 @@ class MatchScheduleService
         $stages = $competition->stages()->get();
         $stageIds = $stages->pluck('id');
 
-        /** @var \Illuminate\Support\Collection<int, SportMatch> $all */
+        /** @var Collection<int, SportMatch> $all */
         $all = SportMatch::query()->whereIn('stage_id', $stageIds)->orderBy('stage_id')->orderBy('number')->orderBy('id')->get();
         $byId = $all->keyBy('id');
 
@@ -273,7 +274,7 @@ class MatchScheduleService
         }
 
         $fridayOff = (bool) ($input['friday_off'] ?? false);
-        $start = CarbonImmutable::createFromFormat('Y-m-d H:i', $date.' '.$dayStart, (string) config('app.timezone'));
+        $start = CarbonImmutable::createFromFormat('Y-m-d H:i', $date . ' ' . $dayStart, (string) config('app.timezone'));
 
         return [
             'courts' => $courts,

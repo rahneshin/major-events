@@ -154,7 +154,7 @@ class DashboardService
 
     /**
      * @return array{days: int|null, state: string}
-     *   state: none | upcoming | today | running | finished
+     *                                              state: none | upcoming | today | running | finished
      */
     public function countdown(Event $event): array
     {

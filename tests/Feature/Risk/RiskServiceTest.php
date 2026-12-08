@@ -2,6 +2,8 @@
 
 use App\Enums\EventRole;
 use App\Enums\IncidentSeverity;
+use App\Enums\RiskCategory;
+use App\Enums\RiskResponse;
 use App\Enums\RiskStatus;
 use App\Enums\TaskModule;
 use App\Models\Event;
@@ -23,7 +25,7 @@ function rk_service(): RiskService
 function rk_risk(Event $event, User $actor, array $data = []): Risk
 {
     return rk_service()->create($event, $actor, array_merge([
-        'title' => 'ریسک '.fake()->unique()->numerify('####'),
+        'title' => 'ریسک ' . fake()->unique()->numerify('####'),
         'category' => 'safety',
         'likelihood' => 3,
         'impact' => 3,
@@ -221,8 +223,8 @@ it('keeps template content consistent', function () {
             $keys[] = $item['key'];
             expect($item['likelihood'])->toBeBetween(1, 5)
                 ->and($item['impact'])->toBeBetween(1, 5)
-                ->and(App\Enums\RiskCategory::tryFrom($item['category']))->not->toBeNull()
-                ->and(App\Enums\RiskResponse::tryFrom($item['response']))->not->toBeNull();
+                ->and(RiskCategory::tryFrom($item['category']))->not->toBeNull()
+                ->and(RiskResponse::tryFrom($item['response']))->not->toBeNull();
         }
     }
 

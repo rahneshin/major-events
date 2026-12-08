@@ -4,6 +4,7 @@ namespace App\Livewire\Account;
 
 use App\Enums\AccountType;
 use App\Models\AccountUpgrade;
+use App\Models\User;
 use App\Services\EntitlementService;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
@@ -16,7 +17,7 @@ class AccountPage extends Component
 {
     public function upgrade(EntitlementService $entitlement): void
     {
-        /** @var \App\Models\User $user */
+        /** @var User $user */
         $user = Auth::user();
 
         if ($user->isOrganizational()) {
@@ -42,7 +43,7 @@ class AccountPage extends Component
 
     public function render(EntitlementService $entitlement)
     {
-        /** @var \App\Models\User $user */
+        /** @var User $user */
         $user = Auth::user();
 
         return view('livewire.account.account-page', [

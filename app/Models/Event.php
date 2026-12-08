@@ -106,7 +106,7 @@ class Event extends Model
             ->where('organization_id', $organizationId)
             ->where('slug', $slug)
             ->exists()) {
-            $slug = $base.'-'.$i++;
+            $slug = $base . '-' . $i++;
         }
 
         return $slug;

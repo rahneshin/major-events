@@ -1,6 +1,6 @@
 <?php
 
-require_once __DIR__.'/../../Support/CompetitionTestHelpers.php';
+require_once __DIR__ . '/../../Support/CompetitionTestHelpers.php';
 
 use App\Livewire\Events\EventMedals;
 use App\Models\Competition;

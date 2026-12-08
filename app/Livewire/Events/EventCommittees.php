@@ -11,7 +11,9 @@ use App\Models\Committee;
 use App\Models\Event;
 use App\Models\User;
 use App\Services\CommitteeService;
+use App\Services\EntitlementService;
 use App\Support\PhoneNumber;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Auth;
 use InvalidArgumentException;
 use Livewire\Component;
@@ -99,7 +101,7 @@ class EventCommittees extends Component
 
         $this->validate([
             'name' => ['required', 'string', 'max:80'],
-            'type' => ['required', 'in:'.implode(',', array_column(CommitteeType::cases(), 'value'))],
+            'type' => ['required', 'in:' . implode(',', array_column(CommitteeType::cases(), 'value'))],
             'description' => ['nullable', 'string', 'max:1000'],
             'color' => ['required', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'headUserId' => ['nullable', 'integer'],
@@ -213,7 +215,7 @@ class EventCommittees extends Component
             $this->notice = __('committee.member_added');
         } catch (LimitExceededException|InvalidArgumentException $e) {
             $this->error = $e->getMessage();
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException) {
+        } catch (ModelNotFoundException) {
             $this->error = __('committee.must_be_event_member');
         }
     }
@@ -313,7 +315,7 @@ class EventCommittees extends Component
             'canManageEvent' => $user->can('update', $this->event),
             'canManageSelected' => $selected ? $user->can('manageMembers', $selected) : false,
             'canEditDescription' => $selected ? $user->can('updateDescription', $selected) : false,
-            'limit' => app(\App\Services\EntitlementService::class)->limit($user, 'committees_per_event'),
+            'limit' => app(EntitlementService::class)->limit($user, 'committees_per_event'),
         ]);
     }
 

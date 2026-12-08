@@ -1,10 +1,12 @@
 <?php
 
-use App\Enums\AccountType;
 use App\Enums\OrgRole;
+use App\Exceptions\LimitExceededException;
+use App\Livewire\Orgs\OrganizationForm;
 use App\Models\Organization;
 use App\Models\User;
 use App\Services\OrganizationService;
+use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 
 it('prevents individual users from creating organizations', function () {
@@ -19,7 +21,7 @@ it('allows organizational user to create organization within limit', function ()
     $user = User::factory()->organizational()->create();
 
     Livewire::actingAs($user)
-        ->test(\App\Livewire\Orgs\OrganizationForm::class)
+        ->test(OrganizationForm::class)
         ->set('name', 'باشگاه نمونه')
         ->set('type', 'club')
         ->set('city', 'تهران')
@@ -43,7 +45,7 @@ it('enforces organizations limit for organizational plan', function () {
     $svc->create($user, ['name' => 'Org 1', 'type' => 'club']);
 
     $svc->create($user, ['name' => 'Org 2', 'type' => 'club']);
-})->throws(\App\Exceptions\LimitExceededException::class);
+})->throws(LimitExceededException::class);
 
 it('hides organization from non-members', function () {
     $owner = User::factory()->organizational()->create();
@@ -73,7 +75,7 @@ it('invites member by phone and rejects duplicate member', function () {
     expect($org->fresh()->hasMember($member))->toBeTrue();
 
     $svc->invite($org, $owner, '09121111111', OrgRole::Member);
-})->throws(\Illuminate\Validation\ValidationException::class);
+})->throws(ValidationException::class);
 
 it('transfers ownership', function () {
     $owner = User::factory()->organizational()->create();

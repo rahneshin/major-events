@@ -441,7 +441,7 @@ class TaskService
         $disk = (string) ($config['disk'] ?? 'local');
         $path = $file->storeAs(
             "task-attachments/{$task->event_id}/{$task->id}",
-            Str::uuid()->toString().'.'.$extension,
+            Str::uuid()->toString() . '.' . $extension,
             ['disk' => $disk],
         );
 
@@ -741,6 +741,6 @@ class TaskService
         $name = (string) preg_replace('/[\x00-\x1F\x7F]+/u', '', $name);
         $name = trim(Str::limit($name, 200, ''));
 
-        return $name !== '' ? $name : 'file.'.$extension;
+        return $name !== '' ? $name : 'file.' . $extension;
     }
 }

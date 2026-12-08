@@ -32,7 +32,7 @@ final class XlsxExtractor
 
         foreach ($spreadsheet->getAllSheets() as $sheet) {
             if ($sheet->getSheetState() !== 'visible') {
-                $warnings[] = 'hidden_sheet_skipped:'.$sheet->getTitle();
+                $warnings[] = 'hidden_sheet_skipped:' . $sheet->getTitle();
 
                 continue;
             }
@@ -44,7 +44,7 @@ final class XlsxExtractor
                 continue;
             }
 
-            $range = 'A1:'.$sheet->getHighestDataColumn().$highestRow;
+            $range = 'A1:' . $sheet->getHighestDataColumn() . $highestRow;
 
             try {
                 $rows = $sheet->rangeToArray($range, null, true, true, false);
@@ -68,7 +68,7 @@ final class XlsxExtractor
             }
 
             if ($sheet->getHighestDataRow() > $maxRows) {
-                $warnings[] = 'rows_truncated:'.$sheet->getTitle();
+                $warnings[] = 'rows_truncated:' . $sheet->getTitle();
             }
         }
 

@@ -11,6 +11,6 @@ enum CompetitionRole: string
 
     public function label(): string
     {
-        return __('competition.role.'.$this->value);
+        return __('competition.role.' . $this->value);
     }
 }

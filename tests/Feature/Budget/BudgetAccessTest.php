@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 function acc_event(User $owner, array $data = []): Event
 {
@@ -46,7 +47,7 @@ function acc_blocked(callable $action): void
 {
     try {
         $action();
-    } catch (ModelNotFoundException|Symfony\Component\HttpKernel\Exception\NotFoundHttpException) {
+    } catch (ModelNotFoundException|NotFoundHttpException) {
         // expected
     }
 
@@ -403,7 +404,7 @@ it('lets managers download receipts and blocks everyone else', function () {
     Livewire::actingAs($owner)
         ->test(EventBudget::class, ['event' => $event])
         ->call('downloadReceipt', $tx->id)
-        ->assertFileDownloaded('receipt-'.$tx->uuid.'.pdf');
+        ->assertFileDownloaded('receipt-' . $tx->uuid . '.pdf');
 
     Livewire::actingAs($member)
         ->test(EventBudget::class, ['event' => $event])

@@ -18,6 +18,7 @@ use App\Models\KnowledgeSourceVersion;
 use App\Models\KnowledgeTopic;
 use App\Models\Organization;
 use App\Models\User;
+use App\Support\Knowledge\TextCleaner;
 use Carbon\Carbon;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\UploadedFile;
@@ -251,7 +252,7 @@ class KnowledgeSourceService
     {
         $page = $this->findPage($source, $actor, $pageId);
 
-        $text = \App\Support\Knowledge\TextCleaner::clean($text);
+        $text = TextCleaner::clean($text);
 
         if ($text === '' && blank($title)) {
             throw ValidationException::withMessages(['pageText' => __('knowledge.errors.page_empty')]);
@@ -312,7 +313,7 @@ class KnowledgeSourceService
         $blockers = $this->checklist->blockers($source);
 
         if ($blockers !== []) {
-            $labels = array_map(fn (string $key) => __('knowledge.checklist.'.$key), $blockers);
+            $labels = array_map(fn (string $key) => __('knowledge.checklist.' . $key), $blockers);
 
             throw ValidationException::withMessages([
                 'approve' => __('knowledge.errors.approve_blocked', ['items' => implode('، ', $labels)]),
@@ -415,8 +416,8 @@ class KnowledgeSourceService
     private function storeFile(UploadedFile $file, ?Organization $organization, string $uuid, int $version, string $extension, string $disk): string
     {
         $base = trim((string) config('knowledge.directory', 'knowledge'), '/');
-        $dir = $base.'/'.($organization ? 'org-'.$organization->id : 'global').'/'.$uuid;
-        $name = 'v'.$version.'-'.Str::lower(Str::random(12)).'.'.$extension;
+        $dir = $base . '/' . ($organization ? 'org-' . $organization->id : 'global') . '/' . $uuid;
+        $name = 'v' . $version . '-' . Str::lower(Str::random(12)) . '.' . $extension;
 
         $stored = Storage::disk($disk)->putFileAs($dir, $file, $name);
 

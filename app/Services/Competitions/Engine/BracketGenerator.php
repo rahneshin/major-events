@@ -86,7 +86,7 @@ final class BracketGenerator
     public function generate(int $entrants, bool $thirdPlace = false): array
     {
         if ($entrants < 2 || $entrants > self::MAX_ENTRANTS) {
-            throw new \InvalidArgumentException('Entrants must be between 2 and '.self::MAX_ENTRANTS.'.');
+            throw new \InvalidArgumentException('Entrants must be between 2 and ' . self::MAX_ENTRANTS . '.');
         }
 
         $size = $this->sizeFor($entrants);

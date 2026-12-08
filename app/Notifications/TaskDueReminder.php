@@ -43,7 +43,7 @@ class TaskDueReminder extends AppNotification
         $date = (string) fa_date($this->task->due_at);
 
         return [
-            'type' => 'task.'.$this->kind,
+            'type' => 'task.' . $this->kind,
             'task_id' => $this->task->id,
             'task_uuid' => $this->task->uuid,
             'task_title' => $this->task->title,

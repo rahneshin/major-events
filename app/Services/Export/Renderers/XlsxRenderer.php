@@ -23,7 +23,7 @@ class XlsxRenderer implements ReportRenderer
     public function render(Report $report): string
     {
         $book = new Spreadsheet;
-        $book->getProperties()->setTitle($report->title.' — '.$report->subtitle)->setCreator((string) config('app.name', 'Major Events'));
+        $book->getProperties()->setTitle($report->title . ' — ' . $report->subtitle)->setCreator((string) config('app.name', 'Major Events'));
         $book->getDefaultStyle()->getFont()->setName('Tahoma')->setSize(10);
 
         $used = [];
@@ -59,13 +59,13 @@ class XlsxRenderer implements ReportRenderer
 
         $this->setText($sheet, 'A1', $report->title);
         $sheet->getStyle('A1')->getFont()->setBold(true)->setSize(15);
-        $this->setText($sheet, 'A2', $report->subtitle.($report->organizationName ? ' — '.$report->organizationName : ''));
+        $this->setText($sheet, 'A2', $report->subtitle . ($report->organizationName ? ' — ' . $report->organizationName : ''));
 
         $row = 4;
         foreach ($report->meta as [$key, $value]) {
-            $this->setText($sheet, 'A'.$row, (string) $key);
-            $sheet->getStyle('A'.$row)->getFont()->setBold(true);
-            $this->setText($sheet, 'B'.$row, (string) $value);
+            $this->setText($sheet, 'A' . $row, (string) $key);
+            $sheet->getStyle('A' . $row)->getFont()->setBold(true);
+            $this->setText($sheet, 'B' . $row, (string) $value);
             $row++;
         }
 
@@ -85,24 +85,24 @@ class XlsxRenderer implements ReportRenderer
 
         $headerRow = 3;
         foreach ($section->columns as $index => $label) {
-            $this->setText($sheet, Coordinate::stringFromColumnIndex($index + 1).$headerRow, $label);
+            $this->setText($sheet, Coordinate::stringFromColumnIndex($index + 1) . $headerRow, $label);
             $widths[$index] = max($widths[$index], mb_strlen($label) + 4);
         }
 
         if ($section->columns !== []) {
-            $range = 'A'.$headerRow.':'.Coordinate::stringFromColumnIndex($columnCount).$headerRow;
+            $range = 'A' . $headerRow . ':' . Coordinate::stringFromColumnIndex($columnCount) . $headerRow;
             $sheet->getStyle($range)->applyFromArray([
                 'font' => ['bold' => true],
                 'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => 'E8EEF5']],
             ]);
             $sheet->getStyle($range)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
-            $sheet->freezePane('A'.($headerRow + 1));
+            $sheet->freezePane('A' . ($headerRow + 1));
         }
 
         $rowNumber = $headerRow + 1;
         foreach ($section->rows as $row) {
             foreach (array_values($row) as $index => $cell) {
-                $address = Coordinate::stringFromColumnIndex($index + 1).$rowNumber;
+                $address = Coordinate::stringFromColumnIndex($index + 1) . $rowNumber;
                 $isNumber = is_array($cell) && (is_int($cell['v'] ?? null) || is_float($cell['v'] ?? null));
 
                 if ($isNumber && in_array($index, $section->numericColumns, true)) {
@@ -118,19 +118,19 @@ class XlsxRenderer implements ReportRenderer
         }
 
         if ($section->rows !== []) {
-            $body = 'A'.($headerRow + 1).':'.Coordinate::stringFromColumnIndex($columnCount).($rowNumber - 1);
+            $body = 'A' . ($headerRow + 1) . ':' . Coordinate::stringFromColumnIndex($columnCount) . ($rowNumber - 1);
             $sheet->getStyle($body)->getAlignment()->setWrapText(true)->setVertical(Alignment::VERTICAL_TOP);
 
             foreach ($section->numericColumns as $numericIndex) {
                 $letter = Coordinate::stringFromColumnIndex($numericIndex + 1);
-                $sheet->getStyle($letter.($headerRow + 1).':'.$letter.($rowNumber - 1))
+                $sheet->getStyle($letter . ($headerRow + 1) . ':' . $letter . ($rowNumber - 1))
                     ->getNumberFormat()->setFormatCode('#,##0.##');
             }
         }
 
         if ($section->note !== null) {
-            $this->setText($sheet, 'A'.($rowNumber + 1), $section->note);
-            $sheet->getStyle('A'.($rowNumber + 1))->getFont()->setItalic(true);
+            $this->setText($sheet, 'A' . ($rowNumber + 1), $section->note);
+            $sheet->getStyle('A' . ($rowNumber + 1))->getFont()->setItalic(true);
         }
 
         foreach ($widths as $index => $width) {
@@ -157,7 +157,7 @@ class XlsxRenderer implements ReportRenderer
         $candidate = $clean;
         $counter = 2;
         while (isset($used[mb_strtolower($candidate)])) {
-            $candidate = mb_substr($clean, 0, 26).' '.$counter++;
+            $candidate = mb_substr($clean, 0, 26) . ' ' . $counter++;
         }
 
         $used[mb_strtolower($candidate)] = true;

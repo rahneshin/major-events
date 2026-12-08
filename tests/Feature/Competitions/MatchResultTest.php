@@ -1,6 +1,6 @@
 <?php
 
-require_once __DIR__.'/../../Support/CompetitionTestHelpers.php';
+require_once __DIR__ . '/../../Support/CompetitionTestHelpers.php';
 
 use App\Enums\CompetitionStatus;
 use App\Enums\ResultStatus;
@@ -8,13 +8,14 @@ use App\Enums\StageStatus;
 use App\Models\Competition;
 use App\Models\Competitor;
 use App\Models\SportMatch;
+use App\Models\User;
 use App\Services\CompetitionService;
 use App\Services\MatchService;
 use App\Services\RegistrationService;
 use App\Services\StandingsService;
 use Carbon\Carbon;
 
-/** @return array{0: App\Models\User, 1: Competition} */
+/** @return array{0: User, 1: Competition} */
 function mr_league(int $teams = 4, string $template = 'school_league'): array
 {
     $owner = cp_owner();
@@ -212,9 +213,9 @@ it('imports results by round and names in either orientation and reports bad lin
     $two = $matches->first(fn ($m) => $m->round !== $one->round);
 
     $text = "{$one->round}, {$one->a->name}, {$one->b->name}, 3, 1\n"
-        ."{$two->round}، {$two->b->name}، {$two->a->name}، 0، 2\n"
-        ."99, x, y, 1, 1\n"
-        .'garbage';
+        . "{$two->round}، {$two->b->name}، {$two->a->name}، 0، 2\n"
+        . "99, x, y, 1, 1\n"
+        . 'garbage';
 
     $result = app(MatchService::class)->importResults($competition, $owner, $text, true);
 

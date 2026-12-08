@@ -65,8 +65,8 @@ final class DoubleEliminationGenerator
     /**
      * @param  list<int>  $competitorIds  به ترتیب سید: اندیس ۰ = سید ۱
      * @return array{size: int, winners_rounds: int, losers_rounds: int, grand_final_reset: bool, matches: list<array<string, mixed>>}
-     *                                                                                                                                  هر بازی: number, bracket, round, position, a, b, a_source, b_source, next, loser_next, conditional, depth
-     *                                                                                                                                  منبع: ['seed'=>s] | ['winner_of'=>n] | ['loser_of'=>n] | ['reset_of'=>n, 'side'=>'a'|'b']؛ مقصد: ['number'=>n, 'slot'=>'a'|'b']
+     *                                                                                                                                 هر بازی: number, bracket, round, position, a, b, a_source, b_source, next, loser_next, conditional, depth
+     *                                                                                                                                 منبع: ['seed'=>s] | ['winner_of'=>n] | ['loser_of'=>n] | ['reset_of'=>n, 'side'=>'a'|'b']؛ مقصد: ['number'=>n, 'slot'=>'a'|'b']
      *
      * @throws InvalidArgumentException
      */
@@ -281,7 +281,7 @@ final class DoubleEliminationGenerator
 
     private static function key(string $bracket, int $round, int $position): string
     {
-        return $bracket.':'.$round.':'.$position;
+        return $bracket . ':' . $round . ':' . $position;
     }
 
     private static function bracketRank(string $key): int

@@ -1,6 +1,6 @@
 <?php
 
-require_once __DIR__.'/../../Support/KnowledgeTestHelpers.php';
+require_once __DIR__ . '/../../Support/KnowledgeTestHelpers.php';
 
 use App\Enums\KnowledgeProcessingStatus;
 use App\Enums\KnowledgeReviewStatus;
@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Services\Knowledge\KnowledgeSourceService;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 beforeEach(function () {
@@ -99,7 +100,7 @@ it('rejects oversized files', function () {
     $owner = User::factory()->organizational()->create();
     $org = kn_org($owner);
 
-    kn_source($owner, $org, [['h1', 'Big'], ['p', \Illuminate\Support\Str::random(6000)]]);
+    kn_source($owner, $org, [['h1', 'Big'], ['p', Str::random(6000)]]);
 })->throws(ValidationException::class);
 
 it('requires a title', function () {

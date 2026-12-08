@@ -28,7 +28,7 @@ final class GroupSplitter
     public function split(array $order, int $groups, string $method): array
     {
         if ($groups < 2 || $groups > self::MAX_GROUPS) {
-            throw new \InvalidArgumentException('Groups must be between 2 and '.self::MAX_GROUPS.'.');
+            throw new \InvalidArgumentException('Groups must be between 2 and ' . self::MAX_GROUPS . '.');
         }
 
         if (! in_array($method, self::METHODS, true)) {
@@ -38,7 +38,7 @@ final class GroupSplitter
         $order = array_values($order);
 
         if (count($order) < $groups * self::MIN_GROUP_SIZE) {
-            throw new \InvalidArgumentException('Every group needs at least '.self::MIN_GROUP_SIZE.' participants.');
+            throw new \InvalidArgumentException('Every group needs at least ' . self::MIN_GROUP_SIZE . ' participants.');
         }
 
         /** @var list<list<int>> $result */

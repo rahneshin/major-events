@@ -11,6 +11,6 @@ enum ParticipantType: string
 
     public function label(): string
     {
-        return __('competition.participant.'.$this->value);
+        return __('competition.participant.' . $this->value);
     }
 }

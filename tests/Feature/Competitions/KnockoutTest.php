@@ -1,6 +1,6 @@
 <?php
 
-require_once __DIR__.'/../../Support/CompetitionTestHelpers.php';
+require_once __DIR__ . '/../../Support/CompetitionTestHelpers.php';
 
 use App\Enums\CompetitionStatus;
 use App\Enums\MatchStatus;
@@ -29,7 +29,7 @@ function kn_setup(string $template, int $teams, array $options = []): array
     $registration = app(RegistrationService::class);
 
     foreach (range(1, $teams) as $i) {
-        $competitor = $registration->register($competition, $owner, ['name' => 'تیم '.$i, 'seed' => $i]);
+        $competitor = $registration->register($competition, $owner, ['name' => 'تیم ' . $i, 'seed' => $i]);
         $registration->confirm($competitor, $owner);
     }
 
@@ -43,7 +43,7 @@ function kn_setup(string $template, int $teams, array $options = []): array
 
 function kn_id(Competition $competition, int $team): int
 {
-    return (int) Competitor::query()->where('competition_id', $competition->id)->where('name', 'تیم '.$team)->value('id');
+    return (int) Competitor::query()->where('competition_id', $competition->id)->where('name', 'تیم ' . $team)->value('id');
 }
 
 function kn_match(Competition $competition, int $round, int $number, string $bracket = 'winners'): SportMatch

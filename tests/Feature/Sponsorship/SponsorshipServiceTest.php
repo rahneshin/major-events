@@ -9,7 +9,6 @@ use App\Models\ActivityLog;
 use App\Models\Sponsor;
 use App\Models\Task;
 use App\Models\User;
-use App\Services\SponsorshipService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
@@ -376,7 +375,7 @@ it('stores evidence on the private disk, replaces and removes it', function () {
     $d = sp_service()->attachEvidence($d, $owner, UploadedFile::fake()->create('proof.pdf', 100, 'application/pdf'));
     $first = $d->evidence_path;
 
-    expect($first)->toStartWith('sponsor-evidence/'.$event->id.'/');
+    expect($first)->toStartWith('sponsor-evidence/' . $event->id . '/');
     Storage::disk('local')->assertExists($first);
 
     $d = sp_service()->attachEvidence($d, $owner, UploadedFile::fake()->create('photo.png', 50, 'image/png'));

@@ -127,7 +127,7 @@ final class StandingsCalculator
             $aWins = $sa > $sb;
             $w = $aWins ? $a : $b;
             $l = $aWins ? $b : $a;
-            $key = max($sa, $sb).'-'.min($sa, $sb);
+            $key = max($sa, $sb) . '-' . min($sa, $sb);
             [$wp, $lp] = isset($byScore[$key]) ? [(int) $byScore[$key][0], (int) $byScore[$key][1]] : [$win, $loss];
 
             $rows[$w]['won']++;
@@ -174,7 +174,7 @@ final class StandingsCalculator
                 return $this->split($ids, $rest, $rows, $matches, $config);
             }
 
-            $shuffled = (new SeededRandom($seed.':'.implode(',', $ids)))->shuffle($ids);
+            $shuffled = (new SeededRandom($seed . ':' . implode(',', $ids)))->shuffle($ids);
 
             return array_map(fn (int $id): array => [$id], $shuffled);
         }

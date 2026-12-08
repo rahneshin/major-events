@@ -24,7 +24,7 @@ it('builds a 15 team double round robin with 210 matches in 30 rounds', function
     }
 
     // هر جفت مرتب (میزبان، مهمان) دقیقاً یک بار
-    $pairs = array_map(fn ($f) => $f['a'].'-'.$f['b'], $fixtures);
+    $pairs = array_map(fn ($f) => $f['a'] . '-' . $f['b'], $fixtures);
     expect(count(array_unique($pairs)))->toBe(210);
 
     // هر تیم ۲۸ بازی

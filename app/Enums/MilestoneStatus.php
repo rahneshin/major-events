@@ -12,6 +12,6 @@ enum MilestoneStatus: string
 
     public function label(): string
     {
-        return __('task.milestone_status.'.$this->value);
+        return __('task.milestone_status.' . $this->value);
     }
 }

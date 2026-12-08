@@ -11,6 +11,6 @@ enum KnowledgeScope: string
 
     public function label(): string
     {
-        return __('knowledge.scope.'.$this->value);
+        return __('knowledge.scope.' . $this->value);
     }
 }
