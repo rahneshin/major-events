@@ -42,6 +42,10 @@ class IndexKnowledgeSource implements ShouldBeUniqueUntilProcessing, ShouldQueue
 
     public function handle(KnowledgeIndexer $indexer): void
     {
-        $indexer->index($this->source->refresh());
+        $count = $indexer->index($this->source->refresh());
+
+        if ($count > 0 && config('retrieval.embedding.driver') !== 'none') {
+            EmbedKnowledgeChunks::dispatch($this->source->getKey());
+        }
     }
 }
