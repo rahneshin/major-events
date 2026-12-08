@@ -63,3 +63,19 @@ jobs:
 
       - name: Run tests
         run: php artisan test
+
+  embedder:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dev dependencies
+        run: pip install -r knowledge-extractor/requirements-dev.txt
+
+      - name: Run embedder tests
+        run: python -m pytest knowledge-extractor/tests -q
