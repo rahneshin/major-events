@@ -8,6 +8,7 @@ use App\Enums\EventRole;
 use App\Enums\OrgRole;
 use App\Models\Event;
 use App\Models\User;
+use App\Services\EntitlementService;
 
 class EventPolicy
 {
@@ -57,6 +58,17 @@ class EventPolicy
 
         return ($role?->canManageMembers() ?? false)
             || $this->isOrgManager($user, $event);
+    }
+
+    /**
+     * برنامه‌ریز AI (Step 17): مدیران رویداد (همان کسانی که می‌توانند رویداد را ویرایش کنند) + طرح حسابی
+     * که ویژگی `ai_planner` را دارد (فقط سازمانی). پیشنهادها شامل بودجه و ریسک است؛ پس اعضای عادی نمی‌بینند.
+     */
+    public function useAiPlanner(User $user, Event $event): bool
+    {
+        return $user->isActive()
+            && $this->update($user, $event)
+            && app(EntitlementService::class)->can($user, 'ai_planner');
     }
 
     private function isCreator(User $user, Event $event): bool
