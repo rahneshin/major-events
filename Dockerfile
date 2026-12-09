@@ -36,6 +36,7 @@ RUN composer dump-autoload --optimize --no-dev --no-scripts \
  && mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
  && chown -R www-data:www-data storage bootstrap/cache
 
+COPY docker/uploads.ini /usr/local/etc/php/conf.d/zz-uploads.ini
 COPY docker/start.sh /start.sh
 RUN chmod +x /start.sh
 

@@ -36,6 +36,11 @@ class EventShow extends Component
         if (is_string($requested) && in_array($requested, ['overview', 'dashboard', 'members', 'committees', 'tasks', 'budget', 'risk', 'sponsorship', 'marketing', 'competitions', 'exports', 'control'], true)) {
             $this->tab = $requested;
         }
+
+        // برنامه‌ریز AI (Step 17): فقط برای کسی که Policy اجازه می‌دهد
+        if ($requested === 'ai' && Auth::user()->can('useAiPlanner', $event)) {
+            $this->tab = 'ai';
+        }
     }
 
     public function setTab(string $tab): void

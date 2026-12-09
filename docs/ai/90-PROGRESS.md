@@ -65,7 +65,7 @@
 | 14 | خروجی گرفتن | ✅ (کد و تست نوشته شد؛ نصب بسته‌ها، migration و تست‌ها با امیر) | step/14-export | Pest نوشته شد | گزارش «برنامه‌ی رویداد / وظایف / بودجه / رجیستر ریسک» به PDF فارسی (mPDF + Vazirmatn)، Excel (PhpSpreadsheet) و Word (PhpWord)؛ تولید در Job (در local هم‌زمان)؛ دانلود با لینک امضاشده‌ی موقت + Policy؛ حساب عادی فقط PDF بدون لوگو؛ تب «خروجی»؛ `exports:prune` روزانه |
 | 15 | پایگاه دانش: آپلود/استخراج | ⬜ | | | |
 | 16 | Chunk/Embedding/جست‌وجو | ⬜ | | | |
-| 17 | Prompt Composer و AI Planner | ⬜ | | | |
+| 17 | Prompt Composer و AI Planner | ✅ (کد و تست نوشته شد؛ اجرا با امیر) | step/17-prompt-composer-ai-planner | Pest نوشته شد | قالب‌های نسخه‌دار A–H، بازیابی هر ماژول، خلأ اطلاعاتی، LlmClient (anthropic/openai/fake)، اعتبارسنجی Schema، کنترل ارجاع و needs_expert_review، سهمیه‌ی ماهانه، تب «برنامه‌ریز AI»، `ai:plan` و `ai:ping` |
 | 18 | پیشنهاد AI ← تأیید ← وظیفه | ⬜ | | | |
 | 19 | ارزیابی پسارویداد | ⬜ | | | |
 | 20 | پنل ادمین و امنیت (Filament) | ⬜ | | | شل ساده در /admin موجود است (بدون gate) |
