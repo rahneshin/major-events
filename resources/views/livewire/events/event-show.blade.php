@@ -33,20 +33,28 @@
     </div>
 
     <div class="sticky top-14 z-20 mb-5 flex gap-1 overflow-x-auto rounded-xl border border-ink-200 bg-white/95 p-1 text-xs font-medium shadow-sm backdrop-blur">
-        @foreach ([
-            'overview' => __('event.tab_overview'),
-            'dashboard' => __('event.tab_dashboard'),
-            'members' => __('event.tab_members'),
-            'committees' => __('event.tab_committees'),
-            'tasks' => __('event.tab_tasks'),
-            'budget' => __('event.tab_budget'),
-            'risk' => __('event.tab_risk'),
-            'sponsorship' => __('event.tab_sponsorship'),
-            'marketing' => __('event.tab_marketing'),
-            'competitions' => __('competition.tab'),
-            'exports' => __('export.tab'),
-            'control' => __('event.tab_control'),
-        ] as $key => $label)
+        @php
+            $tabs = [
+                'overview' => __('event.tab_overview'),
+                'dashboard' => __('event.tab_dashboard'),
+                'members' => __('event.tab_members'),
+                'committees' => __('event.tab_committees'),
+                'tasks' => __('event.tab_tasks'),
+                'budget' => __('event.tab_budget'),
+                'risk' => __('event.tab_risk'),
+                'sponsorship' => __('event.tab_sponsorship'),
+                'marketing' => __('event.tab_marketing'),
+                'competitions' => __('competition.tab'),
+                'exports' => __('export.tab'),
+                'control' => __('event.tab_control'),
+            ];
+
+            // Step 17: تب برنامه‌ریز AI فقط برای مدیران رویداد با طرح سازمانی
+            if (auth()->user()->can('useAiPlanner', $event)) {
+                $tabs['ai'] = __('ai.tab');
+            }
+        @endphp
+        @foreach ($tabs as $key => $label)
             <button type="button" wire:click="setTab('{{ $key }}')"
                 class="shrink-0 rounded-lg px-3.5 py-2.5 transition font-semibold
                 {{ $tab === $key ? 'bg-pool-700 text-white shadow-md shadow-pool-700/25' : 'text-ink-600 hover:bg-ink-50' }}">
@@ -169,6 +177,9 @@
             
     @elseif ($tab === 'exports')
         <livewire:events.event-exports :event="$event" :key="'exports-'.$event->id" />
+
+    @elseif ($tab === 'ai')
+        <livewire:events.event-ai-planner :event="$event" :key="'ai-'.$event->id" />
 
     @elseif ($tab === 'committees')
         <livewire:events.event-committees :event="$event" :key="'committees-'.$event->id" />

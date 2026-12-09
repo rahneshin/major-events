@@ -3,6 +3,7 @@
 return [
     'required' => 'فیلد :attribute الزامی است.',
     'string' => 'فیلد :attribute باید متن باشد.',
+    'uploaded' => 'آپلود فایل ناموفق بود؛ احتمالاً حجم فایل از سقف سرور بیشتر است.',
     'email' => 'فرمت :attribute معتبر نیست.',
     'unique' => 'این :attribute قبلاً ثبت شده است.',
     'min' => [
