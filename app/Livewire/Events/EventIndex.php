@@ -55,7 +55,7 @@ class EventIndex extends Component
             'events' => $events,
             'limit' => $limit,
             'used' => $used,
-            'canCreate' => $limit === null || $used < $limit,
+            'canCreate' => ($limit === null || $used < $limit) && $user->canHostEvents(),
         ])->title(__('event.index_title'));
     }
 }

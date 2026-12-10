@@ -26,7 +26,8 @@ class EventPolicy
 
     public function create(User $user): bool
     {
-        return $user->isOnboarded();
+        // Step 17B: فقط کاربرانی که ادمین اجازه‌ی میزبانی داده (یا ثبت‌نام باز بوده)
+        return $user->isOnboarded() && $user->canHostEvents();
     }
 
     public function update(User $user, Event $event): bool

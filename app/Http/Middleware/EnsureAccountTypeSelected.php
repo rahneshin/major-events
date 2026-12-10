@@ -26,6 +26,7 @@ class EnsureAccountTypeSelected
             'auth.complete-profile',
             'auth.select-account-type',
             'auth.logout',
+            'impersonation.stop',
             'auth.login',
             'auth.verify',
         ];

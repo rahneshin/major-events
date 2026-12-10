@@ -19,7 +19,7 @@ class OrganizationPolicy
 
     public function create(User $user): bool
     {
-        return $user->isOrganizational();
+        return $user->isOrganizational() && $user->canHostEvents();
     }
 
     public function update(User $user, Organization $organization): bool

@@ -1,11 +1,13 @@
 <?php
 
 use App\Http\Controllers\ExportDownloadController;
+use App\Http\Controllers\ImpersonationController;
 use App\Http\Controllers\KnowledgeSourceDownloadController;
 use App\Http\Controllers\PublicCompetitionController;
 use App\Http\Controllers\TaskAttachmentController;
 use App\Livewire\Account\AccountPage;
 use App\Livewire\Admin\Dashboard as AdminDashboard;
+use App\Livewire\Admin\Users as AdminUsers;
 use App\Livewire\App\Dashboard as AppDashboard;
 use App\Livewire\Auth\CompleteProfile;
 use App\Livewire\Auth\PhoneLogin;
@@ -71,6 +73,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/complete-profile', CompleteProfile::class)->name('auth.complete-profile');
     Route::get('/select-account-type', SelectAccountType::class)->name('auth.select-account-type');
 
+    // Step 17B: بازگشت از «مشاهده به‌جای کاربر» (کاربر جاری همان کاربر مشاهده‌شده است، نه ادمین)
+    Route::post('/impersonation/stop', [ImpersonationController::class, 'stop'])->name('impersonation.stop');
+
     Route::post('/logout', function () {
         Auth::logout();
         request()->session()->invalidate();
@@ -126,6 +131,10 @@ Route::middleware('auth')->group(function () {
         // ادمین سیستم: Gate `access-admin` (غیرادمین ← ۴۰۳)
         Route::middleware('can:access-admin')->group(function () {
             Route::get('/admin', AdminDashboard::class)->name('admin.dashboard');
+            Route::get('/admin/users', AdminUsers::class)->name('admin.users');
+            Route::post('/admin/users/{user:uuid}/impersonate', [ImpersonationController::class, 'start'])
+                ->middleware('throttle:20,1')
+                ->name('admin.impersonate.start');
             Route::get('/system', SystemDashboard::class)->name('system.dashboard');
         });
     });

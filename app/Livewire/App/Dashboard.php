@@ -112,7 +112,7 @@ class Dashboard extends Component
         // سقف رویداد فعال: همان منطق EventIndex
         $eventLimit = $this->limits['active_events'] ?? null;
         $usedEvents = Event::query()->where('created_by', $user->id)->active()->count();
-        $canCreate = $eventLimit === null || $usedEvents < $eventLimit;
+        $canCreate = ($eventLimit === null || $usedEvents < $eventLimit) && $user->canHostEvents();
 
         // چک‌لیست شروع (کاملاً از داده‌ی واقعی)
         $hasEvent = $visible()->exists();

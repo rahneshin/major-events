@@ -28,7 +28,9 @@
             <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2.5 rounded-lg px-3 py-2 {{ request()->routeIs('admin.dashboard') ? 'bg-white/10 text-white' : 'text-ink-400 hover:bg-white/5 hover:text-white' }}">
                 داشبورد سیستم
             </a>
-            <span class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-ink-600">کاربران <span class="ms-auto text-[10px]">به‌زودی</span></span>
+            <a href="{{ route('admin.users') }}" class="flex items-center gap-2.5 rounded-lg px-3 py-2 {{ request()->routeIs('admin.users') ? 'bg-white/10 text-white' : 'text-ink-400 hover:bg-white/5 hover:text-white' }}">
+                {{ __('access.users_title') }}
+            </a>
             <span class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-ink-600">سازمان‌ها <span class="ms-auto text-[10px]">به‌زودی</span></span>
             <span class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-ink-600">لاگ‌ها <span class="ms-auto text-[10px]">به‌زودی</span></span>
             <span class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-ink-600">تنظیمات <span class="ms-auto text-[10px]">به‌زودی</span></span>

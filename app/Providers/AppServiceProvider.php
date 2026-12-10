@@ -22,8 +22,11 @@ use App\Services\Knowledge\Extraction\LocalDocumentExtractor;
 use App\Services\Sms\LogSmsGateway;
 use App\Services\Sms\NullSmsGateway;
 use App\Services\Sms\SmsGateway;
+use App\Support\ReadOnlyGuard;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event as EventFacade;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
@@ -61,6 +64,9 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Milestone::class, MilestonePolicy::class);
         Gate::policy(KnowledgeSource::class, KnowledgeSourcePolicy::class);
 
+        // Step 17B: قفل فقط‌خواندنی «مشاهده به‌جای کاربر» — دو لایه‌ی مستقل در سطح داده
+        $this->registerReadOnlyGuard();
+
         // لایه‌ی چهارم دسترسی: ادمین سیستم (/admin و /system)
         Gate::define('access-admin', fn (User $user): bool => $user->isSuperAdmin() && $user->isActive());
 
@@ -73,5 +79,25 @@ class AppServiceProvider extends ServiceProvider
 
             return app(EntitlementService::class)->can($user, $feature);
         });
+    }
+
+    private function registerReadOnlyGuard(): void
+    {
+        // لایه‌ی ۱: هر رویداد ذخیره/حذف/بازیابی مدل
+        EventFacade::listen(
+            ['eloquent.saving: *', 'eloquent.deleting: *', 'eloquent.restoring: *', 'eloquent.forceDeleting: *'],
+            function (): void {
+                ReadOnlyGuard::inspectModelEvent();
+            },
+        );
+
+        // لایه‌ی ۲: هر دستور SQL نوشتنی (شامل query builder)؛ قبل از اجرا
+        try {
+            DB::beforeExecuting(function (string $query): void {
+                ReadOnlyGuard::inspectSql($query);
+            });
+        } catch (\Throwable) {
+            // اتصال دیتابیس هنگام بوت در دسترس نیست (مثلاً package:discover)؛ لایه‌ی ۱ همچنان فعال است
+        }
     }
 }

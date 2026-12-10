@@ -10,6 +10,8 @@
     @livewireStyles
 </head>
 <body class="min-h-screen bg-ink-50 text-ink-900 antialiased">
+    <x-impersonation-banner />
+
     <div class="grid min-h-screen lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
 
         {{-- ستون فرم --}}

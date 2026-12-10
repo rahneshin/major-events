@@ -42,6 +42,7 @@ class User extends Authenticatable
             'last_login_at' => 'datetime',
             'account_type' => AccountType::class,
             'is_super_admin' => 'boolean',
+            'can_host_events' => 'boolean',
         ];
     }
 
@@ -117,6 +118,17 @@ class User extends Authenticatable
     public function isSuperAdmin(): bool
     {
         return (bool) $this->is_super_admin;
+    }
+
+    /**
+     * اجازه‌ی ساخت رویداد/سازمان (Step 17B). عمداً در $fillable نیست (فقط ادمین/سرویس‌ها با forceFill).
+     * ستونی که هنوز از DB نیامده (مدل تازه‌ساخته‌شده) یعنی پیش‌فرض DB = مجاز.
+     */
+    public function canHostEvents(): bool
+    {
+        return array_key_exists('can_host_events', $this->attributes)
+            ? (bool) $this->can_host_events
+            : true;
     }
 
     public function isIndividual(): bool
