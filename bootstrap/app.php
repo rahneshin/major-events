@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureAccountTypeSelected;
+use App\Http\Middleware\ReadOnlyWhileImpersonating;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -26,6 +27,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // فقط روی درخواست‌های عادی وب؛ Livewire داخل middleware خودش رد می‌شود
         $middleware->web(append: [
             EnsureAccountTypeSelected::class,
+            // Step 17B: قفل فقط‌خواندنی هنگام «مشاهده به‌جای کاربر»
+            ReadOnlyWhileImpersonating::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

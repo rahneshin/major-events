@@ -4,10 +4,12 @@ namespace App\Services;
 
 use App\Models\OtpCode;
 use App\Models\User;
+use App\Services\Access\LoginAccess;
 use App\Services\Sms\SmsGateway;
 use App\Support\PhoneNumber;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 
@@ -20,7 +22,8 @@ class OtpService
     public const MAX_ATTEMPTS = 5;
 
     public function __construct(
-        private readonly SmsGateway $sms
+        private readonly SmsGateway $sms,
+        private readonly LoginAccess $access,
     ) {}
 
     /**
@@ -41,6 +44,21 @@ class OtpService
         }
 
         $this->ensureNotRateLimited($normalized, $ip);
+
+        // Step 17B: شماره‌ی غیرمجاز — کدی ساخته و پیامکی فرستاده نمی‌شود، ولی پاسخ ظاهراً مثل موفقیت است
+        // (تا از روی پاسخ معلوم نشود کدام شماره‌ها کاربر سیستم‌اند). محدودیت نرخ همچنان اعمال می‌شود.
+        if ($this->access->reasonFor($normalized) === null) {
+            Log::notice('auth.login_blocked', ['phone' => $this->mask($normalized), 'ip' => $ip]);
+
+            RateLimiter::hit($this->phoneLimiterKey($normalized), 60);
+            RateLimiter::hit($this->phoneHourlyLimiterKey($normalized), 3600);
+
+            if ($ip) {
+                RateLimiter::hit($this->ipLimiterKey($ip), 3600);
+            }
+
+            return null;
+        }
 
         $code = $this->generateCode();
 
@@ -92,6 +110,15 @@ class OtpService
 
         $code = PhoneNumber::toLatinDigits(trim($code));
 
+        // Step 17B: شماره‌ی غیرمجاز همان پیام «کد منقضی» را می‌گیرد که شماره‌ی بدون کد می‌گیرد
+        $reason = $this->access->reasonFor($normalized);
+
+        if ($reason === null) {
+            throw ValidationException::withMessages([
+                'code' => __('auth.code_expired'),
+            ]);
+        }
+
         if (! preg_match('/^\d{6}$/', $code)) {
             throw ValidationException::withMessages([
                 'code' => __('auth.invalid_code'),
@@ -128,13 +155,15 @@ class OtpService
 
         $otp->update(['consumed_at' => now()]);
 
-        $user = User::query()->firstOrCreate(
-            ['phone' => $normalized],
-            [
+        $user = User::query()->firstOrNew(['phone' => $normalized]);
+
+        if (! $user->exists) {
+            $user->forceFill([
                 'phone_verified_at' => now(),
                 'status' => 'active',
-            ]
-        );
+                'can_host_events' => $this->access->canHostFor($reason),
+            ])->save();
+        }
 
         if ($user->phone_verified_at === null) {
             $user->forceFill(['phone_verified_at' => now()])->save();
@@ -161,6 +190,11 @@ class OtpService
         }
 
         return in_array(config('sms.driver', 'log'), ['log', 'null'], true);
+    }
+
+    private function mask(string $phone): string
+    {
+        return substr($phone, 0, 5) . '****' . substr($phone, -2);
     }
 
     private function generateCode(): string

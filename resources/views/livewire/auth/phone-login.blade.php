@@ -22,4 +22,8 @@
             <span wire:loading wire:target="sendCode">{{ __('ui.loading') }}</span>
         </x-button>
     </form>
+
+    @unless (config('access.registration_open'))
+        <p class="mt-6 rounded-lg bg-ink-100 px-3 py-2 text-center text-xs leading-6 text-ink-600">{{ __('access.login_hint') }}</p>
+    @endunless
 </div>

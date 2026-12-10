@@ -11,7 +11,9 @@
 </head>
 <body class="min-h-screen bg-ink-50 text-ink-900 antialiased"
       x-data="{ sidebarOpen: false, scrolled: false }"
-      @scroll.window.passive="scrolled = window.scrollY > 4"
+      @scroll.window.passive="scrolled = window.scrollY >
+    <x-impersonation-banner />
+ 4"
       @keydown.escape.window="sidebarOpen = false">
 
     @php
