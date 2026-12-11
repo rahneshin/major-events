@@ -71,7 +71,7 @@ it('generates a plan and renders the recommendations read-only with status badge
         ->assertSee('پیشنهاد آزمایشی strategy')
         ->assertSee(__('ai.evidence.design_suggestion'))
         ->assertSee(__('ai.status.completed'))
-        ->assertSee(__('ai.review_next_step'));
+        ->assertSee(__('ai.review.footer_hint'));
 
     expect(AiPlan::query()->where('event_id', $event->id)->count())->toBe(1);
 });

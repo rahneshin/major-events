@@ -59,6 +59,16 @@ return [
         'min_with_topics' => 2,
     ],
 
+    // Step 18A — رجیستری تبدیل‌گرهای پیشنهاد AI به شیء اجرایی. ترتیب = اولویت پیش‌فرض.
+    // نوع جدید = یک کلاس (RecommendationConverter) + یک خط اینجا + یک تست.
+    'converters' => [
+        \App\Services\Ai\Conversion\Converters\TaskConverter::class,
+        \App\Services\Ai\Conversion\Converters\RiskConverter::class,
+        \App\Services\Ai\Conversion\Converters\BudgetLineConverter::class,
+        \App\Services\Ai\Conversion\Converters\CampaignItemConverter::class,
+        \App\Services\Ai\Conversion\Converters\MilestoneConverter::class,
+    ],
+
     'plan' => [
         'max_recommendations_per_module' => 10,
         'max_answer_chars' => 500,
