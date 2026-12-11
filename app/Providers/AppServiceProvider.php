@@ -15,6 +15,7 @@ use App\Policies\KnowledgeSourcePolicy;
 use App\Policies\MilestonePolicy;
 use App\Policies\OrganizationPolicy;
 use App\Policies\TaskPolicy;
+use App\Services\Ai\Conversion\ConverterRegistry;
 use App\Services\EntitlementService;
 use App\Services\Knowledge\Contracts\DocumentExtractor;
 use App\Services\Knowledge\Extraction\HttpDocumentExtractor;
@@ -35,6 +36,9 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(EntitlementService::class);
+
+        // Step 18A: رجیستری تبدیل‌گرهای پیشنهاد AI (فهرست از config/ai.php)
+        $this->app->singleton(ConverterRegistry::class);
 
         // Step 15: استخراج متن منابع دانش (قابل تعویض با سرویس بیرونی در آینده)
         $this->app->bind(

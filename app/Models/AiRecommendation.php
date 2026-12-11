@@ -10,6 +10,7 @@ use App\Enums\AiModule;
 use App\Enums\RiskLevel;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
 class AiRecommendation extends Model
@@ -44,7 +45,27 @@ class AiRecommendation extends Model
         'needs_expert_review',
         'expert_review_reason',
         'approval_status',
+        'reviewed_by',
+        'reviewed_at',
+        'edited_payload',
+        'expert_confirmed_at',
         'revision',
+    ];
+
+    /**
+     * فیلدهایی که مدیر می‌تواند پیش از تأیید ویرایش کند (متن اصلی مدل دست‌نخورده می‌ماند و
+     * ویرایش در `edited_payload` می‌نشیند). مقدارها همیشه در سرویس بازبینی اعتبارسنجی می‌شوند.
+     *
+     * @var list<string>
+     */
+    public const EDITABLE = [
+        'title',
+        'action_description',
+        'phase',
+        'suggested_start',
+        'suggested_due',
+        'estimated_cost',
+        'risk_level',
     ];
 
     protected function casts(): array
@@ -65,6 +86,9 @@ class AiRecommendation extends Model
             'evidence_status' => AiEvidenceStatus::class,
             'needs_expert_review' => 'boolean',
             'approval_status' => AiApprovalStatus::class,
+            'reviewed_at' => 'datetime',
+            'edited_payload' => 'array',
+            'expert_confirmed_at' => 'datetime',
             'revision' => 'integer',
         ];
     }
@@ -86,6 +110,48 @@ class AiRecommendation extends Model
     public function event(): BelongsTo
     {
         return $this->belongsTo(Event::class);
+    }
+
+    public function reviewer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'reviewed_by');
+    }
+
+    public function conversions(): HasMany
+    {
+        return $this->hasMany(AiRecommendationConversion::class);
+    }
+
+    public function feedback(): HasMany
+    {
+        return $this->hasMany(AiRecommendationFeedback::class);
+    }
+
+    /**
+     * مقدار مؤثر یک فیلد: ویرایش مدیر اگر باشد، وگرنه مقدار اصلی مدل/کد.
+     * فقط فیلدهای `EDITABLE` از `edited_payload` خوانده می‌شوند.
+     */
+    public function effective(string $field): mixed
+    {
+        if (in_array($field, self::EDITABLE, true)
+            && is_array($this->edited_payload)
+            && array_key_exists($field, $this->edited_payload)) {
+            return $this->edited_payload[$field];
+        }
+
+        return $this->getAttribute($field);
+    }
+
+    public function isEdited(string $field): bool
+    {
+        return in_array($field, self::EDITABLE, true)
+            && is_array($this->edited_payload)
+            && array_key_exists($field, $this->edited_payload);
+    }
+
+    public function isConverted(): bool
+    {
+        return $this->conversions()->exists();
     }
 
     public function getRouteKeyName(): string

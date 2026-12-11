@@ -1,0 +1,3752 @@
+diff --git a/app/Enums/AiApprovalStatus.php b/app/Enums/AiApprovalStatus.php
+index da995b6..0518f79 100644
+--- a/app/Enums/AiApprovalStatus.php
++++ b/app/Enums/AiApprovalStatus.php
+@@ -4,7 +4,7 @@
+ 
+ namespace App\Enums;
+ 
+-/** تأیید/رد/به‌تعویق در Step 18 پیاده می‌شود؛ در Step 17 همه‌ی پیشنهادها `pending` ساخته می‌شوند. */
++/** تأیید/رد/به‌تعویق در Step 18A (`RecommendationReviewService`)؛ پیشنهادها `pending` ساخته می‌شوند. */
+ enum AiApprovalStatus: string
+ {
+     case Pending = 'pending';
+@@ -16,4 +16,14 @@ public function label(): string
+     {
+         return __('ai.approval.' . $this->value);
+     }
++
++    public function badgeClasses(): string
++    {
++        return match ($this) {
++            self::Pending => 'bg-ink-100 text-ink-700',
++            self::Approved => 'bg-green-50 text-green-800',
++            self::Rejected => 'bg-signal-50 text-signal-700',
++            self::Deferred => 'bg-flag-100 text-ink-800',
++        };
++    }
+ }
+diff --git a/app/Enums/AiFeedbackRating.php b/app/Enums/AiFeedbackRating.php
+new file mode 100644
+index 0000000..df7a955
+--- /dev/null
++++ b/app/Enums/AiFeedbackRating.php
+@@ -0,0 +1,18 @@
++<?php
++
++declare(strict_types=1);
++
++namespace App\Enums;
++
++/** بازخورد کاربر روی کیفیت یک پیشنهاد AI (Step 18A). */
++enum AiFeedbackRating: string
++{
++    case Useful = 'useful';
++    case Wrong = 'wrong';
++    case Irrelevant = 'irrelevant';
++
++    public function label(): string
++    {
++        return __('ai.feedback.' . $this->value);
++    }
++}
+diff --git a/app/Exceptions/AiConversionException.php b/app/Exceptions/AiConversionException.php
+new file mode 100644
+index 0000000..5d33694
+--- /dev/null
++++ b/app/Exceptions/AiConversionException.php
+@@ -0,0 +1,51 @@
++<?php
++
++declare(strict_types=1);
++
++namespace App\Exceptions;
++
++use RuntimeException;
++
++/** خطای قابل‌نمایش به کاربر در بازبینی/تبدیل پیشنهادهای AI (Step 18A). پیام همیشه ترجمه‌شده است. */
++class AiConversionException extends RuntimeException
++{
++    public static function notApproved(): self
++    {
++        return new self(__('ai.review.err_not_approved'));
++    }
++
++    public static function expertConfirmationRequired(): self
++    {
++        return new self(__('ai.review.err_expert_required'));
++    }
++
++    public static function alreadyConverted(): self
++    {
++        return new self(__('ai.review.err_already_converted'));
++    }
++
++    public static function converterUnknown(string $key): self
++    {
++        return new self(__('ai.review.err_converter_unknown', ['key' => $key]));
++    }
++
++    public static function converterUnsupported(): self
++    {
++        return new self(__('ai.review.err_converter_unsupported'));
++    }
++
++    public static function locked(): self
++    {
++        return new self(__('ai.review.err_locked_after_conversion'));
++    }
++
++    public static function batchNotConfirmed(): self
++    {
++        return new self(__('ai.review.err_batch_not_confirmed'));
++    }
++
++    public static function invalidEdit(string $field): self
++    {
++        return new self(__('ai.review.err_invalid_edit', ['field' => __('ai.review.field.' . $field)]));
++    }
++}
+diff --git a/app/Livewire/Events/EventAiPlanner.php b/app/Livewire/Events/EventAiPlanner.php
+index a06f2ff..68328e1 100644
+--- a/app/Livewire/Events/EventAiPlanner.php
++++ b/app/Livewire/Events/EventAiPlanner.php
+@@ -4,23 +4,33 @@
+ 
+ namespace App\Livewire\Events;
+ 
++use App\Enums\AiApprovalStatus;
++use App\Enums\AiFeedbackRating;
+ use App\Enums\AiModule;
++use App\Exceptions\AiConversionException;
+ use App\Exceptions\AiInputIncompleteException;
+ use App\Exceptions\AiNotAllowedException;
+ use App\Exceptions\LimitExceededException;
+ use App\Models\AiPlan;
++use App\Models\AiRecommendation;
+ use App\Models\Event;
+ use App\Services\Ai\AiPlanService;
+ use App\Services\Ai\AiQuota;
+ use App\Services\Ai\Contracts\LlmClient;
++use App\Services\Ai\Conversion\ConverterRegistry;
++use App\Services\Ai\RecommendationReviewService;
+ use App\Services\Knowledge\Retrieval\RetrievalRequest;
+ use App\Services\Knowledge\Retrieval\RetrievalService;
++use App\Support\Money;
++use Closure;
+ use Illuminate\Support\Facades\Auth;
++use InvalidArgumentException;
+ use Livewire\Component;
+ 
+ /**
+- * تب «برنامه‌ریز AI» هاب رویداد (Step 17): انتخاب ماژول‌ها، سؤال‌های تکمیلی (خلأها)، تولید در پس‌زمینه
+- * و نمایش «فقط‌خواندنی» پیشنهادها با وضعیت شواهد. تأیید/رد و تبدیل به وظیفه در Step 18 است.
++ * تب «برنامه‌ریز AI» هاب رویداد: انتخاب ماژول‌ها، سؤال‌های تکمیلی (خلأها)، تولید در پس‌زمینه (Step 17)
++ * و بازبینی پیشنهادها: تأیید / رد / ویرایش / به‌تعویق، تبدیل با پیش‌نمایش و بازخورد (Step 18A).
++ * هیچ شیء اجرایی بدون تأیید صریح انسان ساخته نمی‌شود؛ مجوز همه‌ی اکشن‌ها `useAiPlanner` است.
+  */
+ class EventAiPlanner extends Component
+ {
+@@ -41,6 +51,33 @@ class EventAiPlanner extends Component
+ 
+     public ?string $selectedUuid = null;
+ 
++    // ---- بازبینی (Step 18A)
++
++    public ?string $editingUuid = null;
++
++    /** @var array<string, mixed> */
++    public array $edit = [];
++
++    public ?string $convertingUuid = null;
++
++    public string $convertKey = '';
++
++    /** @var array<string, mixed> */
++    public array $overrides = [];
++
++    /** پیشنهادهای انتخاب‌شده برای کار دسته‌ای (نه `selected` تا با متغیر view یکی نشود) @var list<string> */
++    public array $picked = [];
++
++    public bool $batchConfirm = false;
++
++    /** تیک «تأیید متخصص» برای هر پیشنهاد: uuid ← bool @var array<string, bool> */
++    public array $expertTicks = [];
++
++    public ?string $reviewError = null;
++
++    /** @var list<string> */
++    public array $reviewNotices = [];
++
+     public function mount(Event $event, AiPlanService $service): void
+     {
+         $this->authorize('useAiPlanner', $event);
+@@ -88,7 +125,257 @@ public function selectPlan(string $uuid): void
+         }
+     }
+ 
+-    public function render(AiQuota $quota, RetrievalService $retrieval, LlmClient $llm)
++
++    // ================================================================ بازبینی (Step 18A)
++
++    public function approve(string $uuid, RecommendationReviewService $review): void
++    {
++        $this->review(function () use ($uuid, $review): void {
++            $review->approve($this->recommendation($uuid), Auth::user(), (bool) ($this->expertTicks[$uuid] ?? false));
++        });
++    }
++
++    public function reject(string $uuid, RecommendationReviewService $review): void
++    {
++        $this->review(fn () => $review->reject($this->recommendation($uuid), Auth::user()));
++    }
++
++    public function defer(string $uuid, RecommendationReviewService $review): void
++    {
++        $this->review(fn () => $review->defer($this->recommendation($uuid), Auth::user()));
++    }
++
++    public function reopen(string $uuid, RecommendationReviewService $review): void
++    {
++        $this->review(fn () => $review->reopen($this->recommendation($uuid), Auth::user()));
++    }
++
++    public function startEdit(string $uuid): void
++    {
++        $this->authorize('useAiPlanner', $this->event);
++        $rec = $this->recommendation($uuid);
++
++        $risk = $rec->effective('risk_level');
++
++        $this->editingUuid = $uuid;
++        $this->convertingUuid = null;
++        $this->edit = [
++            'title' => (string) $rec->effective('title'),
++            'action_description' => (string) $rec->effective('action_description'),
++            'phase' => (string) ($rec->effective('phase') ?? 'pre'),
++            'suggested_start' => $this->dateString($rec->effective('suggested_start')),
++            'suggested_due' => $this->dateString($rec->effective('suggested_due')),
++            // نمایش و ورودی به تومان است؛ ذخیره به ریال (سازگار با بقیه‌ی برنامه)
++            'estimated_cost' => $rec->effective('estimated_cost') === null
++                ? ''
++                : Money::format((int) $rec->effective('estimated_cost'), Money::TOMAN, false),
++            'risk_level' => $risk instanceof \BackedEnum ? $risk->value : (string) $risk,
++        ];
++    }
++
++    public function cancelEdit(): void
++    {
++        $this->editingUuid = null;
++        $this->edit = [];
++    }
++
++    public function saveEdit(RecommendationReviewService $review): void
++    {
++        if ($this->editingUuid === null) {
++            return;
++        }
++
++        $uuid = $this->editingUuid;
++
++        $this->review(function () use ($uuid, $review): void {
++            $cost = trim((string) ($this->edit['estimated_cost'] ?? ''));
++
++            $review->edit($this->recommendation($uuid), Auth::user(), [
++                'title' => $this->edit['title'] ?? '',
++                'action_description' => $this->edit['action_description'] ?? '',
++                'phase' => $this->edit['phase'] ?? '',
++                'suggested_start' => $this->edit['suggested_start'] ?? null,
++                'suggested_due' => $this->edit['suggested_due'] ?? null,
++                'estimated_cost' => $cost === '' ? null : (Money::parse($cost, Money::TOMAN) ?? 'invalid'),
++                'risk_level' => $this->edit['risk_level'] ?? '',
++            ]);
++
++            $this->editingUuid = null;
++            $this->edit = [];
++        });
++    }
++
++    public function startConvert(string $uuid, RecommendationReviewService $review): void
++    {
++        $this->authorize('useAiPlanner', $this->event);
++        $rec = $this->recommendation($uuid);
++
++        $this->convertingUuid = $uuid;
++        $this->editingUuid = null;
++        $this->convertKey = (string) $review->defaultTargetKey($rec);
++        $this->seedOverrides($rec);
++    }
++
++    public function updatedConvertKey(): void
++    {
++        if ($this->convertingUuid === null) {
++            return;
++        }
++
++        $this->seedOverrides($this->recommendation($this->convertingUuid));
++    }
++
++    /**
++     * مقدار پیش‌فرض فیلدهای قابل‌انتخاب پیش‌نمایش را در `overrides` می‌نشاند تا select ها با مقدار واقعی شروع کنند.
++     */
++    private function seedOverrides(AiRecommendation $rec): void
++    {
++        $this->overrides = [];
++
++        $registry = app(ConverterRegistry::class);
++
++        if ($this->convertKey === '' || ! $registry->has($this->convertKey)) {
++            return;
++        }
++
++        foreach ($registry->get($this->convertKey)->preview($rec)->fields as $field) {
++            if ($field->isChoice()) {
++                $this->overrides[$field->name] = (string) $field->value;
++            }
++        }
++    }
++
++    public function cancelConvert(): void
++    {
++        $this->convertingUuid = null;
++        $this->convertKey = '';
++        $this->overrides = [];
++    }
++
++    public function confirmConvert(RecommendationReviewService $review, ConverterRegistry $registry): void
++    {
++        if ($this->convertingUuid === null || $this->convertKey === '') {
++            return;
++        }
++
++        $uuid = $this->convertingUuid;
++        $key = $this->convertKey;
++
++        $this->review(function () use ($uuid, $key, $review, $registry): void {
++            $review->convert($this->recommendation($uuid), Auth::user(), $key, $this->overrides);
++
++            $this->reviewNotices[] = __('ai.review.converted', ['target' => $registry->get($key)->label()]);
++            $this->cancelConvert();
++        });
++    }
++
++    public function approveSelected(RecommendationReviewService $review): void
++    {
++        $this->authorize('useAiPlanner', $this->event);
++
++        $this->review(function () use ($review): void {
++            $recs = $this->recommendations($this->picked);
++            $ticked = array_keys(array_filter($this->expertTicks));
++
++            $report = $review->approveMany($recs, Auth::user(), $this->batchConfirm, $ticked);
++
++            $this->reviewNotices[] = __('ai.review.batch_approved', ['n' => fa_num(count($report['approved']))]);
++            foreach ($report['skipped'] as $uuid => $message) {
++                $this->reviewNotices[] = $this->titleOf($uuid) . ': ' . $message;
++            }
++
++            $this->picked = [];
++            $this->batchConfirm = false;
++        });
++    }
++
++    public function convertSelected(RecommendationReviewService $review): void
++    {
++        $this->authorize('useAiPlanner', $this->event);
++
++        $this->review(function () use ($review): void {
++            $recs = $this->recommendations($this->picked)
++                ->sortBy(['module', 'position'])
++                ->values();
++
++            $report = $review->convertMany($recs, Auth::user());
++
++            $this->reviewNotices[] = __('ai.review.batch_converted', ['n' => fa_num(count($report['converted']))]);
++            foreach ($report['failed'] as $uuid => $message) {
++                $this->reviewNotices[] = $this->titleOf($uuid) . ': ' . $message;
++            }
++
++            $this->picked = [];
++        });
++    }
++
++    public function feedback(string $uuid, string $rating, RecommendationReviewService $review): void
++    {
++        $this->authorize('useAiPlanner', $this->event);
++
++        $case = AiFeedbackRating::tryFrom($rating);
++        if ($case === null) {
++            return;
++        }
++
++        $review->feedback($this->recommendation($uuid), Auth::user(), $case);
++    }
++
++    /** اجرای یک اکشن بازبینی؛ خطاهای قابل‌نمایش به پیام تبدیل می‌شوند (نه ۵۰۰) */
++    private function review(Closure $action): void
++    {
++        $this->reviewError = null;
++        $this->reviewNotices = [];
++        $this->authorize('useAiPlanner', $this->event);
++
++        try {
++            $action();
++        } catch (AiConversionException|InvalidArgumentException|LimitExceededException $e) {
++            $this->reviewError = $e->getMessage();
++        }
++    }
++
++    /** پیشنهاد حتماً از همین رویداد خوانده می‌شود (tenant-safe)؛ غیر آن ۴۰۴ */
++    private function recommendation(string $uuid): AiRecommendation
++    {
++        return AiRecommendation::query()
++            ->where('event_id', $this->event->id)
++            ->where('uuid', $uuid)
++            ->firstOrFail();
++    }
++
++    /**
++     * @param  list<string>  $uuids
++     * @return \Illuminate\Database\Eloquent\Collection<int, AiRecommendation>
++     */
++    private function recommendations(array $uuids): \Illuminate\Database\Eloquent\Collection
++    {
++        return AiRecommendation::query()
++            ->where('event_id', $this->event->id)
++            ->whereIn('uuid', $uuids)
++            ->orderBy('module')
++            ->orderBy('position')
++            ->get();
++    }
++
++    private function titleOf(string $uuid): string
++    {
++        return (string) AiRecommendation::query()
++            ->where('event_id', $this->event->id)
++            ->where('uuid', $uuid)
++            ->value('title');
++    }
++
++    private function dateString(mixed $value): string
++    {
++        if ($value instanceof \DateTimeInterface) {
++            return $value->format('Y-m-d');
++        }
++
++        return (string) $value;
++    }
++
++    public function render(AiQuota $quota, RetrievalService $retrieval, LlmClient $llm, ConverterRegistry $registry)
+     {
+         $user = Auth::user();
+ 
+@@ -103,9 +390,34 @@ public function render(AiQuota $quota, RetrievalService $retrieval, LlmClient $l
+             : AiPlan::query()
+                 ->where('event_id', $this->event->id)
+                 ->where('uuid', $this->selectedUuid)
+-                ->with('recommendations')
++                ->with(['recommendations.conversions', 'recommendations.feedback' => fn ($q) => $q->where('user_id', $user->id)])
++                ->first();
++
++        // پیش‌نمایش تبدیل (فقط وقتی پنل تبدیل باز است)
++        $convertRec = null;
++        $preview = null;
++        $convertTargets = [];
++        if ($this->convertingUuid !== null) {
++            $convertRec = AiRecommendation::query()
++                ->where('event_id', $this->event->id)
++                ->where('uuid', $this->convertingUuid)
++                ->with('conversions')
+                 ->first();
+ 
++            if ($convertRec !== null) {
++                $done = $registry->convertedKeys($convertRec);
++                foreach ($registry->forRecommendation($convertRec) as $key => $converter) {
++                    if (! in_array($key, $done, true)) {
++                        $convertTargets[$key] = $converter->label();
++                    }
++                }
++
++                if ($this->convertKey !== '' && isset($convertTargets[$this->convertKey])) {
++                    $preview = $registry->get($this->convertKey)->preview($convertRec, $this->overrides);
++                }
++            }
++        }
++
+         return view('livewire.events.event-ai-planner', [
+             'allModules' => AiModule::cases(),
+             'plans' => $plans,
+@@ -118,6 +430,11 @@ public function render(AiQuota $quota, RetrievalService $retrieval, LlmClient $l
+             'configured' => $llm->isConfigured(),
+             'driver' => (string) config('ai.driver'),
+             'blocking' => collect($this->gaps)->contains(fn (array $gap): bool => $gap['blocking']),
++            'convertRec' => $convertRec,
++            'convertTargets' => $convertTargets,
++            'preview' => $preview,
++            'registry' => $registry,
++            'statuses' => AiApprovalStatus::cases(),
+         ]);
+     }
+ }
+diff --git a/app/Models/AiRecommendation.php b/app/Models/AiRecommendation.php
+index 37b868e..0630eaf 100644
+--- a/app/Models/AiRecommendation.php
++++ b/app/Models/AiRecommendation.php
+@@ -10,6 +10,7 @@
+ use App\Enums\RiskLevel;
+ use Illuminate\Database\Eloquent\Model;
+ use Illuminate\Database\Eloquent\Relations\BelongsTo;
++use Illuminate\Database\Eloquent\Relations\HasMany;
+ use Illuminate\Support\Str;
+ 
+ class AiRecommendation extends Model
+@@ -44,9 +45,29 @@ class AiRecommendation extends Model
+         'needs_expert_review',
+         'expert_review_reason',
+         'approval_status',
++        'reviewed_by',
++        'reviewed_at',
++        'edited_payload',
++        'expert_confirmed_at',
+         'revision',
+     ];
+ 
++    /**
++     * فیلدهایی که مدیر می‌تواند پیش از تأیید ویرایش کند (متن اصلی مدل دست‌نخورده می‌ماند و
++     * ویرایش در `edited_payload` می‌نشیند). مقدارها همیشه در سرویس بازبینی اعتبارسنجی می‌شوند.
++     *
++     * @var list<string>
++     */
++    public const EDITABLE = [
++        'title',
++        'action_description',
++        'phase',
++        'suggested_start',
++        'suggested_due',
++        'estimated_cost',
++        'risk_level',
++    ];
++
+     protected function casts(): array
+     {
+         return [
+@@ -65,6 +86,9 @@ protected function casts(): array
+             'evidence_status' => AiEvidenceStatus::class,
+             'needs_expert_review' => 'boolean',
+             'approval_status' => AiApprovalStatus::class,
++            'reviewed_at' => 'datetime',
++            'edited_payload' => 'array',
++            'expert_confirmed_at' => 'datetime',
+             'revision' => 'integer',
+         ];
+     }
+@@ -88,6 +112,48 @@ public function event(): BelongsTo
+         return $this->belongsTo(Event::class);
+     }
+ 
++    public function reviewer(): BelongsTo
++    {
++        return $this->belongsTo(User::class, 'reviewed_by');
++    }
++
++    public function conversions(): HasMany
++    {
++        return $this->hasMany(AiRecommendationConversion::class);
++    }
++
++    public function feedback(): HasMany
++    {
++        return $this->hasMany(AiRecommendationFeedback::class);
++    }
++
++    /**
++     * مقدار مؤثر یک فیلد: ویرایش مدیر اگر باشد، وگرنه مقدار اصلی مدل/کد.
++     * فقط فیلدهای `EDITABLE` از `edited_payload` خوانده می‌شوند.
++     */
++    public function effective(string $field): mixed
++    {
++        if (in_array($field, self::EDITABLE, true)
++            && is_array($this->edited_payload)
++            && array_key_exists($field, $this->edited_payload)) {
++            return $this->edited_payload[$field];
++        }
++
++        return $this->getAttribute($field);
++    }
++
++    public function isEdited(string $field): bool
++    {
++        return in_array($field, self::EDITABLE, true)
++            && is_array($this->edited_payload)
++            && array_key_exists($field, $this->edited_payload);
++    }
++
++    public function isConverted(): bool
++    {
++        return $this->conversions()->exists();
++    }
++
+     public function getRouteKeyName(): string
+     {
+         return 'uuid';
+diff --git a/app/Models/AiRecommendationConversion.php b/app/Models/AiRecommendationConversion.php
+new file mode 100644
+index 0000000..fa822df
+--- /dev/null
++++ b/app/Models/AiRecommendationConversion.php
+@@ -0,0 +1,39 @@
++<?php
++
++declare(strict_types=1);
++
++namespace App\Models;
++
++use Illuminate\Database\Eloquent\Model;
++use Illuminate\Database\Eloquent\Relations\BelongsTo;
++
++/** ردیابی: کدام پیشنهاد AI به کدام شیء اجرایی تبدیل شد (Step 18A). */
++class AiRecommendationConversion extends Model
++{
++    protected $fillable = [
++        'ai_recommendation_id',
++        'event_id',
++        'target_type',
++        'target_id',
++        'converted_by',
++        'converted_at',
++    ];
++
++    protected function casts(): array
++    {
++        return [
++            'target_id' => 'integer',
++            'converted_at' => 'datetime',
++        ];
++    }
++
++    public function recommendation(): BelongsTo
++    {
++        return $this->belongsTo(AiRecommendation::class, 'ai_recommendation_id');
++    }
++
++    public function converter(): BelongsTo
++    {
++        return $this->belongsTo(User::class, 'converted_by');
++    }
++}
+diff --git a/app/Models/AiRecommendationFeedback.php b/app/Models/AiRecommendationFeedback.php
+new file mode 100644
+index 0000000..3213083
+--- /dev/null
++++ b/app/Models/AiRecommendationFeedback.php
+@@ -0,0 +1,38 @@
++<?php
++
++declare(strict_types=1);
++
++namespace App\Models;
++
++use App\Enums\AiFeedbackRating;
++use Illuminate\Database\Eloquent\Model;
++use Illuminate\Database\Eloquent\Relations\BelongsTo;
++
++class AiRecommendationFeedback extends Model
++{
++    protected $table = 'ai_recommendation_feedback';
++
++    protected $fillable = [
++        'ai_recommendation_id',
++        'user_id',
++        'rating',
++        'comment',
++    ];
++
++    protected function casts(): array
++    {
++        return [
++            'rating' => AiFeedbackRating::class,
++        ];
++    }
++
++    public function recommendation(): BelongsTo
++    {
++        return $this->belongsTo(AiRecommendation::class, 'ai_recommendation_id');
++    }
++
++    public function user(): BelongsTo
++    {
++        return $this->belongsTo(User::class);
++    }
++}
+diff --git a/app/Providers/AppServiceProvider.php b/app/Providers/AppServiceProvider.php
+index acfa319..4f88325 100644
+--- a/app/Providers/AppServiceProvider.php
++++ b/app/Providers/AppServiceProvider.php
+@@ -15,6 +15,7 @@
+ use App\Policies\MilestonePolicy;
+ use App\Policies\OrganizationPolicy;
+ use App\Policies\TaskPolicy;
++use App\Services\Ai\Conversion\ConverterRegistry;
+ use App\Services\EntitlementService;
+ use App\Services\Knowledge\Contracts\DocumentExtractor;
+ use App\Services\Knowledge\Extraction\HttpDocumentExtractor;
+@@ -36,6 +37,9 @@ public function register(): void
+     {
+         $this->app->singleton(EntitlementService::class);
+ 
++        // Step 18A: رجیستری تبدیل‌گرهای پیشنهاد AI (فهرست از config/ai.php)
++        $this->app->singleton(ConverterRegistry::class);
++
+         // Step 15: استخراج متن منابع دانش (قابل تعویض با سرویس بیرونی در آینده)
+         $this->app->bind(
+             DocumentExtractor::class,
+diff --git a/app/Services/Ai/Conversion/AbstractConverter.php b/app/Services/Ai/Conversion/AbstractConverter.php
+new file mode 100644
+index 0000000..5ada6c0
+--- /dev/null
++++ b/app/Services/Ai/Conversion/AbstractConverter.php
+@@ -0,0 +1,138 @@
++<?php
++
++declare(strict_types=1);
++
++namespace App\Services\Ai\Conversion;
++
++use App\Enums\RiskLevel;
++use App\Enums\TaskPhase;
++use App\Models\AiRecommendation;
++use App\Support\Jalali;
++use App\Support\Money;
++use App\Support\PhoneNumber;
++use Carbon\CarbonInterface;
++use Illuminate\Support\Carbon;
++use Throwable;
++
++/**
++ * کمک‌های مشترک تبدیل‌گرها: خواندن «مقدار مؤثر» (ویرایش مدیر روی مقدار مدل)، نرمال‌سازی نوع‌ها
++ * و ساخت ConversionField. هیچ منطق دامنه‌ای اینجا نیست.
++ */
++abstract class AbstractConverter implements RecommendationConverter
++{
++    protected function text(AiRecommendation $rec, string $field): string
++    {
++        return trim((string) $rec->effective($field));
++    }
++
++    protected function phase(AiRecommendation $rec): TaskPhase
++    {
++        $value = $rec->effective('phase');
++
++        return $value instanceof TaskPhase
++            ? $value
++            : (TaskPhase::tryFrom((string) $value) ?? TaskPhase::Pre);
++    }
++
++    protected function riskLevel(AiRecommendation $rec): RiskLevel
++    {
++        $value = $rec->effective('risk_level');
++
++        return $value instanceof RiskLevel
++            ? $value
++            : (RiskLevel::tryFrom((string) $value) ?? RiskLevel::Medium);
++    }
++
++    protected function date(AiRecommendation $rec, string $field): ?CarbonInterface
++    {
++        $value = $rec->effective($field);
++
++        if ($value === null || $value === '') {
++            return null;
++        }
++
++        if ($value instanceof CarbonInterface) {
++            return $value;
++        }
++
++        try {
++            return Carbon::parse((string) $value);
++        } catch (Throwable) {
++            return null;
++        }
++    }
++
++    protected function cost(AiRecommendation $rec): ?int
++    {
++        $value = $rec->effective('estimated_cost');
++
++        return $value === null || $value === '' ? null : (int) $value;
++    }
++
++    /** منبع یک فیلد: ویرایش مدیر ← `edited`؛ وگرنه مقدار داده‌شده (پیش‌فرض: مدل) */
++    protected function sourceOf(AiRecommendation $rec, string $field, string $fallback = ConversionField::SOURCE_MODEL): string
++    {
++        return $rec->isEdited($field) ? ConversionField::SOURCE_EDITED : $fallback;
++    }
++
++    /**
++     * انتخاب کاربر اگر در مقدارهای مجاز باشد؛ وگرنه پیش‌فرض.
++     *
++     * @param  array<string, mixed>  $overrides
++     * @param  list<string|int>  $allowed
++     */
++    protected function chosen(array $overrides, string $name, array $allowed, string|int $default): string|int
++    {
++        $value = $overrides[$name] ?? null;
++
++        if ($value !== null && $value !== '' && in_array($value, $allowed, false)) {
++            return is_numeric($value) && is_int($default) ? (int) $value : $value;
++        }
++
++        return $default;
++    }
++
++    protected function field(
++        string $name,
++        string $label,
++        mixed $value,
++        ?string $display = null,
++        string $source = ConversionField::SOURCE_MODEL,
++        array $options = [],
++    ): ConversionField {
++        return new ConversionField($name, $label, $value, $display ?? $this->show($value), $source, $options);
++    }
++
++    protected function show(mixed $value): string
++    {
++        if ($value === null || $value === '') {
++            return '—';
++        }
++
++        if ($value instanceof CarbonInterface) {
++            return PhoneNumber::toPersianDigits((string) Jalali::format($value));
++        }
++
++        if (is_int($value)) {
++            return PhoneNumber::toPersianDigits((string) $value);
++        }
++
++        return (string) $value;
++    }
++
++    protected function money(?int $rial): string
++    {
++        return $rial === null ? '—' : Money::format($rial, Money::TOMAN);
++    }
++
++    protected function dateDisplay(?CarbonInterface $date): string
++    {
++        return $date === null ? '—' : PhoneNumber::toPersianDigits((string) Jalali::format($date));
++    }
++
++    /** برچسب فیلد پیش‌نمایش (کلید ترجمه‌ی مشترک) */
++    protected function fieldLabel(string $name): string
++    {
++        return __('ai.review.field.' . $name);
++    }
++}
+diff --git a/app/Services/Ai/Conversion/ConversionField.php b/app/Services/Ai/Conversion/ConversionField.php
+new file mode 100644
+index 0000000..f1d4c2b
+--- /dev/null
++++ b/app/Services/Ai/Conversion/ConversionField.php
+@@ -0,0 +1,42 @@
++<?php
++
++declare(strict_types=1);
++
++namespace App\Services\Ai\Conversion;
++
++/**
++ * یک سطر پیش‌نمایش تبدیل: فیلد هدف، مقدار، و «منبع» مقدار (مدل / کد / پیش‌فرض / ویرایش مدیر).
++ * اگر `options` پر باشد، کاربر می‌تواند مقدار را پیش از تأیید از میان آن‌ها انتخاب کند.
++ */
++final class ConversionField
++{
++    public const SOURCE_MODEL = 'model';
++
++    public const SOURCE_CODE = 'code';
++
++    public const SOURCE_DEFAULT = 'default';
++
++    public const SOURCE_EDITED = 'edited';
++
++    /**
++     * @param  array<string, string>  $options  مقدار ← برچسب (خالی = غیرقابل‌انتخاب)
++     */
++    public function __construct(
++        public readonly string $name,
++        public readonly string $label,
++        public readonly mixed $value,
++        public readonly string $display,
++        public readonly string $source,
++        public readonly array $options = [],
++    ) {}
++
++    public function isChoice(): bool
++    {
++        return $this->options !== [];
++    }
++
++    public function sourceLabel(): string
++    {
++        return __('ai.review.source.' . $this->source);
++    }
++}
+diff --git a/app/Services/Ai/Conversion/ConversionPreview.php b/app/Services/Ai/Conversion/ConversionPreview.php
+new file mode 100644
+index 0000000..687e8ab
+--- /dev/null
++++ b/app/Services/Ai/Conversion/ConversionPreview.php
+@@ -0,0 +1,40 @@
++<?php
++
++declare(strict_types=1);
++
++namespace App\Services\Ai\Conversion;
++
++/**
++ * پیش‌نمایش فیلد‌به‌فیلد پیش از تبدیل. `blockedReason` پر باشد یعنی همین الان نمی‌شود تبدیل کرد
++ * (مثلاً بودجه‌ی قفل‌شده)؛ UI دکمه را غیرفعال و دلیل را نشان می‌دهد.
++ */
++final class ConversionPreview
++{
++    /**
++     * @param  list<ConversionField>  $fields
++     * @param  list<string>  $warnings
++     */
++    public function __construct(
++        public readonly string $key,
++        public readonly string $label,
++        public readonly array $fields,
++        public readonly array $warnings = [],
++        public readonly ?string $blockedReason = null,
++    ) {}
++
++    public function isBlocked(): bool
++    {
++        return $this->blockedReason !== null;
++    }
++
++    public function field(string $name): ?ConversionField
++    {
++        foreach ($this->fields as $field) {
++            if ($field->name === $name) {
++                return $field;
++            }
++        }
++
++        return null;
++    }
++}
+diff --git a/app/Services/Ai/Conversion/ConverterRegistry.php b/app/Services/Ai/Conversion/ConverterRegistry.php
+new file mode 100644
+index 0000000..102383d
+--- /dev/null
++++ b/app/Services/Ai/Conversion/ConverterRegistry.php
+@@ -0,0 +1,79 @@
++<?php
++
++declare(strict_types=1);
++
++namespace App\Services\Ai\Conversion;
++
++use App\Exceptions\AiConversionException;
++use App\Models\AiRecommendation;
++use InvalidArgumentException;
++
++/**
++ * رجیستری تبدیل‌گرها؛ فقط از فهرست `config('ai.converters')` می‌خواند.
++ */
++class ConverterRegistry
++{
++    /** @var array<string, RecommendationConverter>|null */
++    private ?array $resolved = null;
++
++    /**
++     * @param  list<class-string<RecommendationConverter>>|null  $classes  null = از کانفیگ
++     */
++    public function __construct(private ?array $classes = null) {}
++
++    /** @return array<string, RecommendationConverter> کلید ← تبدیل‌گر */
++    public function all(): array
++    {
++        if ($this->resolved !== null) {
++            return $this->resolved;
++        }
++
++        $resolved = [];
++
++        foreach ($this->classes ?? (array) config('ai.converters', []) as $class) {
++            $converter = app($class);
++
++            if (! $converter instanceof RecommendationConverter) {
++                throw new InvalidArgumentException($class . ' must implement ' . RecommendationConverter::class);
++            }
++
++            if (isset($resolved[$converter->key()])) {
++                throw new InvalidArgumentException('Duplicate converter key: ' . $converter->key());
++            }
++
++            $resolved[$converter->key()] = $converter;
++        }
++
++        return $this->resolved = $resolved;
++    }
++
++    public function has(string $key): bool
++    {
++        return isset($this->all()[$key]);
++    }
++
++    /** @throws AiConversionException */
++    public function get(string $key): RecommendationConverter
++    {
++        return $this->all()[$key] ?? throw AiConversionException::converterUnknown($key);
++    }
++
++    /**
++     * تبدیل‌گرهای مناسب این پیشنهاد (به ترتیب فهرست کانفیگ؛ اولی پیش‌فرض است).
++     *
++     * @return array<string, RecommendationConverter>
++     */
++    public function forRecommendation(AiRecommendation $rec): array
++    {
++        return array_filter(
++            $this->all(),
++            fn (RecommendationConverter $converter): bool => $converter->supports($rec),
++        );
++    }
++
++    /** کلید‌های هدفی که این پیشنهاد قبلاً به آن‌ها تبدیل شده است */
++    public function convertedKeys(AiRecommendation $rec): array
++    {
++        return $rec->conversions()->pluck('target_type')->all();
++    }
++}
+diff --git a/app/Services/Ai/Conversion/Converters/BudgetLineConverter.php b/app/Services/Ai/Conversion/Converters/BudgetLineConverter.php
+new file mode 100644
+index 0000000..00e774f
+--- /dev/null
++++ b/app/Services/Ai/Conversion/Converters/BudgetLineConverter.php
+@@ -0,0 +1,111 @@
++<?php
++
++declare(strict_types=1);
++
++namespace App\Services\Ai\Conversion\Converters;
++
++use App\Enums\AiModule;
++use App\Enums\BudgetCategory;
++use App\Models\AiRecommendation;
++use App\Models\User;
++use App\Services\Ai\Conversion\AbstractConverter;
++use App\Services\Ai\Conversion\ConversionField;
++use App\Services\Ai\Conversion\ConversionPreview;
++use App\Services\BudgetService;
++use Illuminate\Database\Eloquent\Model;
++
++/**
++ * پیشنهاد AI ← خط بودجه. فقط پیشنهادی که برآورد هزینه‌ی مثبت (ریال صحیح) دارد قابل‌تبدیل است.
++ * مبلغ را کد از `estimated_cost` برمی‌دارد، نه متن مدل. دسته‌ی پیش‌فرض از ماژول می‌آید و قابل‌تغییر است؛
++ * نوع خط (هزینه/درآمد) از دسته مشتق می‌شود. بودجه‌ی قفل‌شده ← تبدیل مسدود.
++ */
++class BudgetLineConverter extends AbstractConverter
++{
++    public const KEY = 'budget_line';
++
++    public function __construct(private BudgetService $budget) {}
++
++    public function key(): string
++    {
++        return self::KEY;
++    }
++
++    public function label(): string
++    {
++        return __('ai.review.target.budget_line');
++    }
++
++    public function tab(): string
++    {
++        return 'budget';
++    }
++
++    /** @return list<AiModule> */
++    public function modules(): array
++    {
++        return AiModule::cases();
++    }
++
++    public function supports(AiRecommendation $rec): bool
++    {
++        return ($this->cost($rec) ?? 0) > 0;
++    }
++
++    public function preview(AiRecommendation $rec, array $overrides = []): ConversionPreview
++    {
++        $data = $this->payload($rec, $overrides);
++        $category = BudgetCategory::from($data['category']);
++        $options = [];
++        foreach (BudgetCategory::cases() as $case) {
++            $options[$case->value] = $case->label() . ' — ' . $case->type()->label();
++        }
++
++        $blocked = $this->budget->isLocked($rec->event) ? __('budget.locked') : null;
++
++        return new ConversionPreview(self::KEY, $this->label(), [
++            $this->field('name', $this->fieldLabel('name'), $data['name'], null, $this->sourceOf($rec, 'title')),
++            $this->field('category', $this->fieldLabel('budget_category'), $data['category'], $category->label(), ConversionField::SOURCE_DEFAULT, $options),
++            $this->field('type', $this->fieldLabel('budget_type'), $data['type'], $category->type()->label(), ConversionField::SOURCE_CODE),
++            $this->field('planned_amount', $this->fieldLabel('planned_amount'), $data['planned_amount'], $this->money($data['planned_amount']), $this->sourceOf($rec, 'estimated_cost')),
++            $this->field('assumption', $this->fieldLabel('assumption'), $data['assumption'], null, ConversionField::SOURCE_MODEL),
++        ], [], $blocked);
++    }
++
++    public function convert(AiRecommendation $rec, User $actor, array $overrides = []): Model
++    {
++        return $this->budget->addLine($rec->event, $actor, $this->payload($rec, $overrides));
++    }
++
++    /**
++     * @param  array<string, mixed>  $overrides
++     * @return array<string, mixed>
++     */
++    private function payload(AiRecommendation $rec, array $overrides): array
++    {
++        $category = BudgetCategory::from((string) $this->chosen(
++            $overrides,
++            'category',
++            array_map(fn (BudgetCategory $c): string => $c->value, BudgetCategory::cases()),
++            $this->defaultCategory($rec)->value,
++        ));
++
++        return [
++            'type' => $category->type()->value,
++            'category' => $category->value,
++            'name' => mb_substr($this->text($rec, 'title'), 0, 160),
++            'planned_amount' => $this->cost($rec),
++            'assumption' => $rec->cost_basis !== null ? mb_substr((string) $rec->cost_basis, 0, 1000) : null,
++        ];
++    }
++
++    private function defaultCategory(AiRecommendation $rec): BudgetCategory
++    {
++        return match ($rec->module) {
++            AiModule::Marketing => BudgetCategory::Marketing,
++            AiModule::Sponsorship => BudgetCategory::SponsorObligations,
++            AiModule::Operations => BudgetCategory::Staff,
++            AiModule::Logistics => BudgetCategory::Transport,
++            default => BudgetCategory::Contingency,
++        };
++    }
++}
+diff --git a/app/Services/Ai/Conversion/Converters/CampaignItemConverter.php b/app/Services/Ai/Conversion/Converters/CampaignItemConverter.php
+new file mode 100644
+index 0000000..7fda58b
+--- /dev/null
++++ b/app/Services/Ai/Conversion/Converters/CampaignItemConverter.php
+@@ -0,0 +1,137 @@
++<?php
++
++declare(strict_types=1);
++
++namespace App\Services\Ai\Conversion\Converters;
++
++use App\Enums\AiModule;
++use App\Enums\CampaignChannel;
++use App\Enums\KpiMetric;
++use App\Models\AiRecommendation;
++use App\Models\User;
++use App\Services\Ai\Conversion\AbstractConverter;
++use App\Services\Ai\Conversion\ConversionField;
++use App\Services\Ai\Conversion\ConversionPreview;
++use App\Services\MarketingService;
++use Illuminate\Database\Eloquent\Model;
++
++/**
++ * پیشنهاد بازاریابی ← آیتم تقویم محتوا. کانال از متن پیشنهاد قابل‌اطمینان نیست؛ پیش‌فرض «سایر» و قابل‌انتخاب.
++ * شاخص KPI فقط اگر کاربر شاخص را انتخاب کند و هدف مدل عدد صحیح مثبت باشد ثبت می‌شود؛ وگرنه KPI مدل در یادداشت می‌ماند.
++ */
++class CampaignItemConverter extends AbstractConverter
++{
++    public const KEY = 'campaign_item';
++
++    public function __construct(private MarketingService $marketing) {}
++
++    public function key(): string
++    {
++        return self::KEY;
++    }
++
++    public function label(): string
++    {
++        return __('ai.review.target.campaign_item');
++    }
++
++    public function tab(): string
++    {
++        return 'marketing';
++    }
++
++    /** @return list<AiModule> */
++    public function modules(): array
++    {
++        return [AiModule::Marketing];
++    }
++
++    public function supports(AiRecommendation $rec): bool
++    {
++        return in_array($rec->module, $this->modules(), true);
++    }
++
++    public function preview(AiRecommendation $rec, array $overrides = []): ConversionPreview
++    {
++        $data = $this->payload($rec, $overrides);
++        $channelOptions = [];
++        foreach (CampaignChannel::cases() as $case) {
++            $channelOptions[$case->value] = $case->label();
++        }
++        $metricOptions = ['' => __('ai.review.none')];
++        foreach (KpiMetric::cases() as $case) {
++            $metricOptions[$case->value] = $case->label();
++        }
++
++        $warnings = [];
++        if (! empty($rec->kpi['target']) && $data['kpi_metric'] === null) {
++            $warnings[] = __('ai.review.warn_kpi_in_notes');
++        }
++
++        return new ConversionPreview(self::KEY, $this->label(), [
++            $this->field('title', $this->fieldLabel('title'), $data['title'], null, $this->sourceOf($rec, 'title')),
++            $this->field('phase', $this->fieldLabel('phase'), $data['phase'], $this->phase($rec)->label(), $this->sourceOf($rec, 'phase')),
++            $this->field('channel', $this->fieldLabel('channel'), $data['channel'], CampaignChannel::from($data['channel'])->label(), ConversionField::SOURCE_DEFAULT, $channelOptions),
++            $this->field('publish_at', $this->fieldLabel('publish_at'), $data['publish_at'], $this->dateDisplay($this->date($rec, 'suggested_start')), $this->sourceOf($rec, 'suggested_start', ConversionField::SOURCE_CODE)),
++            $this->field('kpi_metric', $this->fieldLabel('kpi_metric'), $data['kpi_metric'] ?? '', $data['kpi_metric'] ? KpiMetric::from($data['kpi_metric'])->label() : '—', ConversionField::SOURCE_DEFAULT, $metricOptions),
++            $this->field('kpi_target', $this->fieldLabel('kpi_target'), $data['kpi_target'], null, ConversionField::SOURCE_MODEL),
++            $this->field('notes', $this->fieldLabel('notes'), $data['notes'], null, ConversionField::SOURCE_CODE),
++        ], $warnings);
++    }
++
++    public function convert(AiRecommendation $rec, User $actor, array $overrides = []): Model
++    {
++        $data = $this->payload($rec, $overrides);
++
++        // MarketingService بدون شاخص، هدف را رد می‌کند؛ پس کلیدها فقط وقتی شاخص هست می‌روند
++        if ($data['kpi_metric'] === null) {
++            unset($data['kpi_metric'], $data['kpi_target']);
++        }
++
++        return $this->marketing->createItem($rec->event, $actor, $data);
++    }
++
++    /**
++     * @param  array<string, mixed>  $overrides
++     * @return array<string, mixed>
++     */
++    private function payload(AiRecommendation $rec, array $overrides): array
++    {
++        $channel = $this->chosen(
++            $overrides,
++            'channel',
++            array_map(fn (CampaignChannel $c): string => $c->value, CampaignChannel::cases()),
++            CampaignChannel::Other->value,
++        );
++
++        $metric = $this->chosen(
++            $overrides,
++            'kpi_metric',
++            array_map(fn (KpiMetric $m): string => $m->value, KpiMetric::cases()),
++            '',
++        );
++
++        $target = $rec->kpi['target'] ?? null;
++        $target = is_string($target) && preg_match('/^\d{1,15}$/', trim($target)) === 1 && (int) trim($target) >= 1
++            ? (int) trim($target)
++            : null;
++
++        $notes = $this->text($rec, 'action_description');
++        if (! empty($rec->kpi['name'])) {
++            $notes .= "\n\n" . __('ai.review.kpi_note', [
++                'name' => (string) $rec->kpi['name'],
++                'target' => (string) ($rec->kpi['target'] ?? '—'),
++            ]);
++        }
++
++        return [
++            'title' => mb_substr($this->text($rec, 'title'), 0, MarketingService::MAX_TITLE_LENGTH),
++            'phase' => $this->phase($rec)->value,
++            'channel' => (string) $channel,
++            'publish_at' => $this->date($rec, 'suggested_start')?->toDateString(),
++            'kpi_metric' => $metric === '' || $target === null ? null : (string) $metric,
++            'kpi_target' => $target,
++            'notes' => mb_substr($notes, 0, MarketingService::MAX_TEXT_LENGTH),
++        ];
++    }
++}
+diff --git a/app/Services/Ai/Conversion/Converters/MilestoneConverter.php b/app/Services/Ai/Conversion/Converters/MilestoneConverter.php
+new file mode 100644
+index 0000000..6697946
+--- /dev/null
++++ b/app/Services/Ai/Conversion/Converters/MilestoneConverter.php
+@@ -0,0 +1,80 @@
++<?php
++
++declare(strict_types=1);
++
++namespace App\Services\Ai\Conversion\Converters;
++
++use App\Enums\AiModule;
++use App\Models\AiRecommendation;
++use App\Models\User;
++use App\Services\Ai\Conversion\AbstractConverter;
++use App\Services\Ai\Conversion\ConversionField;
++use App\Services\Ai\Conversion\ConversionPreview;
++use App\Services\MilestoneService;
++use Illuminate\Database\Eloquent\Model;
++
++/**
++ * پیشنهاد راهبردی/ارزیابی ← نقطه‌ی عطف. فقط وقتی تاریخ پیشنهادی (موعد) داریم قابل‌تبدیل است؛
++ * تاریخ را کد از آفست ساخته (نه مدل).
++ */
++class MilestoneConverter extends AbstractConverter
++{
++    public const KEY = 'milestone';
++
++    public function __construct(private MilestoneService $milestones) {}
++
++    public function key(): string
++    {
++        return self::KEY;
++    }
++
++    public function label(): string
++    {
++        return __('ai.review.target.milestone');
++    }
++
++    public function tab(): string
++    {
++        return 'tasks';
++    }
++
++    /** @return list<AiModule> */
++    public function modules(): array
++    {
++        return [AiModule::Strategy, AiModule::Evaluation];
++    }
++
++    public function supports(AiRecommendation $rec): bool
++    {
++        return in_array($rec->module, $this->modules(), true)
++            && ($this->date($rec, 'suggested_due') ?? $this->date($rec, 'suggested_start')) !== null;
++    }
++
++    public function preview(AiRecommendation $rec, array $overrides = []): ConversionPreview
++    {
++        $data = $this->payload($rec);
++
++        return new ConversionPreview(self::KEY, $this->label(), [
++            $this->field('title', $this->fieldLabel('title'), $data['title'], null, $this->sourceOf($rec, 'title')),
++            $this->field('description', $this->fieldLabel('description'), $data['description'], null, $this->sourceOf($rec, 'action_description')),
++            $this->field('due_at', $this->fieldLabel('due'), $data['due_at'], $this->dateDisplay($this->date($rec, 'suggested_due') ?? $this->date($rec, 'suggested_start')), $this->sourceOf($rec, 'suggested_due', ConversionField::SOURCE_CODE)),
++        ]);
++    }
++
++    public function convert(AiRecommendation $rec, User $actor, array $overrides = []): Model
++    {
++        return $this->milestones->create($rec->event, $this->payload($rec));
++    }
++
++    /** @return array{title: string, description: string, due_at: ?string} */
++    private function payload(AiRecommendation $rec): array
++    {
++        $due = $this->date($rec, 'suggested_due') ?? $this->date($rec, 'suggested_start');
++
++        return [
++            'title' => mb_substr($this->text($rec, 'title'), 0, MilestoneService::MAX_TITLE_LENGTH),
++            'description' => $this->text($rec, 'action_description'),
++            'due_at' => $due?->toDateString(),
++        ];
++    }
++}
+diff --git a/app/Services/Ai/Conversion/Converters/RiskConverter.php b/app/Services/Ai/Conversion/Converters/RiskConverter.php
+new file mode 100644
+index 0000000..9fff4d8
+--- /dev/null
++++ b/app/Services/Ai/Conversion/Converters/RiskConverter.php
+@@ -0,0 +1,174 @@
++<?php
++
++declare(strict_types=1);
++
++namespace App\Services\Ai\Conversion\Converters;
++
++use App\Enums\AiModule;
++use App\Enums\RiskCategory;
++use App\Enums\RiskLevel;
++use App\Enums\RiskResponse;
++use App\Enums\RiskStatus;
++use App\Models\AiRecommendation;
++use App\Models\User;
++use App\Services\Ai\Conversion\AbstractConverter;
++use App\Services\Ai\Conversion\ConversionField;
++use App\Services\Ai\Conversion\ConversionPreview;
++use App\Services\RiskService;
++use Illuminate\Database\Eloquent\Model;
++
++/**
++ * پیشنهاد AI ← ریسک (رجیستر ریسک Step 10).
++ *
++ * مدل «احتمال/اثر» نمی‌دهد؛ فقط `risk_level` دارد. احتمال و اثر را کد از سطح نگاشت می‌کند
++ * (مقدار پیش‌فرض، قابل‌تغییر در پیش‌نمایش) به‌طوری‌که امتیاز در همان بازه‌ی سطح بیفتد.
++ * دسته‌ی ریسک از واژه‌های حساس کانفیگ حدس زده می‌شود و همیشه قابل‌تغییر است.
++ */
++class RiskConverter extends AbstractConverter
++{
++    public const KEY = 'risk';
++
++    /** سطح ← [احتمال، اثر]؛ امتیاز: ۴ کم، ۹ متوسط، ۱۲ زیاد، ۱۶ بحرانی (مطابق `RiskLevel::fromScore`) */
++    private const LEVEL_RATINGS = [
++        'low' => [2, 2],
++        'medium' => [3, 3],
++        'high' => [4, 3],
++        'critical' => [4, 4],
++    ];
++
++    public function __construct(private RiskService $risks) {}
++
++    public function key(): string
++    {
++        return self::KEY;
++    }
++
++    public function label(): string
++    {
++        return __('ai.review.target.risk');
++    }
++
++    public function tab(): string
++    {
++        return 'risk';
++    }
++
++    /** @return list<AiModule> */
++    public function modules(): array
++    {
++        return [AiModule::Risk, AiModule::Competitions];
++    }
++
++    public function supports(AiRecommendation $rec): bool
++    {
++        return in_array($rec->module, $this->modules(), true);
++    }
++
++    public function preview(AiRecommendation $rec, array $overrides = []): ConversionPreview
++    {
++        $data = $this->payload($rec, $overrides);
++        $level = $this->riskLevel($rec);
++        [$defaultLikelihood, $defaultImpact] = self::LEVEL_RATINGS[$level->value];
++        $ratingOptions = array_combine(['1', '2', '3', '4', '5'], ['۱', '۲', '۳', '۴', '۵']);
++
++        $category = RiskCategory::from($data['category']);
++        $score = $data['likelihood'] * $data['impact'];
++
++        return new ConversionPreview(self::KEY, $this->label(), [
++            $this->field('title', $this->fieldLabel('title'), $data['title'], null, $this->sourceOf($rec, 'title')),
++            $this->field('description', $this->fieldLabel('description'), $data['description'], null, ConversionField::SOURCE_MODEL),
++            $this->field(
++                'category',
++                $this->fieldLabel('category'),
++                $data['category'],
++                $category->label(),
++                ConversionField::SOURCE_DEFAULT,
++                $this->options(RiskCategory::cases()),
++            ),
++            $this->field(
++                'likelihood',
++                $this->fieldLabel('likelihood'),
++                $data['likelihood'],
++                null,
++                $data['likelihood'] === $defaultLikelihood ? ConversionField::SOURCE_CODE : ConversionField::SOURCE_EDITED,
++                $ratingOptions,
++            ),
++            $this->field(
++                'impact',
++                $this->fieldLabel('impact'),
++                $data['impact'],
++                null,
++                $data['impact'] === $defaultImpact ? ConversionField::SOURCE_CODE : ConversionField::SOURCE_EDITED,
++                $ratingOptions,
++            ),
++            $this->field('score', $this->fieldLabel('score'), $score, RiskLevel::fromScore($score)->label() . ' (' . $this->show($score) . ')', ConversionField::SOURCE_CODE),
++            $this->field('control_actions', $this->fieldLabel('control_actions'), $data['control_actions'], null, $this->sourceOf($rec, 'action_description')),
++            $this->field('review_date', $this->fieldLabel('review_date'), $data['review_date'], $this->dateDisplay($this->date($rec, 'suggested_due')), $this->sourceOf($rec, 'suggested_due', ConversionField::SOURCE_CODE)),
++        ]);
++    }
++
++    public function convert(AiRecommendation $rec, User $actor, array $overrides = []): Model
++    {
++        return $this->risks->create($rec->event, $actor, $this->payload($rec, $overrides));
++    }
++
++    /**
++     * @param  array<string, mixed>  $overrides
++     * @return array<string, mixed>
++     */
++    private function payload(AiRecommendation $rec, array $overrides): array
++    {
++        [$likelihood, $impact] = self::LEVEL_RATINGS[$this->riskLevel($rec)->value];
++
++        $category = $this->chosen(
++            $overrides,
++            'category',
++            array_map(fn (RiskCategory $c): string => $c->value, RiskCategory::cases()),
++            $this->guessCategory($rec)->value,
++        );
++
++        return [
++            'title' => mb_substr($this->text($rec, 'title'), 0, RiskService::MAX_TITLE_LENGTH),
++            'description' => mb_substr(trim((string) $rec->rationale), 0, RiskService::MAX_TEXT_LENGTH),
++            'category' => (string) $category,
++            'likelihood' => (int) $this->chosen($overrides, 'likelihood', [1, 2, 3, 4, 5], $likelihood),
++            'impact' => (int) $this->chosen($overrides, 'impact', [1, 2, 3, 4, 5], $impact),
++            'response' => RiskResponse::Reduce->value,
++            'status' => RiskStatus::Open->value,
++            'control_actions' => mb_substr($this->text($rec, 'action_description'), 0, RiskService::MAX_TEXT_LENGTH),
++            'review_date' => $this->date($rec, 'suggested_due')?->toDateString(),
++        ];
++    }
++
++    /** حدس دسته از واژه‌های حساس کانفیگ؛ در نبود تطبیق، «فنی» */
++    private function guessCategory(AiRecommendation $rec): RiskCategory
++    {
++        $haystack = mb_strtolower($rec->title . ' ' . $rec->action_description . ' ' . $rec->rationale);
++        $map = ['safety' => RiskCategory::Safety, 'medical' => RiskCategory::Medical, 'legal' => RiskCategory::Legal, 'financial' => RiskCategory::Financial];
++
++        foreach ($map as $group => $category) {
++            foreach ((array) config('ai.sensitive_terms.' . $group, []) as $term) {
++                if ($term !== '' && str_contains($haystack, mb_strtolower((string) $term))) {
++                    return $category;
++                }
++            }
++        }
++
++        return RiskCategory::Technical;
++    }
++
++    /**
++     * @param  list<RiskCategory>  $cases
++     * @return array<string, string>
++     */
++    private function options(array $cases): array
++    {
++        $options = [];
++
++        foreach ($cases as $case) {
++            $options[$case->value] = $case->label();
++        }
++
++        return $options;
++    }
++}
+diff --git a/app/Services/Ai/Conversion/Converters/TaskConverter.php b/app/Services/Ai/Conversion/Converters/TaskConverter.php
+new file mode 100644
+index 0000000..d4737b7
+--- /dev/null
++++ b/app/Services/Ai/Conversion/Converters/TaskConverter.php
+@@ -0,0 +1,210 @@
++<?php
++
++declare(strict_types=1);
++
++namespace App\Services\Ai\Conversion\Converters;
++
++use App\Enums\AiModule;
++use App\Enums\RiskLevel;
++use App\Enums\TaskPriority;
++use App\Enums\TaskSource;
++use App\Models\AiRecommendation;
++use App\Models\AiRecommendationConversion;
++use App\Models\Committee;
++use App\Models\Task;
++use App\Models\User;
++use App\Services\Ai\Conversion\AbstractConverter;
++use App\Services\Ai\Conversion\ConversionField;
++use App\Services\Ai\Conversion\ConversionPreview;
++use App\Services\TaskService;
++use App\Support\LogsActivity;
++use Illuminate\Database\Eloquent\Model;
++use InvalidArgumentException;
++
++/**
++ * پیشنهاد AI ← وظیفه (Task). برای هر ماژول مجاز است؛ پیش‌فرض عمومی همه‌ی پیشنهادهاست.
++ *
++ * - اولویت از سطح ریسک پیشنهاد (کد): critical=فوری، high=بالا، medium=متوسط، low=کم.
++ * - کمیته: فقط اگر نام `owner_role` دقیقاً با نام یک کمیته‌ی همین رویداد یکی باشد (وگرنه خالی؛ مسئول انتخاب نمی‌شود).
++ * - وابستگی‌ها: از `local_id` همان طرح و ماژول به وظیفه‌های قبلاً ساخته‌شده نگاشت می‌شود؛ هم پیش‌نیازهای
++ *   این پیشنهاد و هم پیشنهادهایی که به این وابسته‌اند (اگر قبلاً تبدیل شده بودند). یال‌های حلقه‌ساز/نامعتبر
++ *   رد می‌شوند و در لاگ فعالیت می‌مانند، نه اینکه کل تبدیل شکست بخورد.
++ */
++class TaskConverter extends AbstractConverter
++{
++    use LogsActivity;
++
++    public const KEY = 'task';
++
++    public function __construct(private TaskService $tasks) {}
++
++    public function key(): string
++    {
++        return self::KEY;
++    }
++
++    public function label(): string
++    {
++        return __('ai.review.target.task');
++    }
++
++    public function tab(): string
++    {
++        return 'tasks';
++    }
++
++    /** @return list<AiModule> */
++    public function modules(): array
++    {
++        return AiModule::cases();
++    }
++
++    public function supports(AiRecommendation $rec): bool
++    {
++        return in_array($rec->module, $this->modules(), true);
++    }
++
++    public function preview(AiRecommendation $rec, array $overrides = []): ConversionPreview
++    {
++        $data = $this->payload($rec);
++        $committee = $this->committeeFor($rec);
++        $warnings = [];
++
++        if ($rec->effective('owner_role') && $committee === null) {
++            $warnings[] = __('ai.review.warn_no_committee', ['role' => (string) $rec->owner_role]);
++        }
++
++        return new ConversionPreview(self::KEY, $this->label(), [
++            $this->field('title', $this->fieldLabel('title'), $data['title'], null, $this->sourceOf($rec, 'title')),
++            $this->field('description', $this->fieldLabel('description'), $data['description'], null, ConversionField::SOURCE_CODE),
++            $this->field('phase', $this->fieldLabel('phase'), $data['phase'], $this->phase($rec)->label(), $this->sourceOf($rec, 'phase')),
++            $this->field('module', $this->fieldLabel('module'), $data['module'], $rec->module->label(), ConversionField::SOURCE_CODE),
++            $this->field('priority', $this->fieldLabel('priority'), $data['priority'], TaskPriority::from($data['priority'])->label(), ConversionField::SOURCE_CODE),
++            $this->field('committee_id', $this->fieldLabel('committee'), $committee?->id, $committee?->name, ConversionField::SOURCE_CODE),
++            $this->field('start_at', $this->fieldLabel('start'), $data['start_at'], $this->dateDisplay($this->date($rec, 'suggested_start')), $this->sourceOf($rec, 'suggested_start', ConversionField::SOURCE_CODE)),
++            $this->field('due_at', $this->fieldLabel('due'), $data['due_at'], $this->dateDisplay($this->date($rec, 'suggested_due')), $this->sourceOf($rec, 'suggested_due', ConversionField::SOURCE_CODE)),
++        ], $warnings);
++    }
++
++    public function convert(AiRecommendation $rec, User $actor, array $overrides = []): Model
++    {
++        $event = $rec->event;
++
++        $task = $this->tasks->create($event, $actor, $this->payload($rec) + [
++            'committee_id' => $this->committeeFor($rec)?->id,
++            'source' => TaskSource::Ai->value,
++            'ai_recommendation_id' => $rec->id,
++        ]);
++
++        $this->linkDependencies($rec, $task);
++
++        return $task;
++    }
++
++    /** @return array<string, mixed> */
++    private function payload(AiRecommendation $rec): array
++    {
++        $description = $this->text($rec, 'action_description');
++        $rationale = trim((string) $rec->rationale);
++
++        if ($rationale !== '') {
++            $description .= "\n\n" . __('ai.review.rationale_prefix') . ' ' . $rationale;
++        }
++
++        return [
++            'title' => mb_substr($this->text($rec, 'title'), 0, TaskService::MAX_TITLE_LENGTH),
++            'description' => $description,
++            'phase' => $this->phase($rec)->value,
++            'module' => $rec->module->toTaskModule()->value,
++            'priority' => $this->priorityFor($this->riskLevel($rec))->value,
++            'start_at' => $this->date($rec, 'suggested_start')?->toDateString(),
++            'due_at' => $this->date($rec, 'suggested_due')?->toDateString(),
++        ];
++    }
++
++    private function priorityFor(RiskLevel $level): TaskPriority
++    {
++        return match ($level) {
++            RiskLevel::Critical => TaskPriority::Urgent,
++            RiskLevel::High => TaskPriority::High,
++            RiskLevel::Medium => TaskPriority::Medium,
++            RiskLevel::Low => TaskPriority::Low,
++        };
++    }
++
++    private function committeeFor(AiRecommendation $rec): ?Committee
++    {
++        $role = trim((string) $rec->effective('owner_role'));
++
++        if ($role === '') {
++            return null;
++        }
++
++        return Committee::query()
++            ->where('event_id', $rec->event_id)
++            ->where('name', $role)
++            ->first();
++    }
++
++    private function linkDependencies(AiRecommendation $rec, Task $task): void
++    {
++        // پیش‌نیازهای این پیشنهاد: local_id های همین طرح و ماژول که قبلاً وظیفه شده‌اند
++        foreach ((array) $rec->dependencies as $localId) {
++            $prerequisite = $this->taskOfSibling($rec, (string) $localId);
++
++            if ($prerequisite !== null) {
++                $this->safeLink($task, $prerequisite);
++            }
++        }
++
++        // پیشنهادهایی که به این وابسته‌اند و پیش‌تر وظیفه شده‌اند
++        $dependents = AiRecommendation::query()
++            ->where('ai_plan_id', $rec->ai_plan_id)
++            ->where('module', $rec->module->value)
++            ->where('id', '!=', $rec->id)
++            ->get()
++            ->filter(fn (AiRecommendation $other): bool => in_array($rec->local_id, array_map('strval', (array) $other->dependencies), true));
++
++        foreach ($dependents as $other) {
++            $dependent = $this->taskOfRecommendation($other);
++
++            if ($dependent !== null) {
++                $this->safeLink($dependent, $task);
++            }
++        }
++    }
++
++    private function taskOfSibling(AiRecommendation $rec, string $localId): ?Task
++    {
++        $sibling = AiRecommendation::query()
++            ->where('ai_plan_id', $rec->ai_plan_id)
++            ->where('module', $rec->module->value)
++            ->where('local_id', $localId)
++            ->first();
++
++        return $sibling === null ? null : $this->taskOfRecommendation($sibling);
++    }
++
++    private function taskOfRecommendation(AiRecommendation $rec): ?Task
++    {
++        $targetId = AiRecommendationConversion::query()
++            ->where('ai_recommendation_id', $rec->id)
++            ->where('target_type', self::KEY)
++            ->value('target_id');
++
++        return $targetId === null ? null : Task::query()->find($targetId);
++    }
++
++    private function safeLink(Task $task, Task $dependsOn): void
++    {
++        try {
++            $this->tasks->addDependency($task, $dependsOn);
++        } catch (InvalidArgumentException $e) {
++            // حلقه / تکراری / نامعتبر: یال رد می‌شود، تبدیل ادامه دارد
++            self::logActivity('ai.dependency_skipped', $task, $task->event_id, [
++                'depends_on' => $dependsOn->id,
++                'reason' => $e->getMessage(),
++            ]);
++        }
++    }
++}
+diff --git a/app/Services/Ai/Conversion/RecommendationConverter.php b/app/Services/Ai/Conversion/RecommendationConverter.php
+new file mode 100644
+index 0000000..cd6d8e2
+--- /dev/null
++++ b/app/Services/Ai/Conversion/RecommendationConverter.php
+@@ -0,0 +1,45 @@
++<?php
++
++declare(strict_types=1);
++
++namespace App\Services\Ai\Conversion;
++
++use App\Enums\AiModule;
++use App\Models\AiRecommendation;
++use App\Models\User;
++use Illuminate\Database\Eloquent\Model;
++
++/**
++ * تبدیل‌گر پیشنهاد AI به یک نوع شیء اجرایی (Task، Risk، BudgetLine، …).
++ *
++ * افزودن نوع جدید = یک کلاس + یک خط در `config/ai.php` (`converters`) + یک تست.
++ * هر پیاده‌سازی باید از سرویس‌های دامنه‌ی موجود استفاده کند (نه نوشتن مستقیم در جدول)
++ * تا قواعد، سقف طرح و لاگ فعالیت همان‌جا اعمال شود.
++ */
++interface RecommendationConverter
++{
++    /** کلید یکتا در رجیستری و در `ai_recommendation_conversions.target_type` (مثلاً task، risk). */
++    public function key(): string;
++
++    public function label(): string;
++
++    /** کلید تب هاب رویداد که شیء ساخته‌شده در آن دیده می‌شود (برای لینک «مشاهده») */
++    public function tab(): string;
++
++    /** @return list<AiModule> */
++    public function modules(): array;
++
++    public function supports(AiRecommendation $rec): bool;
++
++    /**
++     * @param  array<string, mixed>  $overrides  انتخاب‌های کاربر برای فیلدهایی که مقدار قطعی ندارند
++     */
++    public function preview(AiRecommendation $rec, array $overrides = []): ConversionPreview;
++
++    /**
++     * داخل تراکنش اجرا می‌شود (سرویس بازبینی تراکنش را باز می‌کند). تأیید/دسترسی را صدا‌زننده بررسی کرده است.
++     *
++     * @param  array<string, mixed>  $overrides
++     */
++    public function convert(AiRecommendation $rec, User $actor, array $overrides = []): Model;
++}
+diff --git a/app/Services/Ai/RecommendationReviewService.php b/app/Services/Ai/RecommendationReviewService.php
+new file mode 100644
+index 0000000..9093463
+--- /dev/null
++++ b/app/Services/Ai/RecommendationReviewService.php
+@@ -0,0 +1,405 @@
++<?php
++
++declare(strict_types=1);
++
++namespace App\Services\Ai;
++
++use App\Enums\AiApprovalStatus;
++use App\Enums\AiFeedbackRating;
++use App\Enums\RiskLevel;
++use App\Enums\TaskPhase;
++use App\Exceptions\AiConversionException;
++use App\Exceptions\LimitExceededException;
++use App\Models\AiRecommendation;
++use App\Models\AiRecommendationConversion;
++use App\Models\AiRecommendationFeedback;
++use App\Models\User;
++use App\Services\Ai\Conversion\ConverterRegistry;
++use App\Support\LogsActivity;
++use App\Support\Money;
++use Carbon\CarbonInterface;
++use Illuminate\Database\UniqueConstraintViolationException;
++use Illuminate\Support\Carbon;
++use Illuminate\Support\Facades\DB;
++use InvalidArgumentException;
++use Throwable;
++
++/**
++ * Step 18A — بازبینی پیشنهادهای AI: تأیید / رد / ویرایش / به‌تعویق / تبدیل / بازخورد.
++ *
++ * مجوز در اینجا بررسی نمی‌شود (قاعده‌ی پروژه): صدا‌زننده باید `EventPolicy@useAiPlanner` را بررسی کند و
++ * پیشنهاد را از همان رویداد بخواند. این سرویس قواعد داده را تضمین می‌کند:
++ *  - هیچ تبدیلی بدون `approved` (و تیک متخصص برای `needs_expert_review`)؛
++ *  - تبدیل idempotent (یکتا روی پیشنهاد+نوع هدف) و تراکنشی؛
++ *  - بعد از تبدیل، وضعیت/ویرایش پیشنهاد قفل است (ردیابی منبع خراب نشود)؛
++ *  - ویرایش مدیر فقط در `edited_payload` می‌نشیند و متن اصلی مدل دست‌نخورده می‌ماند.
++ */
++class RecommendationReviewService
++{
++    use LogsActivity;
++
++    public const MAX_TITLE = 255;
++
++    public const MAX_ACTION = 4000;
++
++    public const MAX_COMMENT = 500;
++
++    public function __construct(private ConverterRegistry $registry) {}
++
++    // ------------------------------------------------------------ وضعیت
++
++    /**
++     * @throws AiConversionException
++     */
++    public function approve(AiRecommendation $rec, User $actor, bool $expertConfirmed = false): AiRecommendation
++    {
++        $this->assertNotConverted($rec);
++
++        if ($rec->needs_expert_review && ! $expertConfirmed && $rec->expert_confirmed_at === null) {
++            throw AiConversionException::expertConfirmationRequired();
++        }
++
++        $rec->forceFill([
++            'approval_status' => AiApprovalStatus::Approved,
++            'reviewed_by' => $actor->id,
++            'reviewed_at' => now(),
++            'expert_confirmed_at' => $rec->needs_expert_review
++                ? ($rec->expert_confirmed_at ?? now())
++                : null,
++        ])->save();
++
++        self::logActivity('ai.recommendation.approved', $rec, $rec->event_id, [
++            'title' => $rec->title,
++            'expert_confirmed' => $rec->needs_expert_review,
++        ]);
++
++        return $rec->refresh();
++    }
++
++    public function reject(AiRecommendation $rec, User $actor): AiRecommendation
++    {
++        return $this->setStatus($rec, $actor, AiApprovalStatus::Rejected, 'ai.recommendation.rejected');
++    }
++
++    public function defer(AiRecommendation $rec, User $actor): AiRecommendation
++    {
++        return $this->setStatus($rec, $actor, AiApprovalStatus::Deferred, 'ai.recommendation.deferred');
++    }
++
++    /** بازگشت به «در انتظار» (مثلاً رد/به‌تعویق‌افتاده دوباره بازبینی شود) */
++    public function reopen(AiRecommendation $rec, User $actor): AiRecommendation
++    {
++        return $this->setStatus($rec, $actor, AiApprovalStatus::Pending, 'ai.recommendation.reopened');
++    }
++
++    /**
++     * تأیید دسته‌ای با گام تأیید صریح. پیشنهادهای نیازمند متخصص فقط وقتی تأیید می‌شوند که uuid آن‌ها
++     * در `$expertConfirmedUuids` باشد (تیک جدا برای هر کدام)؛ وگرنه رد می‌شوند و در گزارش می‌آیند.
++     *
++     * @param  iterable<AiRecommendation>  $recommendations
++     * @param  list<string>  $expertConfirmedUuids
++     * @return array{approved: list<string>, skipped: array<string, string>}
++     *
++     * @throws AiConversionException
++     */
++    public function approveMany(iterable $recommendations, User $actor, bool $confirmed, array $expertConfirmedUuids = []): array
++    {
++        if (! $confirmed) {
++            throw AiConversionException::batchNotConfirmed();
++        }
++
++        $report = ['approved' => [], 'skipped' => []];
++
++        foreach ($recommendations as $rec) {
++            try {
++                $this->approve($rec, $actor, in_array($rec->uuid, $expertConfirmedUuids, true));
++                $report['approved'][] = $rec->uuid;
++            } catch (AiConversionException $e) {
++                $report['skipped'][$rec->uuid] = $e->getMessage();
++            }
++        }
++
++        return $report;
++    }
++
++    // ------------------------------------------------------------ ویرایش
++
++    /**
++     * ویرایش مدیر پیش از تأیید. فقط فیلدهای `AiRecommendation::EDITABLE`. اگر پیشنهاد تأییدشده بود،
++     * به «در انتظار» برمی‌گردد (تأییدِ مقدارِ ویرایش‌نشده نباید روی مقدار جدید بماند).
++     *
++     * @param  array<string, mixed>  $fields
++     *
++     * @throws AiConversionException
++     */
++    public function edit(AiRecommendation $rec, User $actor, array $fields): AiRecommendation
++    {
++        $this->assertNotConverted($rec);
++
++        $payload = (array) $rec->edited_payload;
++
++        foreach ($fields as $field => $raw) {
++            if (! in_array($field, AiRecommendation::EDITABLE, true)) {
++                throw AiConversionException::invalidEdit((string) $field);
++            }
++
++            $value = $this->normalize($field, $raw);
++
++            if ($this->sameAsOriginal($rec, $field, $value)) {
++                unset($payload[$field]);
++            } else {
++                $payload[$field] = $value;
++            }
++        }
++
++        $this->assertDateOrder($rec, $payload);
++
++        $attributes = ['edited_payload' => $payload === [] ? null : $payload];
++
++        if ($rec->approval_status === AiApprovalStatus::Approved) {
++            $attributes += [
++                'approval_status' => AiApprovalStatus::Pending,
++                'expert_confirmed_at' => null,
++                'reviewed_by' => $actor->id,
++                'reviewed_at' => now(),
++            ];
++        }
++
++        $rec->forceFill($attributes)->save();
++
++        self::logActivity('ai.recommendation.edited', $rec, $rec->event_id, [
++            'fields' => array_keys($fields),
++        ]);
++
++        return $rec->refresh();
++    }
++
++    // ------------------------------------------------------------ تبدیل
++
++    /**
++     * @param  array<string, mixed>  $overrides  انتخاب‌های پیش‌نمایش (دسته، احتمال/اثر، کانال، …)
++     *
++     * @throws AiConversionException
++     * @throws InvalidArgumentException  قواعد سرویس دامنه (مثلاً بودجه‌ی قفل‌شده)
++     * @throws LimitExceededException
++     */
++    public function convert(AiRecommendation $rec, User $actor, string $targetKey, array $overrides = []): AiRecommendationConversion
++    {
++        $converter = $this->registry->get($targetKey);
++
++        try {
++            return DB::transaction(function () use ($rec, $actor, $converter, $overrides): AiRecommendationConversion {
++                // قفل ردیف: دو تبدیل هم‌زمان یک پیشنهاد به یک هدف را سریالی می‌کند
++                $locked = AiRecommendation::query()->whereKey($rec->id)->lockForUpdate()->firstOrFail();
++
++                if ($locked->approval_status !== AiApprovalStatus::Approved) {
++                    throw AiConversionException::notApproved();
++                }
++
++                if ($locked->needs_expert_review && $locked->expert_confirmed_at === null) {
++                    throw AiConversionException::expertConfirmationRequired();
++                }
++
++                if (! $converter->supports($locked)) {
++                    throw AiConversionException::converterUnsupported();
++                }
++
++                if ($locked->conversions()->where('target_type', $converter->key())->exists()) {
++                    throw AiConversionException::alreadyConverted();
++                }
++
++                $target = $converter->convert($locked, $actor, $overrides);
++
++                $conversion = AiRecommendationConversion::query()->create([
++                    'ai_recommendation_id' => $locked->id,
++                    'event_id' => $locked->event_id,
++                    'target_type' => $converter->key(),
++                    'target_id' => $target->getKey(),
++                    'converted_by' => $actor->id,
++                    'converted_at' => now(),
++                ]);
++
++                self::logActivity('ai.recommendation.converted', $locked, $locked->event_id, [
++                    'target_type' => $converter->key(),
++                    'target_id' => $target->getKey(),
++                ]);
++
++                return $conversion;
++            });
++        } catch (UniqueConstraintViolationException) {
++            // مسابقه‌ی هم‌زمان که از قفل ردیف هم رد شد؛ قید یکتای دیتابیس آخرین سد است
++            throw AiConversionException::alreadyConverted();
++        }
++    }
++
++    /**
++     * تبدیل دسته‌ای با «گزارش جزئی»: هر پیشنهاد تراکنش جدا دارد؛ شکست یکی بقیه را برنمی‌گرداند و
++     * نتیجه‌ی هر کدام در گزارش می‌آید. `$targetKey` خالی = اولین تبدیل‌گر پشتیبان که هنوز اعمال نشده.
++     *
++     * @param  iterable<AiRecommendation>  $recommendations  به ترتیب نمایش (position)
++     * @return array{converted: array<string, string>, failed: array<string, string>}  uuid ← کلید هدف / پیام خطا
++     */
++    public function convertMany(iterable $recommendations, User $actor, ?string $targetKey = null): array
++    {
++        $report = ['converted' => [], 'failed' => []];
++
++        foreach ($recommendations as $rec) {
++            try {
++                $key = $targetKey ?? $this->defaultTargetKey($rec);
++
++                if ($key === null) {
++                    throw AiConversionException::converterUnsupported();
++                }
++
++                $this->convert($rec, $actor, $key);
++                $report['converted'][$rec->uuid] = $key;
++            } catch (AiConversionException|InvalidArgumentException|LimitExceededException $e) {
++                $report['failed'][$rec->uuid] = $e->getMessage();
++            }
++        }
++
++        return $report;
++    }
++
++    /** اولین تبدیل‌گر پشتیبان که این پیشنهاد هنوز به آن تبدیل نشده */
++    public function defaultTargetKey(AiRecommendation $rec): ?string
++    {
++        $done = $this->registry->convertedKeys($rec);
++
++        foreach (array_keys($this->registry->forRecommendation($rec)) as $key) {
++            if (! in_array($key, $done, true)) {
++                return $key;
++            }
++        }
++
++        return null;
++    }
++
++    // ------------------------------------------------------------ بازخورد
++
++    public function feedback(AiRecommendation $rec, User $user, AiFeedbackRating $rating, ?string $comment = null): AiRecommendationFeedback
++    {
++        $comment = $comment === null ? null : trim($comment);
++
++        if ($comment !== null && mb_strlen($comment) > self::MAX_COMMENT) {
++            $comment = mb_substr($comment, 0, self::MAX_COMMENT);
++        }
++
++        return AiRecommendationFeedback::query()->updateOrCreate(
++            ['ai_recommendation_id' => $rec->id, 'user_id' => $user->id],
++            ['rating' => $rating, 'comment' => $comment === '' ? null : $comment],
++        );
++    }
++
++    // ------------------------------------------------------------ داخلی
++
++    private function setStatus(AiRecommendation $rec, User $actor, AiApprovalStatus $status, string $action): AiRecommendation
++    {
++        $this->assertNotConverted($rec);
++
++        $rec->forceFill([
++            'approval_status' => $status,
++            'reviewed_by' => $actor->id,
++            'reviewed_at' => now(),
++            'expert_confirmed_at' => null,
++        ])->save();
++
++        self::logActivity($action, $rec, $rec->event_id, ['title' => $rec->title]);
++
++        return $rec->refresh();
++    }
++
++    private function assertNotConverted(AiRecommendation $rec): void
++    {
++        if ($rec->conversions()->exists()) {
++            throw AiConversionException::locked();
++        }
++    }
++
++    /**
++     * @throws AiConversionException
++     */
++    private function normalize(string $field, mixed $raw): mixed
++    {
++        switch ($field) {
++            case 'title':
++                $value = trim((string) $raw);
++                if ($value === '' || mb_strlen($value) > self::MAX_TITLE) {
++                    throw AiConversionException::invalidEdit($field);
++                }
++
++                return $value;
++
++            case 'action_description':
++                $value = trim((string) $raw);
++                if ($value === '' || mb_strlen($value) > self::MAX_ACTION) {
++                    throw AiConversionException::invalidEdit($field);
++                }
++
++                return $value;
++
++            case 'phase':
++                return TaskPhase::tryFrom((string) $raw)?->value
++                    ?? throw AiConversionException::invalidEdit($field);
++
++            case 'risk_level':
++                return RiskLevel::tryFrom((string) $raw)?->value
++                    ?? throw AiConversionException::invalidEdit($field);
++
++            case 'suggested_start':
++            case 'suggested_due':
++                if ($raw === null || $raw === '') {
++                    return null;
++                }
++
++                try {
++                    return Carbon::parse((string) $raw)->toDateString();
++                } catch (Throwable) {
++                    throw AiConversionException::invalidEdit($field);
++                }
++
++            case 'estimated_cost':
++                if ($raw === null || $raw === '') {
++                    return null;
++                }
++
++                if (is_string($raw) && preg_match('/^\d{1,16}$/', trim($raw)) === 1) {
++                    $raw = (int) trim($raw);
++                }
++
++                if (! is_int($raw) || $raw < 0 || $raw > Money::maxAmount()) {
++                    throw AiConversionException::invalidEdit($field);
++                }
++
++                return $raw;
++        }
++
++        throw AiConversionException::invalidEdit($field);
++    }
++
++    private function sameAsOriginal(AiRecommendation $rec, string $field, mixed $value): bool
++    {
++        $original = $rec->getAttribute($field);
++
++        if ($original instanceof CarbonInterface) {
++            $original = $original->toDateString();
++        } elseif ($original instanceof \BackedEnum) {
++            $original = $original->value;
++        }
++
++        return $original === $value;
++    }
++
++    /**
++     * @param  array<string, mixed>  $payload  ویرایش‌های ادغام‌شده
++     */
++    private function assertDateOrder(AiRecommendation $rec, array $payload): void
++    {
++        $start = array_key_exists('suggested_start', $payload) ? $payload['suggested_start'] : $rec->suggested_start?->toDateString();
++        $due = array_key_exists('suggested_due', $payload) ? $payload['suggested_due'] : $rec->suggested_due?->toDateString();
++
++        if ($start !== null && $due !== null && $due < $start) {
++            throw AiConversionException::invalidEdit('suggested_due');
++        }
++    }
++}
+diff --git a/config/ai.php b/config/ai.php
+index b7c9c5f..58fcb3f 100644
+--- a/config/ai.php
++++ b/config/ai.php
+@@ -59,6 +59,16 @@
+         'min_with_topics' => 2,
+     ],
+ 
++    // Step 18A — رجیستری تبدیل‌گرهای پیشنهاد AI به شیء اجرایی. ترتیب = اولویت پیش‌فرض.
++    // نوع جدید = یک کلاس (RecommendationConverter) + یک خط اینجا + یک تست.
++    'converters' => [
++        \App\Services\Ai\Conversion\Converters\TaskConverter::class,
++        \App\Services\Ai\Conversion\Converters\RiskConverter::class,
++        \App\Services\Ai\Conversion\Converters\BudgetLineConverter::class,
++        \App\Services\Ai\Conversion\Converters\CampaignItemConverter::class,
++        \App\Services\Ai\Conversion\Converters\MilestoneConverter::class,
++    ],
++
+     'plan' => [
+         'max_recommendations_per_module' => 10,
+         'max_answer_chars' => 500,
+diff --git a/database/migrations/2026_12_11_000200_create_ai_review_tables.php b/database/migrations/2026_12_11_000200_create_ai_review_tables.php
+new file mode 100644
+index 0000000..9f7b4b5
+--- /dev/null
++++ b/database/migrations/2026_12_11_000200_create_ai_review_tables.php
+@@ -0,0 +1,64 @@
++<?php
++
++use Illuminate\Database\Migrations\Migration;
++use Illuminate\Database\Schema\Blueprint;
++use Illuminate\Support\Facades\Schema;
++
++/**
++ * Step 18A — بازبینی پیشنهادهای AI و ردیابی تبدیل به اشیای اجرایی.
++ *
++ * - ستون‌های بازبینی روی `ai_recommendations` (متن اصلی مدل هرگز تغییر نمی‌کند؛ ویرایش مدیر در `edited_payload` است).
++ * - `ai_recommendation_conversions`: یکتا روی (پیشنهاد، نوع هدف) ← idempotency تبدیل.
++ * - `ai_recommendation_feedback`: بازخورد کاربر (مفید / نادرست / نامرتبط)، یک رأی برای هر کاربر و پیشنهاد.
++ */
++return new class extends Migration
++{
++    public function up(): void
++    {
++        Schema::table('ai_recommendations', function (Blueprint $table) {
++            $table->foreignId('reviewed_by')->nullable()->after('approval_status')->constrained('users')->nullOnDelete();
++            $table->timestamp('reviewed_at')->nullable()->after('reviewed_by');
++            $table->jsonb('edited_payload')->nullable()->after('reviewed_at');
++            // تیک «تأیید متخصص» برای پیشنهادهای needs_expert_review
++            $table->timestamp('expert_confirmed_at')->nullable()->after('edited_payload');
++        });
++
++        Schema::create('ai_recommendation_conversions', function (Blueprint $table) {
++            $table->id();
++            $table->foreignId('ai_recommendation_id')->constrained('ai_recommendations')->cascadeOnDelete();
++            $table->foreignId('event_id')->constrained()->cascadeOnDelete();
++            // کلید تبدیل‌گر در رجیستری (task, risk, budget_line, …)
++            $table->string('target_type', 40);
++            $table->unsignedBigInteger('target_id');
++            $table->foreignId('converted_by')->nullable()->constrained('users')->nullOnDelete();
++            $table->timestamp('converted_at');
++            $table->timestamps();
++
++            $table->unique(['ai_recommendation_id', 'target_type'], 'ai_conv_rec_target_unique');
++            $table->index(['target_type', 'target_id']);
++            $table->index('event_id');
++        });
++
++        Schema::create('ai_recommendation_feedback', function (Blueprint $table) {
++            $table->id();
++            $table->foreignId('ai_recommendation_id')->constrained('ai_recommendations')->cascadeOnDelete();
++            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
++            $table->string('rating', 20);
++            $table->string('comment', 500)->nullable();
++            $table->timestamps();
++
++            $table->unique(['ai_recommendation_id', 'user_id']);
++        });
++    }
++
++    public function down(): void
++    {
++        Schema::dropIfExists('ai_recommendation_feedback');
++        Schema::dropIfExists('ai_recommendation_conversions');
++
++        Schema::table('ai_recommendations', function (Blueprint $table) {
++            $table->dropForeign(['reviewed_by']);
++            $table->dropColumn(['reviewed_by', 'reviewed_at', 'edited_payload', 'expert_confirmed_at']);
++        });
++    }
++};
+diff --git a/docs/ai/90-PROGRESS.md b/docs/ai/90-PROGRESS.md
+index 7d47071..493c9e8 100644
+--- a/docs/ai/90-PROGRESS.md
++++ b/docs/ai/90-PROGRESS.md
+@@ -67,7 +67,7 @@ ## ۲. جدول وضعیت مراحل
+ | 16 | Chunk/Embedding/جست‌وجو | ✅ | | | جزئیات: `progress-updates/step-16*.md` |
+ | 17 | Prompt Composer و AI Planner | ✅ (کد و تست نوشته شد؛ اجرا با امیر) | step/17-prompt-composer-ai-planner | Pest نوشته شد | قالب‌های نسخه‌دار A–H، بازیابی هر ماژول، خلأ اطلاعاتی، LlmClient (anthropic/openai/fake)، اعتبارسنجی Schema، کنترل ارجاع و needs_expert_review، سهمیه‌ی ماهانه، تب «برنامه‌ریز AI»، `ai:plan` و `ai:ping` |
+ | 17B | کنترل دسترسی و ثبت‌نام بسته | ✅ (کد و تست نوشته شد؛ اجرا با امیر) | step/17b-closed-access | Pest نوشته شد | `04-ACCESS-CONTROL.md`: ورود فقط برای کاربران افزوده‌شده/دعوت‌شده، `can_host_events`، `/admin/users`، مشاهده‌ی فقط‌خواندنی |
+-| 18A | بازبینی پیشنهادها + رجیستری تبدیل‌گرها | ⬜ | | | طراحی در `05-AI-ROADMAP.md` §۳ |
++| 18A | بازبینی پیشنهادها + رجیستری تبدیل‌گرها | ✅ (کد و تست نوشته شد؛ اجرا با امیر) | step/18a-ai-review | Pest نوشته شد | تأیید/رد/ویرایش/به‌تعویق، پیش‌نمایش و تبدیل به وظیفه/ریسک/خط بودجه/آیتم کمپین/نقطه‌ی عطف، تبدیل دسته‌ای، بازخورد، رجیستری `config('ai.converters')` |
+ | 18B | مشاور مسابقات (آیین‌نامه‌ی رشته) | ⬜ | | | `05-AI-ROADMAP.md` §۴؛ نیازمند برچسب رشته روی منابع |
+ | 18C | تصویر کلی رویداد (Context Snapshot) | ⬜ | | | `05-AI-ROADMAP.md` §۵ |
+ | 18D | چت‌بات رویداد | ⬜ | | | `05-AI-ROADMAP.md` §۶؛ بعد از 18C |
+@@ -412,6 +412,51 @@ ## ۶. مشکلات شناخته‌شده
+ 
+ ## ۷. Changelog
+ 
++## UPDATE — Step 18A — بازبینی پیشنهادهای AI + رجیستری تبدیل‌گرها
++Status: DONE (کد و تست نوشته شد؛ **هیچ migration یا تستی اجرا نشده**؛ اجرا با امیر)
++Branch: step/18a-ai-review (از `main` بعد از مرج Step 17B)
++Files created: [
++  database/migrations/2026_12_11_000200_create_ai_review_tables.php،
++  Enums/AiFeedbackRating، Models/{AiRecommendationConversion, AiRecommendationFeedback}،
++  Exceptions/AiConversionException،
++  Services/Ai/RecommendationReviewService،
++  Services/Ai/Conversion/{RecommendationConverter, ConverterRegistry, ConversionPreview, ConversionField, AbstractConverter}،
++  Services/Ai/Conversion/Converters/{TaskConverter, RiskConverter, BudgetLineConverter, CampaignItemConverter, MilestoneConverter}،
++  resources/views/livewire/events/partials/ai-recommendation-review.blade.php،
++  tests/Support/AiReviewTestHelpers.php،
++  tests/Feature/Ai/{AiRecommendationReviewTest, AiRecommendationReviewComponentTest}.php
++]
++Files modified: [
++  Models/AiRecommendation (ستون‌های بازبینی، EDITABLE، effective()/isEdited()/isConverted()، روابط)،
++  Enums/AiApprovalStatus (badgeClasses)، Livewire/Events/EventAiPlanner (اکشن‌های بازبینی)،
++  resources/views/livewire/events/event-ai-planner.blade.php (مقدارهای مؤثر، نوار دسته‌ای، include پارشیال)،
++  config/ai.php (converters)، Providers/AppServiceProvider (singleton رجیستری)،
++  lang/fa/ai.php (کلیدهای feedback.* و review.*)،
++  tests/Feature/Ai/AiPlannerComponentTest.php (کلید پیام پایین صفحه: ai.review.footer_hint)
++]
++Migrations: [2026_12_11_000200_create_ai_review_tables — ستون‌های reviewed_by/reviewed_at/edited_payload/expert_confirmed_at روی ai_recommendations؛ جدول‌های ai_recommendation_conversions و ai_recommendation_feedback]
++Routes added: [—] (همه در تب «برنامه‌ریز AI»)
++Decisions: [
++  - متن اصلی مدل هرگز تغییر نمی‌کند؛ ویرایش مدیر در `edited_payload` و فقط برای فیلدهای `AiRecommendation::EDITABLE` (title، action_description، phase، suggested_start/due، estimated_cost، risk_level).
++  - ویرایش پیشنهاد تأییدشده ← برگشت به pending و پاک‌شدن تیک متخصص.
++  - ردیابی تبدیل با جدول مشترک `ai_recommendation_conversions` (یکتا روی پیشنهاد + نوع هدف)؛ ستون جدید روی risks/budget_lines/… اضافه نشد. (tasks.ai_recommendation_id هم پر می‌شود.)
++  - یک پیشنهاد می‌تواند به چند نوع هدف تبدیل شود، ولی هر نوع فقط یک بار؛ بعد از اولین تبدیل، تأیید/رد/ویرایش قفل است.
++  - تبدیل دسته‌ای: هر پیشنهاد تراکنش جدا، گزارش جزئی (converted/failed)؛ هدف = اولین تبدیل‌گر پشتیبان که هنوز اعمال نشده.
++  - تأیید دسته‌ای فقط با تیک صریح؛ پیشنهاد needs_expert_review فقط با تیک جدا (uuid) تأیید می‌شود، وگرنه در گزارش skipped می‌آید.
++  - تبدیل‌گرها فقط از سرویس‌های دامنه (TaskService/RiskService/BudgetService/MarketingService/MilestoneService) استفاده می‌کنند؛ مبلغ/تاریخ/اولویت را کد حساب می‌کند نه متن مدل.
++  - ریسک: احتمال/اثر از risk_level (کم=۲×۲، متوسط=۳×۳، زیاد=۴×۳، بحرانی=۴×۴) و دسته از واژه‌های حساس؛ هر دو در پیش‌نمایش قابل‌تغییر.
++  - بودجه‌ی قفل‌شده ← پیش‌نمایش «مسدود» و تبدیل ممکن نیست؛ پیشنهاد دست‌نخورده و قابل‌تبدیل می‌ماند.
++  - کمیته‌ی وظیفه فقط با تطبیق دقیق نام owner_role با کمیته‌ی همان رویداد؛ مسئول هیچ‌گاه خودکار انتخاب نمی‌شود.
++  - وابستگی وظایف از local_id همان طرح و ماژول، در هر دو ترتیب تبدیل؛ یال حلقه‌ساز رد و `ai.dependency_skipped` لاگ می‌شود.
++  - ورودی هزینه در فرم ویرایش به تومان است و به ریال ذخیره می‌شود.
++]
++Known issues / TODO: [
++  - تبدیل‌گر کمیته و تعهد اسپانسرینگ عمداً در 18A نیست (رجیستری قابل‌توسعه است).
++  - پیشنهاد AI بدون مسئول به‌صورت متن owner_role نمایش داده می‌شود؛ انتخاب مسئول در پیش‌نمایش اضافه نشد.
++  - کد در محیط بدون PHP نوشته شد؛ احتمال خطای کوچک سینتکس/نام ستون وجود دارد تا اجرای اول تست‌ها.
++]
++Next suggested step: 18B — مشاور مسابقات (آیین‌نامه‌ی رشته)
++
+ ## UPDATE — UI-3 — لندینگ «Game Day» (جایگزین استادیوم) — ۱۴۰۵/۰۹/۰۹
+ Status: DONE (بصری؛ اجرا و مرور توسط امیر)
+ Branch: landing-redesign (روی سر `step/14-export` @ 1905d9d)
+diff --git a/docs/ai/progress-updates/step-18a-ai-review.md b/docs/ai/progress-updates/step-18a-ai-review.md
+new file mode 100644
+index 0000000..82a0dc8
+--- /dev/null
++++ b/docs/ai/progress-updates/step-18a-ai-review.md
+@@ -0,0 +1,44 @@
++## UPDATE — Step 18A — بازبینی پیشنهادهای AI + رجیستری تبدیل‌گرها
++Status: DONE (کد و تست نوشته شد؛ **هیچ migration یا تستی اجرا نشده**؛ اجرا با امیر)
++Branch: step/18a-ai-review (از `main` بعد از مرج Step 17B)
++Files created: [
++  database/migrations/2026_12_11_000200_create_ai_review_tables.php،
++  Enums/AiFeedbackRating، Models/{AiRecommendationConversion, AiRecommendationFeedback}،
++  Exceptions/AiConversionException،
++  Services/Ai/RecommendationReviewService،
++  Services/Ai/Conversion/{RecommendationConverter, ConverterRegistry, ConversionPreview, ConversionField, AbstractConverter}،
++  Services/Ai/Conversion/Converters/{TaskConverter, RiskConverter, BudgetLineConverter, CampaignItemConverter, MilestoneConverter}،
++  resources/views/livewire/events/partials/ai-recommendation-review.blade.php،
++  tests/Support/AiReviewTestHelpers.php،
++  tests/Feature/Ai/{AiRecommendationReviewTest, AiRecommendationReviewComponentTest}.php
++]
++Files modified: [
++  Models/AiRecommendation (ستون‌های بازبینی، EDITABLE، effective()/isEdited()/isConverted()، روابط)،
++  Enums/AiApprovalStatus (badgeClasses)، Livewire/Events/EventAiPlanner (اکشن‌های بازبینی)،
++  resources/views/livewire/events/event-ai-planner.blade.php (مقدارهای مؤثر، نوار دسته‌ای، include پارشیال)،
++  config/ai.php (converters)، Providers/AppServiceProvider (singleton رجیستری)،
++  lang/fa/ai.php (کلیدهای feedback.* و review.*)،
++  tests/Feature/Ai/AiPlannerComponentTest.php (کلید پیام پایین صفحه: ai.review.footer_hint)
++]
++Migrations: [2026_12_11_000200_create_ai_review_tables — ستون‌های reviewed_by/reviewed_at/edited_payload/expert_confirmed_at روی ai_recommendations؛ جدول‌های ai_recommendation_conversions و ai_recommendation_feedback]
++Routes added: [—] (همه در تب «برنامه‌ریز AI»)
++Decisions: [
++  - متن اصلی مدل هرگز تغییر نمی‌کند؛ ویرایش مدیر در `edited_payload` و فقط برای فیلدهای `AiRecommendation::EDITABLE` (title، action_description، phase، suggested_start/due، estimated_cost، risk_level).
++  - ویرایش پیشنهاد تأییدشده ← برگشت به pending و پاک‌شدن تیک متخصص.
++  - ردیابی تبدیل با جدول مشترک `ai_recommendation_conversions` (یکتا روی پیشنهاد + نوع هدف)؛ ستون جدید روی risks/budget_lines/… اضافه نشد. (tasks.ai_recommendation_id هم پر می‌شود.)
++  - یک پیشنهاد می‌تواند به چند نوع هدف تبدیل شود، ولی هر نوع فقط یک بار؛ بعد از اولین تبدیل، تأیید/رد/ویرایش قفل است.
++  - تبدیل دسته‌ای: هر پیشنهاد تراکنش جدا، گزارش جزئی (converted/failed)؛ هدف = اولین تبدیل‌گر پشتیبان که هنوز اعمال نشده.
++  - تأیید دسته‌ای فقط با تیک صریح؛ پیشنهاد needs_expert_review فقط با تیک جدا (uuid) تأیید می‌شود، وگرنه در گزارش skipped می‌آید.
++  - تبدیل‌گرها فقط از سرویس‌های دامنه (TaskService/RiskService/BudgetService/MarketingService/MilestoneService) استفاده می‌کنند؛ مبلغ/تاریخ/اولویت را کد حساب می‌کند نه متن مدل.
++  - ریسک: احتمال/اثر از risk_level (کم=۲×۲، متوسط=۳×۳، زیاد=۴×۳، بحرانی=۴×۴) و دسته از واژه‌های حساس؛ هر دو در پیش‌نمایش قابل‌تغییر.
++  - بودجه‌ی قفل‌شده ← پیش‌نمایش «مسدود» و تبدیل ممکن نیست؛ پیشنهاد دست‌نخورده و قابل‌تبدیل می‌ماند.
++  - کمیته‌ی وظیفه فقط با تطبیق دقیق نام owner_role با کمیته‌ی همان رویداد؛ مسئول هیچ‌گاه خودکار انتخاب نمی‌شود.
++  - وابستگی وظایف از local_id همان طرح و ماژول، در هر دو ترتیب تبدیل؛ یال حلقه‌ساز رد و `ai.dependency_skipped` لاگ می‌شود.
++  - ورودی هزینه در فرم ویرایش به تومان است و به ریال ذخیره می‌شود.
++]
++Known issues / TODO: [
++  - تبدیل‌گر کمیته و تعهد اسپانسرینگ عمداً در 18A نیست (رجیستری قابل‌توسعه است).
++  - پیشنهاد AI بدون مسئول به‌صورت متن owner_role نمایش داده می‌شود؛ انتخاب مسئول در پیش‌نمایش اضافه نشد.
++  - کد در محیط بدون PHP نوشته شد؛ احتمال خطای کوچک سینتکس/نام ستون وجود دارد تا اجرای اول تست‌ها.
++]
++Next suggested step: 18B — مشاور مسابقات (آیین‌نامه‌ی رشته)
+diff --git a/lang/fa/ai.php b/lang/fa/ai.php
+index 0652580..7797c45 100644
+--- a/lang/fa/ai.php
++++ b/lang/fa/ai.php
+@@ -142,4 +142,106 @@
+         'plan_context_missing' => 'رویداد یا کاربر این طرح پیدا نشد.',
+         'no_result' => 'هیچ ماژولی نتیجه نداد.',
+     ],
++
++    // ---- Step 18A: بازبینی و تبدیل
++    'feedback' => [
++        'useful' => 'مفید',
++        'wrong' => 'نادرست',
++        'irrelevant' => 'نامرتبط',
++    ],
++
++    'review' => [
++        'approve' => 'تأیید',
++        'reject' => 'رد',
++        'defer' => 'به‌تعویق',
++        'reopen' => 'بازگشت به در انتظار',
++        'edit' => 'ویرایش',
++        'convert' => 'تبدیل به…',
++        'cancel' => 'انصراف',
++        'pick' => 'انتخاب این پیشنهاد',
++        'none' => 'بدون انتخاب',
++        'edited_badge' => 'ویرایش‌شده',
++        'edit_title' => 'ویرایش پیش از تأیید',
++        'edit_hint' => 'متن اصلی مدل دست‌نخورده می‌ماند؛ ویرایش شما جدا ذخیره می‌شود و اگر پیشنهاد تأییدشده بود، دوباره باید تأیید شود.',
++        'save_edit' => 'ذخیره‌ی ویرایش',
++        'cost_placeholder' => 'تومان؛ خالی = بدون برآورد',
++        'expert_tick' => 'تأیید می‌کنم که این مورد (ایمنی/پزشکی/حقوقی/مالی) را متخصص بررسی کرده یا خودم مسئولیت بررسی آن را می‌پذیرم.',
++        'feedback_prompt' => 'این پیشنهاد چطور بود؟',
++        'batch_title' => 'کار دسته‌ای',
++        'picked' => ':n پیشنهاد انتخاب شده',
++        'batch_confirm' => 'تأیید دسته‌ای را صریحاً می‌پذیرم',
++        'batch_hint' => 'تأیید دسته‌ای فقط پس از تیک بالا فعال می‌شود. پیشنهادهای نیازمند متخصص با تیک جداگانه‌ی خودشان تأیید می‌شوند و بقیه رد می‌شوند. تبدیل دسته‌ای فقط پیشنهادهای تأییدشده را به اولین هدف مناسب تبدیل می‌کند و گزارش هر مورد را نشان می‌دهد.',
++        'approve_selected' => 'تأیید انتخاب‌شده‌ها',
++        'convert_selected' => 'تبدیل تأییدشده‌های انتخاب‌شده',
++        'batch_approved' => ':n پیشنهاد تأیید شد.',
++        'batch_converted' => ':n پیشنهاد تبدیل شد.',
++        'converted' => 'تبدیل شد: :target',
++        'converted_to' => 'تبدیل‌شده به :target',
++        'view_target' => 'مشاهده',
++        'convert_title' => 'تبدیل به شیء اجرایی (پیش‌نمایش)',
++        'convert_confirm' => 'تأیید و ساخت',
++        'target_label' => 'نوع هدف',
++        'no_targets' => 'برای این پیشنهاد هدف دیگری که قابل‌ساخت باشد نیست.',
++        'footer_hint' => 'هیچ وظیفه، ریسک یا ردیف بودجه‌ای بدون تأیید صریح شما ساخته نمی‌شود.',
++        'rationale_prefix' => 'چرایی (پیشنهاد AI):',
++        'kpi_note' => 'شاخص پیشنهادی: :name — هدف: :target',
++        'warn_no_committee' => 'کمیته‌ای با نام «:role» در این رویداد نیست؛ وظیفه بدون کمیته ساخته می‌شود.',
++        'warn_kpi_in_notes' => 'شاخص KPI مدل در یادداشت می‌ماند؛ برای ثبت به‌صورت شاخص، یک شاخص انتخاب کنید (هدف باید عدد صحیح مثبت باشد).',
++
++        'source' => [
++            'model' => 'از مدل',
++            'code' => 'محاسبه‌ی کد',
++            'default' => 'پیش‌فرض',
++            'edited' => 'ویرایش شما',
++        ],
++
++        'target' => [
++            'task' => 'وظیفه',
++            'risk' => 'ریسک',
++            'budget_line' => 'خط بودجه',
++            'campaign_item' => 'آیتم تقویم بازاریابی',
++            'milestone' => 'نقطه‌ی عطف',
++        ],
++
++        'field' => [
++            'title' => 'عنوان',
++            'description' => 'شرح',
++            'action_description' => 'اقدام',
++            'phase' => 'مرحله',
++            'module' => 'ماژول',
++            'priority' => 'اولویت',
++            'committee' => 'کمیته',
++            'start' => 'شروع',
++            'due' => 'موعد',
++            'suggested_start' => 'شروع پیشنهادی',
++            'suggested_due' => 'موعد پیشنهادی',
++            'estimated_cost' => 'برآورد هزینه',
++            'risk_level' => 'سطح ریسک پیشنهاد',
++            'category' => 'دسته',
++            'likelihood' => 'احتمال (۱ تا ۵)',
++            'impact' => 'اثر (۱ تا ۵)',
++            'score' => 'امتیاز و سطح',
++            'control_actions' => 'اقدام‌های کنترلی',
++            'review_date' => 'تاریخ بازبینی',
++            'name' => 'نام خط',
++            'budget_category' => 'دسته‌ی بودجه',
++            'budget_type' => 'نوع',
++            'planned_amount' => 'مبلغ برنامه‌ای',
++            'assumption' => 'مبنای محاسبه',
++            'channel' => 'کانال',
++            'publish_at' => 'تاریخ انتشار',
++            'kpi_metric' => 'شاخص KPI',
++            'kpi_target' => 'هدف KPI',
++            'notes' => 'یادداشت',
++        ],
++
++        'err_not_approved' => 'فقط پیشنهاد تأییدشده قابل‌تبدیل است.',
++        'err_expert_required' => 'این پیشنهاد نیازمند بررسی متخصص است؛ ابتدا تیک «تأیید متخصص» را بزنید.',
++        'err_already_converted' => 'این پیشنهاد قبلاً به همین نوع هدف تبدیل شده است.',
++        'err_converter_unknown' => 'نوع هدف «:key» تعریف نشده است.',
++        'err_converter_unsupported' => 'این پیشنهاد به این نوع هدف قابل‌تبدیل نیست.',
++        'err_locked_after_conversion' => 'این پیشنهاد تبدیل شده و دیگر قابل تغییر وضعیت یا ویرایش نیست.',
++        'err_batch_not_confirmed' => 'برای تأیید دسته‌ای باید گام تأیید صریح را بزنید.',
++        'err_invalid_edit' => 'مقدار «:field» نامعتبر است.',
++    ],
+ ];
+diff --git a/resources/views/livewire/events/event-ai-planner.blade.php b/resources/views/livewire/events/event-ai-planner.blade.php
+index 970d3dc..1171627 100644
+--- a/resources/views/livewire/events/event-ai-planner.blade.php
++++ b/resources/views/livewire/events/event-ai-planner.blade.php
+@@ -3,6 +3,14 @@
+         <div class="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">{{ session('success') }}</div>
+     @endif
+ 
++    @if ($reviewError)
++        <div class="rounded-xl border border-signal-200 bg-signal-50 px-4 py-3 text-sm text-signal-700" role="alert">{{ $reviewError }}</div>
++    @endif
++
++    @foreach ($reviewNotices as $notice)
++        <div class="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800" wire:key="notice-{{ $loop->index }}">{{ $notice }}</div>
++    @endforeach
++
+     @if ($error)
+         <div class="rounded-xl border border-signal-200 bg-signal-50 px-4 py-3 text-sm text-signal-700" role="alert">{{ $error }}</div>
+     @endif
+@@ -142,6 +150,31 @@ class="rounded-xl border px-3 py-2 text-xs transition
+             @endif
+         </section>
+ 
++        @if ($selected->status === \App\Enums\AiPlanStatus::Completed && $selected->recommendations->isNotEmpty())
++            <section class="glass rounded-2xl p-4" aria-label="{{ __('ai.review.batch_title') }}">
++                <div class="flex flex-wrap items-center gap-3">
++                    <span class="text-xs font-semibold text-ink-700">
++                        {{ __('ai.review.picked', ['n' => fa_num(count($picked))]) }}
++                    </span>
++                    <label class="flex items-center gap-2 text-xs text-ink-700">
++                        <input type="checkbox" wire:model.live="batchConfirm">
++                        {{ __('ai.review.batch_confirm') }}
++                    </label>
++                    <button type="button" wire:click="approveSelected" wire:loading.attr="disabled"
++                            @disabled($picked === [] || ! $batchConfirm)
++                            class="rounded-lg bg-pool-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-pool-700 disabled:cursor-not-allowed disabled:opacity-50">
++                        {{ __('ai.review.approve_selected') }}
++                    </button>
++                    <button type="button" wire:click="convertSelected" wire:loading.attr="disabled"
++                            @disabled($picked === [])
++                            class="rounded-lg border border-pool-600 px-3 py-1.5 text-xs font-semibold text-pool-700 transition hover:bg-pool-50 disabled:cursor-not-allowed disabled:opacity-50">
++                        {{ __('ai.review.convert_selected') }}
++                    </button>
++                </div>
++                <p class="mt-2 text-[11px] text-ink-500">{{ __('ai.review.batch_hint') }}</p>
++            </section>
++        @endif
++
+         @foreach ($selected->moduleEnums() as $module)
+             @php
+                 $items = $grouped->get($module->value, collect());
+@@ -174,7 +207,14 @@ class="rounded-xl border px-3 py-2 text-xs transition
+                     @forelse ($items as $rec)
+                         <article class="rounded-xl border border-ink-200 bg-white p-4" wire:key="rec-{{ $rec->uuid }}">
+                             <div class="flex flex-wrap items-center gap-2">
+-                                <h4 class="text-sm font-bold text-ink-900">{{ $rec->title }}</h4>
++                                <label class="flex items-center">
++                                    <input type="checkbox" wire:model.live="picked" value="{{ $rec->uuid }}" class="me-2" aria-label="{{ __('ai.review.pick') }}">
++                                </label>
++                                <h4 class="text-sm font-bold text-ink-900">{{ $rec->effective('title') }}</h4>
++                                <span class="rounded-full px-2 py-0.5 text-[10px] {{ $rec->approval_status->badgeClasses() }}">{{ $rec->approval_status->label() }}</span>
++                                @if (! empty($rec->edited_payload))
++                                    <span class="rounded-full bg-flag-100 px-2 py-0.5 text-[10px] text-ink-800">{{ __('ai.review.edited_badge') }}</span>
++                                @endif
+                                 <span class="rounded-full px-2 py-0.5 text-[10px] {{ $rec->evidence_status->badgeClasses() }}">{{ $rec->evidence_status->label() }}</span>
+                                 <span class="rounded-full px-2 py-0.5 text-[10px] {{ $rec->risk_level->badgeClasses() }}">{{ __('ai.risk') }}: {{ $rec->risk_level->label() }}</span>
+                                 @if ($rec->needs_expert_review)
+@@ -183,27 +223,27 @@ class="rounded-xl border px-3 py-2 text-xs transition
+                             </div>
+ 
+                             <p class="mt-2 text-sm text-ink-700">{{ $rec->rationale }}</p>
+-                            <p class="mt-2 text-sm text-ink-900"><span class="font-semibold">{{ __('ai.action') }}:</span> {{ $rec->action_description }}</p>
++                            <p class="mt-2 text-sm text-ink-900"><span class="font-semibold">{{ __('ai.action') }}:</span> {{ $rec->effective('action_description') }}</p>
+ 
+                             @if ($rec->goal_link)
+                                 <p class="mt-1 text-xs text-ink-600"><span class="font-semibold">{{ __('ai.goal_link') }}:</span> {{ $rec->goal_link }}</p>
+                             @endif
+ 
+                             <dl class="mt-3 grid gap-2 text-xs text-ink-600 sm:grid-cols-2 lg:grid-cols-4">
+-                                @if ($rec->phase)
+-                                    <div><dt class="text-ink-400">{{ __('ai.phase') }}</dt><dd>{{ \App\Enums\TaskPhase::from($rec->phase)->label() }}</dd></div>
++                                @if ($rec->effective('phase'))
++                                    <div><dt class="text-ink-400">{{ __('ai.phase') }}</dt><dd>{{ (\App\Enums\TaskPhase::tryFrom((string) $rec->effective('phase')) ?? \App\Enums\TaskPhase::Pre)->label() }}</dd></div>
+                                 @endif
+                                 @if ($rec->owner_role)
+                                     <div><dt class="text-ink-400">{{ __('ai.owner_role') }}</dt><dd>{{ $rec->owner_role }}</dd></div>
+                                 @endif
+-                                @if ($rec->suggested_start || $rec->suggested_due)
+-                                    <div><dt class="text-ink-400">{{ __('ai.timing') }}</dt><dd>{{ \App\Support\Jalali::range($rec->suggested_start, $rec->suggested_due) }}</dd></div>
++                                @if ($rec->effective('suggested_start') || $rec->effective('suggested_due'))
++                                    <div><dt class="text-ink-400">{{ __('ai.timing') }}</dt><dd>{{ \App\Support\Jalali::range($rec->effective('suggested_start'), $rec->effective('suggested_due')) }}</dd></div>
+                                 @elseif ($rec->start_offset_days !== null)
+                                     <div><dt class="text-ink-400">{{ __('ai.timing') }}</dt>
+                                         <dd>{{ __('ai.offset', ['start' => \App\Support\PhoneNumber::toPersianDigits((string) $rec->start_offset_days), 'due' => \App\Support\PhoneNumber::toPersianDigits((string) ($rec->due_offset_days ?? $rec->start_offset_days))]) }}</dd></div>
+                                 @endif
+-                                @if ($rec->estimated_cost !== null)
+-                                    <div><dt class="text-ink-400">{{ __('ai.estimated_cost') }}</dt><dd>{{ \App\Support\Money::format($rec->estimated_cost, \App\Support\Money::TOMAN) }}</dd></div>
++                                @if ($rec->effective('estimated_cost') !== null)
++                                    <div><dt class="text-ink-400">{{ __('ai.estimated_cost') }}</dt><dd>{{ \App\Support\Money::format((int) $rec->effective('estimated_cost'), \App\Support\Money::TOMAN) }}</dd></div>
+                                 @endif
+                                 @if ($rec->target_group)
+                                     <div><dt class="text-ink-400">{{ __('ai.target_group') }}</dt><dd>{{ $rec->target_group }}</dd></div>
+@@ -232,6 +272,8 @@ class="rounded-xl border px-3 py-2 text-xs transition
+                                     @endforeach
+                                 </div>
+                             @endif
++
++                            @include('livewire.events.partials.ai-recommendation-review', ['rec' => $rec])
+                         </article>
+                     @empty
+                         @if ($summary)
+@@ -243,7 +285,7 @@ class="rounded-xl border px-3 py-2 text-xs transition
+         @endforeach
+ 
+         @if ($selected->status === \App\Enums\AiPlanStatus::Completed)
+-            <p class="text-center text-[11px] text-ink-500">{{ __('ai.review_next_step') }}</p>
++            <p class="text-center text-[11px] text-ink-500">{{ __('ai.review.footer_hint') }}</p>
+         @endif
+     @endif
+ </div>
+diff --git a/resources/views/livewire/events/partials/ai-recommendation-review.blade.php b/resources/views/livewire/events/partials/ai-recommendation-review.blade.php
+new file mode 100644
+index 0000000..85f12f8
+--- /dev/null
++++ b/resources/views/livewire/events/partials/ai-recommendation-review.blade.php
+@@ -0,0 +1,186 @@
++{{--
++    Step 18A — بازبینی یک پیشنهاد AI: تأیید / رد / ویرایش / به‌تعویق، تبدیل با پیش‌نمایش، بازخورد.
++    داخل کارت پیشنهاد در `event-ai-planner` include می‌شود (متغیرها از آن صفحه می‌آیند).
++--}}
++@use('App\Enums\AiApprovalStatus')
++@php
++    $uuid = $rec->uuid;
++    $isEditing = $editingUuid === $uuid;
++    $isConverting = $convertingUuid === $uuid;
++    $conversions = $rec->conversions;
++    $isConverted = $conversions->isNotEmpty();
++    $done = $conversions->pluck('target_type')->all();
++    $remaining = array_filter($registry->forRecommendation($rec), fn ($c): bool => ! in_array($c->key(), $done, true));
++    $status = $rec->approval_status;
++    $myRating = $rec->feedback->first()?->rating;
++@endphp
++
++<div class="mt-3 space-y-3 border-t border-ink-100 pt-3" wire:key="review-{{ $uuid }}">
++    @foreach ($conversions as $conversion)
++        @php
++            $known = $registry->has($conversion->target_type);
++            $converter = $known ? $registry->get($conversion->target_type) : null;
++        @endphp
++        <p class="rounded-lg bg-pool-50 px-3 py-2 text-xs text-pool-800" wire:key="conv-{{ $conversion->id }}">
++            {{ __('ai.review.converted_to', ['target' => $converter?->label() ?? $conversion->target_type]) }}
++            @if ($converter)
++                <a href="{{ route('events.show', ['event' => $event, 'tab' => $converter->tab()]) }}" wire:navigate class="ms-2 font-semibold underline">{{ __('ai.review.view_target') }}</a>
++            @endif
++        </p>
++    @endforeach
++
++    @if ($isEditing)
++        <div class="space-y-3 rounded-xl border border-ink-200 bg-ink-50/50 p-3">
++            <h5 class="text-xs font-bold text-ink-800">{{ __('ai.review.edit_title') }}</h5>
++            <p class="text-[11px] text-ink-500">{{ __('ai.review.edit_hint') }}</p>
++
++            <div>
++                <label class="mb-1 block text-xs font-semibold text-ink-700" for="ed-title-{{ $uuid }}">{{ __('ai.review.field.title') }}</label>
++                <input id="ed-title-{{ $uuid }}" type="text" wire:model="edit.title" maxlength="255" class="w-full rounded-lg border border-ink-300 bg-white px-3 py-2 text-sm">
++            </div>
++            <div>
++                <label class="mb-1 block text-xs font-semibold text-ink-700" for="ed-action-{{ $uuid }}">{{ __('ai.review.field.action_description') }}</label>
++                <textarea id="ed-action-{{ $uuid }}" wire:model="edit.action_description" rows="3" maxlength="4000" class="w-full rounded-lg border border-ink-300 bg-white px-3 py-2 text-sm"></textarea>
++            </div>
++
++            <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
++                <div>
++                    <label class="mb-1 block text-xs font-semibold text-ink-700" for="ed-phase-{{ $uuid }}">{{ __('ai.review.field.phase') }}</label>
++                    <select id="ed-phase-{{ $uuid }}" wire:model="edit.phase" class="w-full rounded-lg border border-ink-300 bg-white px-3 py-2 text-sm">
++                        @foreach (\App\Enums\TaskPhase::cases() as $phase)
++                            <option value="{{ $phase->value }}">{{ $phase->label() }}</option>
++                        @endforeach
++                    </select>
++                </div>
++                <div>
++                    <label class="mb-1 block text-xs font-semibold text-ink-700" for="ed-risk-{{ $uuid }}">{{ __('ai.review.field.risk_level') }}</label>
++                    <select id="ed-risk-{{ $uuid }}" wire:model="edit.risk_level" class="w-full rounded-lg border border-ink-300 bg-white px-3 py-2 text-sm">
++                        @foreach (\App\Enums\RiskLevel::cases() as $level)
++                            <option value="{{ $level->value }}">{{ $level->label() }}</option>
++                        @endforeach
++                    </select>
++                </div>
++                <div>
++                    <label class="mb-1 block text-xs font-semibold text-ink-700" for="ed-cost-{{ $uuid }}">{{ __('ai.review.field.estimated_cost') }}</label>
++                    <input id="ed-cost-{{ $uuid }}" type="text" inputmode="numeric" wire:model="edit.estimated_cost" class="w-full rounded-lg border border-ink-300 bg-white px-3 py-2 text-sm" placeholder="{{ __('ai.review.cost_placeholder') }}">
++                </div>
++                <div>
++                    <label class="mb-1 block text-xs font-semibold text-ink-700" for="ed-start-{{ $uuid }}">{{ __('ai.review.field.suggested_start') }}</label>
++                    <x-jalali-picker id="ed-start-{{ $uuid }}" wire:model="edit.suggested_start" />
++                </div>
++                <div>
++                    <label class="mb-1 block text-xs font-semibold text-ink-700" for="ed-due-{{ $uuid }}">{{ __('ai.review.field.suggested_due') }}</label>
++                    <x-jalali-picker id="ed-due-{{ $uuid }}" wire:model="edit.suggested_due" />
++                </div>
++            </div>
++
++            <div class="flex gap-2">
++                <button type="button" wire:click="saveEdit" class="rounded-lg bg-pool-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-pool-700">{{ __('ai.review.save_edit') }}</button>
++                <button type="button" wire:click="cancelEdit" class="rounded-lg border border-ink-300 px-3 py-1.5 text-xs text-ink-700 hover:bg-ink-50">{{ __('ai.review.cancel') }}</button>
++            </div>
++        </div>
++    @endif
++
++    @if ($isConverting && $convertRec)
++        <div class="space-y-3 rounded-xl border border-pool-300 bg-pool-50/40 p-3">
++            <h5 class="text-xs font-bold text-ink-800">{{ __('ai.review.convert_title') }}</h5>
++
++            @if ($convertTargets === [])
++                <p class="text-xs text-ink-600">{{ __('ai.review.no_targets') }}</p>
++            @else
++                <div>
++                    <label class="mb-1 block text-xs font-semibold text-ink-700" for="cv-target-{{ $uuid }}">{{ __('ai.review.target_label') }}</label>
++                    <select id="cv-target-{{ $uuid }}" wire:model.live="convertKey" class="w-full rounded-lg border border-ink-300 bg-white px-3 py-2 text-sm sm:w-72">
++                        @foreach ($convertTargets as $key => $label)
++                            <option value="{{ $key }}">{{ $label }}</option>
++                        @endforeach
++                    </select>
++                </div>
++            @endif
++
++            @if ($preview)
++                @if ($preview->isBlocked())
++                    <p class="rounded-lg bg-signal-50 px-3 py-2 text-xs text-signal-700">{{ $preview->blockedReason }}</p>
++                @endif
++
++                <dl class="divide-y divide-ink-100 rounded-lg border border-ink-200 bg-white text-xs">
++                    @foreach ($preview->fields as $field)
++                        <div class="grid gap-1 px-3 py-2 sm:grid-cols-[10rem_1fr_auto] sm:items-center" wire:key="pf-{{ $uuid }}-{{ $field->name }}">
++                            <dt class="font-semibold text-ink-600">{{ $field->label }}</dt>
++                            <dd class="text-ink-900">
++                                @if ($field->isChoice())
++                                    <select wire:model.live="overrides.{{ $field->name }}" class="w-full rounded-md border border-ink-300 bg-white px-2 py-1 text-xs sm:w-64">
++                                        @foreach ($field->options as $value => $label)
++                                            <option value="{{ $value }}">{{ $label }}</option>
++                                        @endforeach
++                                    </select>
++                                @else
++                                    <span class="whitespace-pre-line">{{ $field->display }}</span>
++                                @endif
++                            </dd>
++                            <dd>
++                                <span class="rounded-full bg-ink-100 px-2 py-0.5 text-[10px] text-ink-600">{{ $field->sourceLabel() }}</span>
++                            </dd>
++                        </div>
++                    @endforeach
++                </dl>
++
++                @foreach ($preview->warnings as $warning)
++                    <p class="rounded-lg bg-flag-100 px-3 py-2 text-xs text-ink-800">{{ $warning }}</p>
++                @endforeach
++            @endif
++
++            <div class="flex gap-2">
++                <button type="button" wire:click="confirmConvert" wire:loading.attr="disabled" wire:target="confirmConvert"
++                        @disabled(! $preview || $preview->isBlocked())
++                        class="rounded-lg bg-pool-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-pool-700 disabled:cursor-not-allowed disabled:opacity-50">
++                    {{ __('ai.review.convert_confirm') }}
++                </button>
++                <button type="button" wire:click="cancelConvert" class="rounded-lg border border-ink-300 px-3 py-1.5 text-xs text-ink-700 hover:bg-ink-50">{{ __('ai.review.cancel') }}</button>
++            </div>
++        </div>
++    @endif
++
++    @unless ($isEditing || $isConverting)
++        @if ($rec->needs_expert_review && $status !== AiApprovalStatus::Approved && ! $isConverted)
++            <label class="flex items-start gap-2 rounded-lg bg-signal-50 px-3 py-2 text-xs text-signal-700">
++                <input type="checkbox" wire:model="expertTicks.{{ $uuid }}" class="mt-0.5">
++                <span>{{ __('ai.review.expert_tick') }}</span>
++            </label>
++        @endif
++
++        <div class="flex flex-wrap items-center gap-2">
++            @if (! $isConverted)
++                @if ($status !== AiApprovalStatus::Approved)
++                    <button type="button" wire:click="approve('{{ $uuid }}')" class="rounded-lg bg-pool-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-pool-700">{{ __('ai.review.approve') }}</button>
++                @endif
++
++                @if ($status === AiApprovalStatus::Pending)
++                    <button type="button" wire:click="reject('{{ $uuid }}')" class="rounded-lg border border-signal-300 px-3 py-1.5 text-xs text-signal-700 hover:bg-signal-50">{{ __('ai.review.reject') }}</button>
++                    <button type="button" wire:click="defer('{{ $uuid }}')" class="rounded-lg border border-ink-300 px-3 py-1.5 text-xs text-ink-700 hover:bg-ink-50">{{ __('ai.review.defer') }}</button>
++                @endif
++
++                @if ($status === AiApprovalStatus::Rejected || $status === AiApprovalStatus::Deferred || $status === AiApprovalStatus::Approved)
++                    <button type="button" wire:click="reopen('{{ $uuid }}')" class="rounded-lg border border-ink-300 px-3 py-1.5 text-xs text-ink-700 hover:bg-ink-50">{{ __('ai.review.reopen') }}</button>
++                @endif
++
++                <button type="button" wire:click="startEdit('{{ $uuid }}')" class="rounded-lg border border-ink-300 px-3 py-1.5 text-xs text-ink-700 hover:bg-ink-50">{{ __('ai.review.edit') }}</button>
++            @endif
++
++            @if ($status === AiApprovalStatus::Approved && $remaining !== [])
++                <button type="button" wire:click="startConvert('{{ $uuid }}')" class="rounded-lg border border-pool-600 px-3 py-1.5 text-xs font-semibold text-pool-700 hover:bg-pool-50">{{ __('ai.review.convert') }}</button>
++            @endif
++        </div>
++
++        <div class="flex flex-wrap items-center gap-2 text-[11px] text-ink-500">
++            <span>{{ __('ai.review.feedback_prompt') }}</span>
++            @foreach (\App\Enums\AiFeedbackRating::cases() as $rating)
++                <button type="button" wire:click="feedback('{{ $uuid }}', '{{ $rating->value }}')"
++                        aria-pressed="{{ $myRating === $rating ? 'true' : 'false' }}"
++                        class="rounded-full border px-2 py-0.5 transition {{ $myRating === $rating ? 'border-pool-600 bg-pool-50 font-semibold text-pool-800' : 'border-ink-200 hover:bg-ink-50' }}">
++                    {{ $rating->label() }}
++                </button>
++            @endforeach
++        </div>
++    @endunless
++</div>
+diff --git a/tests/Feature/Ai/AiPlannerComponentTest.php b/tests/Feature/Ai/AiPlannerComponentTest.php
+index 0ba5189..c21bf75 100644
+--- a/tests/Feature/Ai/AiPlannerComponentTest.php
++++ b/tests/Feature/Ai/AiPlannerComponentTest.php
+@@ -71,7 +71,7 @@
+         ->assertSee('پیشنهاد آزمایشی strategy')
+         ->assertSee(__('ai.evidence.design_suggestion'))
+         ->assertSee(__('ai.status.completed'))
+-        ->assertSee(__('ai.review_next_step'));
++        ->assertSee(__('ai.review.footer_hint'));
+ 
+     expect(AiPlan::query()->where('event_id', $event->id)->count())->toBe(1);
+ });
+diff --git a/tests/Feature/Ai/AiRecommendationReviewComponentTest.php b/tests/Feature/Ai/AiRecommendationReviewComponentTest.php
+new file mode 100644
+index 0000000..2afa18d
+--- /dev/null
++++ b/tests/Feature/Ai/AiRecommendationReviewComponentTest.php
+@@ -0,0 +1,202 @@
++<?php
++
++require_once __DIR__ . '/../../Support/AiReviewTestHelpers.php';
++
++use App\Enums\AiApprovalStatus;
++use App\Enums\EventRole;
++use App\Livewire\Events\EventAiPlanner;
++use App\Models\AiRecommendation;
++use App\Models\AiRecommendationConversion;
++use App\Models\AiRecommendationFeedback;
++use App\Models\Risk;
++use App\Models\Task;
++use App\Models\User;
++use Livewire\Livewire;
++
++beforeEach(function () {
++    ai_fake();
++    [$this->owner, $this->event] = ai_event();
++    $this->plan = rv_plan($this->event, $this->owner);
++});
++
++function rv_component(User $user, $event, $plan)
++{
++    return Livewire::actingAs($user)
++        ->test(EventAiPlanner::class, ['event' => $event])
++        ->set('selectedUuid', $plan->uuid);
++}
++
++it('shows the review controls for each recommendation', function () {
++    rv_rec($this->plan, ['title' => 'پیشنهاد قابل بازبینی']);
++
++    rv_component($this->owner, $this->event, $this->plan)
++        ->assertSee('پیشنهاد قابل بازبینی')
++        ->assertSee(__('ai.review.approve'))
++        ->assertSee(__('ai.review.reject'))
++        ->assertSee(__('ai.review.defer'))
++        ->assertSee(__('ai.review.edit'))
++        ->assertSee(AiApprovalStatus::Pending->label());
++});
++
++it('approves, then converts through the preview panel, creating a traceable task', function () {
++    $rec = rv_rec($this->plan, ['title' => 'ثبت‌نام آنلاین']);
++
++    rv_component($this->owner, $this->event, $this->plan)
++        ->call('approve', $rec->uuid)
++        ->assertSet('reviewError', null)
++        ->call('startConvert', $rec->uuid)
++        ->assertSet('convertingUuid', $rec->uuid)
++        ->assertSet('convertKey', 'task')
++        ->assertSee(__('ai.review.convert_title'))
++        ->call('confirmConvert')
++        ->assertSet('convertingUuid', null)
++        ->assertSee(__('ai.review.converted_to', ['target' => __('ai.review.target.task')]));
++
++    $task = Task::query()->firstOrFail();
++
++    expect($task->title)->toBe('ثبت‌نام آنلاین')
++        ->and($task->ai_recommendation_id)->toBe($rec->id)
++        ->and($rec->refresh()->approval_status)->toBe(AiApprovalStatus::Approved);
++});
++
++it('offers no conversion before approval', function () {
++    $rec = rv_rec($this->plan);
++
++    rv_component($this->owner, $this->event, $this->plan)
++        ->assertDontSee(__('ai.review.convert'));
++
++    expect(Task::query()->count())->toBe(0);
++});
++
++it('shows a friendly error instead of converting an unapproved recommendation directly', function () {
++    $rec = rv_rec($this->plan);
++
++    rv_component($this->owner, $this->event, $this->plan)
++        ->call('startConvert', $rec->uuid)
++        ->call('confirmConvert')
++        ->assertSet('reviewError', __('ai.review.err_not_approved'));
++
++    expect(Task::query()->count())->toBe(0);
++});
++
++it('needs the expert tick in the UI before approving a needs_expert_review recommendation', function () {
++    $rec = rv_rec($this->plan, ['needs_expert_review' => true, 'expert_review_reason' => 'ایمنی']);
++
++    rv_component($this->owner, $this->event, $this->plan)
++        ->assertSee(__('ai.review.expert_tick'))
++        ->call('approve', $rec->uuid)
++        ->assertSet('reviewError', __('ai.review.err_expert_required'));
++
++    expect($rec->refresh()->approval_status)->toBe(AiApprovalStatus::Pending);
++
++    rv_component($this->owner, $this->event, $this->plan)
++        ->set('expertTicks.' . $rec->uuid, true)
++        ->call('approve', $rec->uuid)
++        ->assertSet('reviewError', null);
++
++    expect($rec->refresh()->approval_status)->toBe(AiApprovalStatus::Approved);
++});
++
++it('edits a recommendation and reports invalid input without saving', function () {
++    $rec = rv_rec($this->plan, ['title' => 'عنوان مدل']);
++
++    $component = rv_component($this->owner, $this->event, $this->plan)
++        ->call('startEdit', $rec->uuid)
++        ->assertSet('editingUuid', $rec->uuid)
++        ->assertSet('edit.title', 'عنوان مدل')
++        ->set('edit.estimated_cost', 'ده میلیون')
++        ->call('saveEdit');
++
++    expect($component->get('reviewError'))->not->toBeNull()
++        ->and($rec->refresh()->edited_payload)->toBeNull();
++
++    $component
++        ->set('edit.title', 'عنوان ویرایش‌شده')
++        ->set('edit.estimated_cost', '5,000,000')
++        ->call('saveEdit')
++        ->assertSet('editingUuid', null);
++
++    $rec->refresh();
++
++    expect($rec->title)->toBe('عنوان مدل')
++        ->and($rec->effective('title'))->toBe('عنوان ویرایش‌شده')
++        // ورودی به تومان است؛ ذخیره به ریال
++        ->and($rec->effective('estimated_cost'))->toBe(50_000_000);
++});
++
++it('applies reviewer overrides from the preview when converting a risk', function () {
++    $rec = rv_rec($this->plan, ['module' => 'risk', 'risk_level' => 'medium']);
++
++    rv_component($this->owner, $this->event, $this->plan)
++        ->call('approve', $rec->uuid)
++        ->call('startConvert', $rec->uuid)
++        ->set('convertKey', 'risk')
++        ->set('overrides.category', 'legal')
++        ->call('confirmConvert');
++
++    expect(Risk::query()->firstOrFail()->category->value)->toBe('legal');
++});
++
++it('batch-approves only after the explicit confirmation', function () {
++    $a = rv_rec($this->plan);
++    $b = rv_rec($this->plan);
++
++    $component = rv_component($this->owner, $this->event, $this->plan)
++        ->set('picked', [$a->uuid, $b->uuid])
++        ->call('approveSelected')
++        ->assertSet('reviewError', __('ai.review.err_batch_not_confirmed'));
++
++    expect(AiRecommendation::query()->where('approval_status', 'approved')->count())->toBe(0);
++
++    $component->set('batchConfirm', true)->call('approveSelected');
++
++    expect(AiRecommendation::query()->where('approval_status', 'approved')->count())->toBe(2);
++});
++
++it('batch-converts approved recommendations and reports the ones that failed', function () {
++    $ok = rv_rec($this->plan);
++    $pending = rv_rec($this->plan);
++
++    rv_component($this->owner, $this->event, $this->plan)
++        ->call('approve', $ok->uuid)
++        ->set('picked', [$ok->uuid, $pending->uuid])
++        ->call('convertSelected');
++
++    expect(Task::query()->count())->toBe(1)
++        ->and(AiRecommendationConversion::query()->count())->toBe(1);
++});
++
++it('records feedback from the UI and ignores unknown ratings', function () {
++    $rec = rv_rec($this->plan);
++
++    rv_component($this->owner, $this->event, $this->plan)
++        ->call('feedback', $rec->uuid, 'useful')
++        ->call('feedback', $rec->uuid, 'bogus');
++
++    expect(AiRecommendationFeedback::query()->count())->toBe(1)
++        ->and(AiRecommendationFeedback::query()->first()->rating->value)->toBe('useful');
++});
++
++it('never touches a recommendation that belongs to another event', function () {
++    [, $otherEvent] = ai_event();
++    $foreignPlan = rv_plan($otherEvent, User::query()->find($otherEvent->created_by));
++    $foreign = rv_rec($foreignPlan);
++
++    try {
++        rv_component($this->owner, $this->event, $this->plan)->call('approve', $foreign->uuid);
++    } catch (Throwable) {
++        // ۴۰۴ مورد انتظار است؛ مهم این است که چیزی تغییر نکند
++    }
++
++    expect($foreign->refresh()->approval_status)->toBe(AiApprovalStatus::Pending)
++        ->and($foreign->reviewed_by)->toBeNull();
++});
++
++it('forbids event members who are not managers from using the review actions', function () {
++    $member = User::factory()->organizational()->create();
++    tk_join($this->event, $member, EventRole::Member);
++
++    Livewire::actingAs($member)
++        ->test(EventAiPlanner::class, ['event' => $this->event])
++        ->assertForbidden();
++});
+diff --git a/tests/Feature/Ai/AiRecommendationReviewTest.php b/tests/Feature/Ai/AiRecommendationReviewTest.php
+new file mode 100644
+index 0000000..a3d4296
+--- /dev/null
++++ b/tests/Feature/Ai/AiRecommendationReviewTest.php
+@@ -0,0 +1,609 @@
++<?php
++
++require_once __DIR__ . '/../../Support/AiReviewTestHelpers.php';
++
++use App\Enums\AiApprovalStatus;
++use App\Enums\AiFeedbackRating;
++use App\Enums\BudgetCategory;
++use App\Enums\EventRole;
++use App\Enums\KpiMetric;
++use App\Enums\MilestoneStatus;
++use App\Enums\RiskCategory;
++use App\Enums\TaskPriority;
++use App\Enums\TaskSource;
++use App\Exceptions\AiConversionException;
++use App\Models\ActivityLog;
++use App\Models\AiRecommendation;
++use App\Models\AiRecommendationConversion;
++use App\Models\AiRecommendationFeedback;
++use App\Models\BudgetLine;
++use App\Models\CampaignItem;
++use App\Models\Milestone;
++use App\Models\Risk;
++use App\Models\Task;
++use App\Models\User;
++use App\Services\Ai\Conversion\AbstractConverter;
++use App\Services\Ai\Conversion\ConversionPreview;
++use App\Services\Ai\Conversion\ConverterRegistry;
++use App\Services\Ai\RecommendationReviewService;
++use App\Services\BudgetService;
++use Illuminate\Support\Facades\DB;
++
++beforeEach(function () {
++    [$this->owner, $this->event] = ai_event();
++    $this->plan = rv_plan($this->event, $this->owner);
++    $this->review = app(RecommendationReviewService::class);
++});
++
++/** تأیید + تبدیل در یک گام (برای تست‌هایی که موضوعشان تبدیل است) */
++function rv_convert(AiRecommendation $rec, User $owner, string $key, array $overrides = [])
++{
++    $review = app(RecommendationReviewService::class);
++    $review->approve($rec->refresh(), $owner, true);
++
++    return $review->convert($rec->refresh(), $owner, $key, $overrides);
++}
++
++// ------------------------------------------------------------------ وضعیت و تأیید
++
++it('refuses to convert a recommendation that is not approved', function () {
++    $rec = rv_rec($this->plan);
++
++    expect(fn () => $this->review->convert($rec, $this->owner, 'task'))
++        ->toThrow(AiConversionException::class);
++
++    expect(Task::query()->count())->toBe(0)
++        ->and(AiRecommendationConversion::query()->count())->toBe(0);
++});
++
++it('does not convert rejected or deferred recommendations either', function () {
++    $rejected = rv_rec($this->plan);
++    $deferred = rv_rec($this->plan);
++
++    $this->review->reject($rejected, $this->owner);
++    $this->review->defer($deferred, $this->owner);
++
++    expect(fn () => $this->review->convert($rejected->refresh(), $this->owner, 'task'))->toThrow(AiConversionException::class)
++        ->and(fn () => $this->review->convert($deferred->refresh(), $this->owner, 'task'))->toThrow(AiConversionException::class)
++        ->and(Task::query()->count())->toBe(0);
++});
++
++it('records who reviewed and when, and can reopen a rejected recommendation', function () {
++    $rec = rv_rec($this->plan);
++
++    $this->review->reject($rec, $this->owner);
++    $rec->refresh();
++
++    expect($rec->approval_status)->toBe(AiApprovalStatus::Rejected)
++        ->and($rec->reviewed_by)->toBe($this->owner->id)
++        ->and($rec->reviewed_at)->not->toBeNull();
++
++    $this->review->reopen($rec, $this->owner);
++    expect($rec->refresh()->approval_status)->toBe(AiApprovalStatus::Pending);
++
++    $this->review->approve($rec, $this->owner);
++    expect($rec->refresh()->approval_status)->toBe(AiApprovalStatus::Approved)
++        ->and(ActivityLog::query()->where('action', 'ai.recommendation.approved')->count())->toBe(1);
++});
++
++it('requires the expert tick before approving a needs_expert_review recommendation', function () {
++    $rec = rv_rec($this->plan, ['needs_expert_review' => true, 'expert_review_reason' => 'ایمنی']);
++
++    expect(fn () => $this->review->approve($rec, $this->owner))
++        ->toThrow(AiConversionException::class);
++    expect($rec->refresh()->approval_status)->toBe(AiApprovalStatus::Pending);
++
++    $this->review->approve($rec, $this->owner, expertConfirmed: true);
++    $rec->refresh();
++
++    expect($rec->approval_status)->toBe(AiApprovalStatus::Approved)
++        ->and($rec->expert_confirmed_at)->not->toBeNull();
++});
++
++it('blocks conversion of an expert-review recommendation approved without the tick (defense in depth)', function () {
++    $rec = rv_rec($this->plan, ['needs_expert_review' => true]);
++    // وضعیت تأییدشده‌ی دستکاری‌شده (مثلاً از مسیر دیگر) بدون تیک متخصص
++    $rec->forceFill(['approval_status' => AiApprovalStatus::Approved])->save();
++
++    expect(fn () => $this->review->convert($rec->refresh(), $this->owner, 'task'))
++        ->toThrow(AiConversionException::class);
++    expect(Task::query()->count())->toBe(0);
++});
++
++// ------------------------------------------------------------------ تبدیل به وظیفه
++
++it('converts an approved recommendation into a traceable task', function () {
++    $rec = rv_rec($this->plan, [
++        'module' => 'operations',
++        'phase' => 'during',
++        'risk_level' => 'high',
++        'title' => 'تعیین سرپرست ورزشگاه',
++        'suggested_start' => '2027-03-01',
++        'suggested_due' => '2027-03-05',
++    ]);
++
++    $conversion = rv_convert($rec, $this->owner, 'task');
++
++    $task = Task::query()->firstOrFail();
++
++    expect($task->title)->toBe('تعیین سرپرست ورزشگاه')
++        ->and($task->event_id)->toBe($this->event->id)
++        ->and($task->source)->toBe(TaskSource::Ai)
++        ->and($task->ai_recommendation_id)->toBe($rec->id)
++        ->and($task->priority)->toBe(TaskPriority::High)
++        ->and($task->module->value)->toBe('operations')
++        ->and($task->phase->value)->toBe('during')
++        ->and($task->start_at->toDateString())->toBe('2027-03-01')
++        ->and($task->due_at->toDateString())->toBe('2027-03-05')
++        ->and($task->description)->toContain('اقدام آزمایشی')
++        ->and($conversion->target_type)->toBe('task')
++        ->and($conversion->target_id)->toBe($task->id)
++        ->and($conversion->converted_by)->toBe($this->owner->id)
++        ->and(ActivityLog::query()->where('action', 'ai.recommendation.converted')->count())->toBe(1);
++});
++
++it('maps the model risk level to task priority in code', function (string $level, TaskPriority $priority) {
++    $rec = rv_rec($this->plan, ['risk_level' => $level]);
++
++    rv_convert($rec, $this->owner, 'task');
++
++    expect(Task::query()->firstOrFail()->priority)->toBe($priority);
++})->with([
++    ['low', TaskPriority::Low],
++    ['medium', TaskPriority::Medium],
++    ['high', TaskPriority::High],
++    ['critical', TaskPriority::Urgent],
++]);
++
++it('is idempotent: the same recommendation cannot become the same target twice', function () {
++    $rec = rv_rec($this->plan);
++
++    rv_convert($rec, $this->owner, 'task');
++
++    expect(fn () => $this->review->convert($rec->refresh(), $this->owner, 'task'))
++        ->toThrow(AiConversionException::class);
++
++    expect(Task::query()->count())->toBe(1)
++        ->and(AiRecommendationConversion::query()->count())->toBe(1);
++});
++
++it('refuses when a conversion record already exists and creates nothing', function () {
++    $rec = rv_rec($this->plan);
++    $this->review->approve($rec, $this->owner);
++
++    // رکورد تبدیل از قبل هست (مثلاً تبدیل هم‌زمان دیگر) ← هیچ شیئی ساخته نمی‌شود
++    AiRecommendationConversion::query()->create([
++        'ai_recommendation_id' => $rec->id,
++        'event_id' => $rec->event_id,
++        'target_type' => 'task',
++        'target_id' => 999,
++        'converted_by' => $this->owner->id,
++        'converted_at' => now(),
++    ]);
++
++    expect(fn () => $this->review->convert($rec->refresh(), $this->owner, 'task'))
++        ->toThrow(AiConversionException::class);
++
++    expect(Task::query()->count())->toBe(0);
++});
++
++it('locks status changes and edits once a recommendation has been converted', function () {
++    $rec = rv_rec($this->plan);
++    rv_convert($rec, $this->owner, 'task');
++    $rec->refresh();
++
++    expect(fn () => $this->review->reject($rec, $this->owner))->toThrow(AiConversionException::class)
++        ->and(fn () => $this->review->defer($rec, $this->owner))->toThrow(AiConversionException::class)
++        ->and(fn () => $this->review->reopen($rec, $this->owner))->toThrow(AiConversionException::class)
++        ->and(fn () => $this->review->edit($rec, $this->owner, ['title' => 'عنوان جدید']))->toThrow(AiConversionException::class);
++});
++
++it('rejects unknown converter keys', function () {
++    $rec = rv_rec($this->plan);
++    $this->review->approve($rec, $this->owner);
++
++    expect(fn () => $this->review->convert($rec->refresh(), $this->owner, 'nope'))
++        ->toThrow(AiConversionException::class);
++});
++
++// ------------------------------------------------------------------ ویرایش مدیر
++
++it('stores edits separately and keeps the model text untouched', function () {
++    $rec = rv_rec($this->plan, ['title' => 'عنوان مدل']);
++
++    $this->review->edit($rec, $this->owner, [
++        'title' => 'عنوان ویرایش‌شده',
++        'estimated_cost' => 120_000_000,
++        'suggested_due' => '2027-02-20',
++    ]);
++    $rec->refresh();
++
++    expect($rec->title)->toBe('عنوان مدل')
++        ->and($rec->effective('title'))->toBe('عنوان ویرایش‌شده')
++        ->and($rec->effective('estimated_cost'))->toBe(120_000_000)
++        ->and($rec->effective('suggested_due'))->toBe('2027-02-20')
++        ->and($rec->isEdited('title'))->toBeTrue()
++        ->and($rec->isEdited('phase'))->toBeFalse();
++});
++
++it('uses the edited values when converting', function () {
++    $rec = rv_rec($this->plan, ['title' => 'عنوان مدل']);
++    $this->review->edit($rec, $this->owner, ['title' => 'عنوان مدیر', 'suggested_due' => '2027-02-25', 'risk_level' => 'critical']);
++
++    rv_convert($rec, $this->owner, 'task');
++    $task = Task::query()->firstOrFail();
++
++    expect($task->title)->toBe('عنوان مدیر')
++        ->and($task->due_at->toDateString())->toBe('2027-02-25')
++        ->and($task->priority)->toBe(TaskPriority::Urgent);
++});
++
++it('sends an approved recommendation back to pending when it is edited', function () {
++    $rec = rv_rec($this->plan, ['needs_expert_review' => true]);
++    $this->review->approve($rec, $this->owner, true);
++
++    $this->review->edit($rec->refresh(), $this->owner, ['title' => 'تغییر بعد از تأیید']);
++    $rec->refresh();
++
++    expect($rec->approval_status)->toBe(AiApprovalStatus::Pending)
++        ->and($rec->expert_confirmed_at)->toBeNull();
++});
++
++it('drops an edit that equals the original value', function () {
++    $rec = rv_rec($this->plan, ['title' => 'عنوان مدل']);
++
++    $this->review->edit($rec, $this->owner, ['title' => 'عنوان دیگر']);
++    $this->review->edit($rec->refresh(), $this->owner, ['title' => 'عنوان مدل']);
++
++    expect($rec->refresh()->edited_payload)->toBeNull();
++});
++
++it('validates edits', function (array $fields) {
++    $rec = rv_rec($this->plan);
++
++    expect(fn () => $this->review->edit($rec, $this->owner, $fields))
++        ->toThrow(AiConversionException::class);
++    expect($rec->refresh()->edited_payload)->toBeNull();
++})->with([
++    'not editable' => [['rationale' => 'دستکاری استدلال مدل']],
++    'empty title' => [['title' => '   ']],
++    'bad phase' => [['phase' => 'later']],
++    'bad level' => [['risk_level' => 'extreme']],
++    'bad date' => [['suggested_due' => 'not-a-date']],
++    'due before start' => [['suggested_start' => '2027-03-10', 'suggested_due' => '2027-03-01']],
++    'negative cost' => [['estimated_cost' => -5]],
++    'cost not a number' => [['estimated_cost' => 'ده میلیون']],
++]);
++
++// ------------------------------------------------------------------ دسته‌ای
++
++it('requires the explicit confirmation step for batch approval', function () {
++    $recs = [rv_rec($this->plan), rv_rec($this->plan)];
++
++    expect(fn () => $this->review->approveMany($recs, $this->owner, confirmed: false))
++        ->toThrow(AiConversionException::class);
++
++    expect(AiRecommendation::query()->where('approval_status', 'approved')->count())->toBe(0);
++});
++
++it('batch-approves, skipping expert-review items that have no individual tick', function () {
++    $plain = rv_rec($this->plan);
++    $risky = rv_rec($this->plan, ['needs_expert_review' => true]);
++    $ticked = rv_rec($this->plan, ['needs_expert_review' => true]);
++
++    $report = $this->review->approveMany([$plain, $risky, $ticked], $this->owner, true, [$ticked->uuid]);
++
++    expect($report['approved'])->toEqualCanonicalizing([$plain->uuid, $ticked->uuid])
++        ->and(array_keys($report['skipped']))->toBe([$risky->uuid])
++        ->and($risky->refresh()->approval_status)->toBe(AiApprovalStatus::Pending);
++});
++
++it('reports partial results for batch conversion instead of failing everything', function () {
++    $ok1 = rv_rec($this->plan);
++    $ok2 = rv_rec($this->plan);
++    $notApproved = rv_rec($this->plan);
++
++    $this->review->approve($ok1, $this->owner);
++    $this->review->approve($ok2, $this->owner);
++
++    $report = $this->review->convertMany([$ok1->refresh(), $notApproved, $ok2->refresh()], $this->owner);
++
++    expect(array_keys($report['converted']))->toEqualCanonicalizing([$ok1->uuid, $ok2->uuid])
++        ->and(array_keys($report['failed']))->toBe([$notApproved->uuid])
++        ->and(Task::query()->count())->toBe(2);
++});
++
++it('picks the first applicable converter that has not been applied yet', function () {
++    $rec = rv_rec($this->plan, ['module' => 'strategy']);
++
++    expect($this->review->defaultTargetKey($rec))->toBe('task');
++
++    rv_convert($rec, $this->owner, 'task');
++
++    expect($this->review->defaultTargetKey($rec->refresh()))->toBe('milestone');
++});
++
++// ------------------------------------------------------------------ وابستگی‌ها
++
++it('maps dependencies from local ids whichever order the recommendations are converted in', function (bool $prerequisiteFirst) {
++    $first = rv_rec($this->plan, ['module' => 'operations', 'local_id' => 'A1']);
++    $second = rv_rec($this->plan, ['module' => 'operations', 'local_id' => 'A2', 'dependencies' => ['A1']]);
++
++    $order = $prerequisiteFirst ? [$first, $second] : [$second, $first];
++    foreach ($order as $rec) {
++        rv_convert($rec, $this->owner, 'task');
++    }
++
++    $taskOf = fn (AiRecommendation $rec) => Task::query()->where('ai_recommendation_id', $rec->id)->firstOrFail();
++
++    expect($taskOf($second)->prerequisites()->pluck('tasks.id')->all())->toBe([$taskOf($first)->id])
++        ->and($taskOf($first)->prerequisites()->count())->toBe(0);
++})->with([
++    'prerequisite converted first' => [true],
++    'dependent converted first' => [false],
++]);
++
++it('skips a dependency that would create a cycle instead of failing the conversion', function () {
++    $a = rv_rec($this->plan, ['module' => 'operations', 'local_id' => 'C1', 'dependencies' => ['C2']]);
++    $b = rv_rec($this->plan, ['module' => 'operations', 'local_id' => 'C2', 'dependencies' => ['C1']]);
++
++    rv_convert($a, $this->owner, 'task');
++    rv_convert($b, $this->owner, 'task');
++
++    expect(Task::query()->count())->toBe(2)
++        ->and(DB::table('task_dependencies')->count())->toBe(1)
++        ->and(ActivityLog::query()->where('action', 'ai.dependency_skipped')->count())->toBe(1);
++});
++
++it('does not link dependencies across modules or plans', function () {
++    $other = rv_plan($this->event, $this->owner);
++    $a = rv_rec($this->plan, ['module' => 'operations', 'local_id' => 'X1']);
++    $b = rv_rec($other, ['module' => 'operations', 'local_id' => 'X2', 'dependencies' => ['X1']]);
++
++    rv_convert($a, $this->owner, 'task');
++    rv_convert($b, $this->owner, 'task');
++
++    expect(DB::table('task_dependencies')->count())->toBe(0);
++});
++
++// ------------------------------------------------------------------ ریسک
++
++it('converts a risk recommendation with likelihood and impact derived from its level', function () {
++    $rec = rv_rec($this->plan, [
++        'module' => 'risk',
++        'title' => 'خطر ازدحام و تخلیه',
++        'risk_level' => 'critical',
++        'action_description' => 'طراحی مسیر تخلیه',
++    ]);
++
++    rv_convert($rec, $this->owner, 'risk');
++    $risk = Risk::query()->firstOrFail();
++
++    expect($risk->title)->toBe('خطر ازدحام و تخلیه')
++        ->and($risk->likelihood)->toBe(4)
++        ->and($risk->impact)->toBe(4)
++        ->and($risk->score)->toBe(16)
++        ->and($risk->category)->toBe(RiskCategory::Safety)
++        ->and($risk->control_actions)->toBe('طراحی مسیر تخلیه')
++        ->and(AiRecommendationConversion::query()->where('target_type', 'risk')->value('target_id'))->toBe($risk->id);
++});
++
++it('lets the reviewer override category, likelihood and impact before converting', function () {
++    $rec = rv_rec($this->plan, ['module' => 'risk', 'risk_level' => 'low']);
++
++    rv_convert($rec, $this->owner, 'risk', ['category' => 'legal', 'likelihood' => '5', 'impact' => '3']);
++    $risk = Risk::query()->firstOrFail();
++
++    expect($risk->category)->toBe(RiskCategory::Legal)
++        ->and($risk->likelihood)->toBe(5)
++        ->and($risk->impact)->toBe(3);
++});
++
++it('ignores override values that are not allowed', function () {
++    $rec = rv_rec($this->plan, ['module' => 'risk', 'risk_level' => 'medium']);
++
++    rv_convert($rec, $this->owner, 'risk', ['category' => 'hacked', 'likelihood' => '99']);
++    $risk = Risk::query()->firstOrFail();
++
++    expect($risk->likelihood)->toBe(3)
++        ->and(RiskCategory::tryFrom($risk->category->value))->not->toBeNull();
++});
++
++it('does not offer the risk converter for unrelated modules', function () {
++    $rec = rv_rec($this->plan, ['module' => 'strategy']);
++    $this->review->approve($rec, $this->owner);
++
++    expect(array_keys(app(ConverterRegistry::class)->forRecommendation($rec)))->not->toContain('risk')
++        ->and(fn () => $this->review->convert($rec->refresh(), $this->owner, 'risk'))->toThrow(AiConversionException::class);
++});
++
++// ------------------------------------------------------------------ بودجه
++
++it('converts a costed recommendation into a budget line using the code-computed amount', function () {
++    $rec = rv_rec($this->plan, [
++        'module' => 'marketing',
++        'title' => 'چاپ بنر',
++        'estimated_cost' => 80_000_000,
++        'cost_basis' => 'ده بنر ۸ میلیونی',
++    ]);
++
++    rv_convert($rec, $this->owner, 'budget_line');
++    $line = BudgetLine::query()->firstOrFail();
++
++    expect($line->name)->toBe('چاپ بنر')
++        ->and($line->category)->toBe(BudgetCategory::Marketing)
++        ->and($line->planned_amount)->toBe(80_000_000)
++        ->and($line->type->value)->toBe('expense');
++});
++
++it('derives the budget line type from the chosen category', function () {
++    $rec = rv_rec($this->plan, ['module' => 'sponsorship', 'estimated_cost' => 500_000_000]);
++
++    rv_convert($rec, $this->owner, 'budget_line', ['category' => 'sponsorship']);
++
++    expect(BudgetLine::query()->firstOrFail()->type->value)->toBe('revenue');
++});
++
++it('does not offer a budget line for a recommendation without a cost estimate', function () {
++    $rec = rv_rec($this->plan, ['module' => 'budget', 'estimated_cost' => null]);
++    $this->review->approve($rec, $this->owner);
++
++    expect(array_keys(app(ConverterRegistry::class)->forRecommendation($rec)))->not->toContain('budget_line');
++});
++
++it('blocks budget conversion while the budget is locked and leaves the recommendation convertible', function () {
++    $service = app(BudgetService::class);
++    $service->addLine($this->event, $this->owner, [
++        'type' => 'expense', 'category' => 'venue', 'name' => 'اجاره', 'planned_amount' => 1_000_000,
++    ]);
++    $service->approve($this->event, $this->owner);
++
++    $rec = rv_rec($this->plan, ['module' => 'logistics', 'estimated_cost' => 10_000_000]);
++    $this->review->approve($rec, $this->owner);
++
++    $preview = app(ConverterRegistry::class)->get('budget_line')->preview($rec->refresh());
++    expect($preview->isBlocked())->toBeTrue();
++
++    expect(fn () => $this->review->convert($rec->refresh(), $this->owner, 'budget_line'))
++        ->toThrow(InvalidArgumentException::class);
++
++    expect(AiRecommendationConversion::query()->count())->toBe(0)
++        ->and(BudgetLine::query()->count())->toBe(1);
++});
++
++// ------------------------------------------------------------------ بازاریابی و نقطه‌ی عطف
++
++it('converts a marketing recommendation into a campaign item, keeping KPI in notes when no metric is chosen', function () {
++    $rec = rv_rec($this->plan, [
++        'module' => 'marketing',
++        'title' => 'کمپین شبکه‌های اجتماعی',
++        'kpi' => ['name' => 'بازدید', 'measure' => 'تعداد', 'target' => '1000'],
++    ]);
++
++    rv_convert($rec, $this->owner, 'campaign_item');
++    $item = CampaignItem::query()->firstOrFail();
++
++    expect($item->title)->toBe('کمپین شبکه‌های اجتماعی')
++        ->and($item->kpi_metric)->toBeNull()
++        ->and($item->kpi_target)->toBeNull()
++        ->and($item->notes)->toContain('بازدید');
++});
++
++it('stores the KPI as a metric when the reviewer picks one and the target is a positive integer', function () {
++    $rec = rv_rec($this->plan, [
++        'module' => 'marketing',
++        'kpi' => ['name' => 'دسترسی', 'measure' => 'نفر', 'target' => '1000'],
++    ]);
++
++    rv_convert($rec, $this->owner, 'campaign_item', ['kpi_metric' => 'reach', 'channel' => 'social']);
++    $item = CampaignItem::query()->firstOrFail();
++
++    expect($item->kpi_metric)->toBe(KpiMetric::Reach)
++        ->and($item->kpi_target)->toBe(1000)
++        ->and($item->channel->value)->toBe('social');
++});
++
++it('converts strategy recommendations with a date into milestones', function () {
++    $rec = rv_rec($this->plan, [
++        'module' => 'strategy',
++        'title' => 'نهایی‌شدن قرارداد سالن',
++        'suggested_due' => '2027-01-15',
++    ]);
++
++    rv_convert($rec, $this->owner, 'milestone');
++    $milestone = Milestone::query()->firstOrFail();
++
++    expect($milestone->title)->toBe('نهایی‌شدن قرارداد سالن')
++        ->and($milestone->due_at->toDateString())->toBe('2027-01-15')
++        ->and($milestone->status)->toBe(MilestoneStatus::Pending);
++});
++
++it('does not offer a milestone when the recommendation has no date', function () {
++    $rec = rv_rec($this->plan, ['module' => 'strategy', 'suggested_start' => null, 'suggested_due' => null]);
++
++    expect(array_keys(app(ConverterRegistry::class)->forRecommendation($rec)))->not->toContain('milestone');
++});
++
++// ------------------------------------------------------------------ رجیستری
++
++class RvFakeConverter extends AbstractConverter
++{
++    public function key(): string
++    {
++        return 'fake';
++    }
++
++    public function label(): string
++    {
++        return 'تبدیل‌گر آزمایشی';
++    }
++
++    public function tab(): string
++    {
++        return 'overview';
++    }
++
++    public function modules(): array
++    {
++        return [\App\Enums\AiModule::Strategy];
++    }
++
++    public function supports(AiRecommendation $rec): bool
++    {
++        return true;
++    }
++
++    public function preview(AiRecommendation $rec, array $overrides = []): ConversionPreview
++    {
++        return new ConversionPreview('fake', $this->label(), []);
++    }
++
++    public function convert(AiRecommendation $rec, User $actor, array $overrides = []): \Illuminate\Database\Eloquent\Model
++    {
++        return $rec->event->milestones()->create([
++            'title' => 'ساخته‌شده توسط تبدیل‌گر آزمایشی',
++            'status' => MilestoneStatus::Pending,
++        ]);
++    }
++}
++
++it('lets a new converter be added with just a class and a registry entry', function () {
++    app()->instance(ConverterRegistry::class, new ConverterRegistry([RvFakeConverter::class]));
++    $review = app(RecommendationReviewService::class);
++
++    $rec = rv_rec($this->plan);
++    $review->approve($rec, $this->owner);
++    $conversion = $review->convert($rec->refresh(), $this->owner, 'fake');
++
++    expect($conversion->target_type)->toBe('fake')
++        ->and(Milestone::query()->where('title', 'ساخته‌شده توسط تبدیل‌گر آزمایشی')->exists())->toBeTrue()
++        ->and(app(ConverterRegistry::class)->has('task'))->toBeFalse();
++});
++
++it('rejects invalid registry configuration', function () {
++    expect(fn () => (new ConverterRegistry([RvFakeConverter::class, RvFakeConverter::class]))->all())
++        ->toThrow(InvalidArgumentException::class)
++        ->and(fn () => (new ConverterRegistry([stdClass::class]))->all())
++        ->toThrow(InvalidArgumentException::class);
++});
++
++it('registers the five built-in converters from config in priority order', function () {
++    expect(array_keys(app(ConverterRegistry::class)->all()))
++        ->toBe(['task', 'risk', 'budget_line', 'campaign_item', 'milestone']);
++});
++
++// ------------------------------------------------------------------ بازخورد
++
++it('keeps one feedback vote per user and recommendation and lets it be changed', function () {
++    $rec = rv_rec($this->plan);
++    $other = User::factory()->organizational()->create();
++    tk_join($this->event, $other, EventRole::EventManager);
++
++    $this->review->feedback($rec, $this->owner, AiFeedbackRating::Useful);
++    $this->review->feedback($rec, $this->owner, AiFeedbackRating::Wrong, '  دقیق نبود  ');
++    $this->review->feedback($rec, $other, AiFeedbackRating::Irrelevant);
++
++    expect(AiRecommendationFeedback::query()->where('ai_recommendation_id', $rec->id)->count())->toBe(2)
++        ->and(AiRecommendationFeedback::query()->where('user_id', $this->owner->id)->first()->rating)->toBe(AiFeedbackRating::Wrong)
++        ->and(AiRecommendationFeedback::query()->where('user_id', $this->owner->id)->first()->comment)->toBe('دقیق نبود');
++});
+diff --git a/tests/Support/AiReviewTestHelpers.php b/tests/Support/AiReviewTestHelpers.php
+new file mode 100644
+index 0000000..885844e
+--- /dev/null
++++ b/tests/Support/AiReviewTestHelpers.php
+@@ -0,0 +1,52 @@
++<?php
++
++require_once __DIR__ . '/AiTestHelpers.php';
++
++use App\Enums\AiPlanStatus;
++use App\Models\AiPlan;
++use App\Models\AiRecommendation;
++use App\Models\Event;
++use App\Models\User;
++
++/**
++ * Helper های تست Step 18A (پیشوند `rv_`). هر فایل تست آن را `require_once` می‌کند.
++ */
++function rv_plan(Event $event, User $user, array $attributes = []): AiPlan
++{
++    return AiPlan::query()->create($attributes + [
++        'event_id' => $event->id,
++        'created_by' => $user->id,
++        'status' => AiPlanStatus::Completed,
++        'modules' => ['strategy', 'risk', 'marketing', 'budget'],
++        'quota_consumed_at' => now(),
++    ]);
++}
++
++/**
++ * پیشنهاد AI آماده‌ی بازبینی (pending). `local_id` به‌صورت خودکار یکتا می‌شود.
++ *
++ * @param  array<string, mixed>  $overrides
++ */
++function rv_rec(AiPlan $plan, array $overrides = []): AiRecommendation
++{
++    static $counter = 0;
++    $counter++;
++
++    return AiRecommendation::query()->create($overrides + [
++        'ai_plan_id' => $plan->id,
++        'event_id' => $plan->event_id,
++        'module' => 'strategy',
++        'local_id' => 'R' . $counter,
++        'position' => $counter,
++        'title' => 'پیشنهاد آزمایشی ' . $counter,
++        'rationale' => 'چون هدف رویداد این را می‌طلبد.',
++        'action_description' => 'اقدام آزمایشی شماره ' . $counter,
++        'phase' => 'pre',
++        'risk_level' => 'medium',
++        'suggested_start' => '2027-02-01',
++        'suggested_due' => '2027-02-10',
++        'evidence_status' => 'design_suggestion',
++        'needs_expert_review' => false,
++        'approval_status' => 'pending',
++    ]);
++}
